@@ -12,42 +12,42 @@ export const DEFAULT_PACKAGES = [
   {
     id: 'silver',
     name: 'Paket Silver',
-    price: 79000,
+    price: 59000,
     duration: 'Aktif 6 Bulan',
     features: [
-      '1 Tema Pilihan Eksklusif',
-      'Profil Mempelai & Jadwal Acara',
-      'Navigasi Google Maps & Countdown',
+      'Tema Reguler (Wedding / Non Wedding)',
+      'Unlimited Nama Tamu Personal (?to=)',
+      'Profil Mempelai, Countdown & Google Maps',
       'RSVP & Buku Ucapan Tamu',
-      'Musik Latar Otomatis',
+      'Musik Instrumen Bawaan • Revisi 1x',
     ],
   },
   {
     id: 'gold',
     name: 'Paket Gold',
-    price: 119000,
-    badge: 'Terfavorit',
+    price: 109000,
+    badge: 'Best Seller',
     duration: 'Aktif 1 Tahun',
     features: [
-      'Semua Fitur Paket Silver',
-      'Galeri Foto HD + Lightbox',
-      'Amplop Digital / Wedding Gift',
-      'Unlimited Nama Tamu (?to=)',
-      'Simpan Pengingat Google Calendar',
+      'Semua Fitur Silver + Bebas Tema Animasi',
+      'Galeri Foto HD (hingga 8 foto) + Lightbox',
+      'Amplop Digital (Salin No. Rekening)',
+      'Link Instagram & Pengingat Google Calendar',
+      'Request Lagu MP3 Sendiri • Revisi 3x',
     ],
   },
   {
     id: 'platinum',
     name: 'Paket Platinum',
-    price: 169000,
-    badge: 'Exclusive',
+    price: 159000,
+    badge: 'VIP Exclusive',
     duration: 'Aktif Selamanya',
     features: [
-      'Semua Fitur Paket Gold',
-      'Bebas Pilih Tema Animasi & Custom Musik MP3',
-      'Prioritas Pengerjaan Express',
-      'Revisi Teks & Foto Sepuasnya',
-      'Bantuan Sebar Undangan & Rekap CSV',
+      'Semua Fitur Gold + Galeri Foto hingga 15+ Foto',
+      'Section Kisah Cinta (Love Story Timeline)',
+      'Export Rekap Tamu RSVP (Excel / CSV)',
+      'Prioritas Express & Revisi Sepuasnya',
+      'Bonus Voucher Diskon Momenta Photobooth',
     ],
   },
 ];
@@ -59,7 +59,7 @@ export const DEFAULT_PAYMENT_ACCOUNTS = [
   { bank: 'DANA / E-Wallet', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
 ];
 
-const STORAGE_KEY = 'momenta_invitation_static_store_v1';
+const STORAGE_KEY = 'momenta_invitation_static_store_v2';
 
 function createSeedStore(): StaticStoreData {
   const now = Date.now();
@@ -154,10 +154,17 @@ function createSeedStore(): StaticStoreData {
     groomPhoto?: string;
     enableGift?: boolean;
     gifts?: { bank: string; accountNumber: string; accountHolder: string }[];
+    packageTier?: 'silver' | 'gold' | 'platinum';
+    showGallery?: boolean;
+    showInstagram?: boolean;
+    showCalendar?: boolean;
+    enableLoveStory?: boolean;
+    loveStory?: { year: string; title: string; story: string }[];
   }): InvitationData => ({
     id: cfg.id,
     slug: cfg.slug,
     themeId: cfg.themeId,
+    packageTier: cfg.packageTier || 'gold',
     eventType: 'wedding',
     isDemo: true,
     coverSubtitleTop: 'The Wedding Of',
@@ -208,6 +215,11 @@ function createSeedStore(): StaticStoreData {
     ],
     coverSlides: cfg.coverSlides || defaultCoverSlides,
     gallery: cfg.gallery || defaultGallery,
+    showGallery: cfg.showGallery !== undefined ? cfg.showGallery : cfg.packageTier !== 'silver',
+    showInstagram: cfg.showInstagram !== undefined ? cfg.showInstagram : cfg.packageTier !== 'silver',
+    showCalendar: cfg.showCalendar !== undefined ? cfg.showCalendar : cfg.packageTier !== 'silver',
+    enableLoveStory: Boolean(cfg.enableLoveStory),
+    loveStory: cfg.loveStory || [],
     verseText:
       '"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir".',
     verseRef: 'Q.S. Ar-Rum: 21',
@@ -238,6 +250,28 @@ function createSeedStore(): StaticStoreData {
       groomInstagram: 'rafipratama.id',
       akadTime: 'Pukul 10.00 WIB - Selesai',
       resepsiTime: 'Pukul 18.00 WIB - Selesai',
+      packageTier: 'platinum',
+      enableLoveStory: true,
+      loveStory: [
+        {
+          year: '2022',
+          title: 'Pertama Bertemu',
+          story:
+            'Semua berawal dari pertemuan sederhana yang tak disangka membawa percakapan panjang dan rasa nyaman yang terus tumbuh.',
+        },
+        {
+          year: '2025',
+          title: 'Menjalin Komitmen',
+          story:
+            'Setelah saling mengenal dan menguatkan di berbagai fase kehidupan, kami memantapkan hati bersama restu kedua keluarga besar.',
+        },
+        {
+          year: '2027',
+          title: 'Menuju Hari Bahagia',
+          story:
+            'Dengan penuh rasa syukur, kami siap melangkah ke babak baru membangun keluarga sakinah, mawaddah, dan warahmah.',
+        },
+      ],
       enableGift: true,
       gifts: [
         { bank: 'Bank BCA', accountNumber: '7410982341', accountHolder: 'Nadia Rahmawati' },
@@ -352,6 +386,10 @@ function createSeedStore(): StaticStoreData {
       id: 'inv-dina-reza',
       slug: 'dina-reza',
       themeId: 'mocha-minimalist',
+      packageTier: 'silver',
+      showGallery: false,
+      showInstagram: false,
+      showCalendar: false,
       coupleTitle: 'Dina & Reza',
       eventDateDisplay: 'Sabtu, 06 November 2027',
       eventIsoDate: '2027-11-06T09:00:00+07:00',

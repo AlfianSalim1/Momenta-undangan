@@ -61,8 +61,13 @@ export const CatalogPage: React.FC = () => {
   const currentTabMeta = CATEGORY_TABS.find((t) => t.key === activeTab)!;
 
   const lowestPrice = useMemo(() => {
-    if (!settings?.packages?.length) return 79000;
+    if (!settings?.packages?.length) return 59000;
     return Math.min(...settings.packages.map((p) => p.price));
+  }, [settings]);
+
+  const goldPrice = useMemo(() => {
+    const g = settings?.packages?.find((p) => p.id === 'gold');
+    return g ? g.price : 109000;
   }, [settings]);
 
   const visibleItems = useMemo(
@@ -116,11 +121,16 @@ export const CatalogPage: React.FC = () => {
         onClick={() => navigate(`/u/${item.demoSlug}`)}
       />
 
-      <div className="mt-4 flex min-h-[22px] items-center justify-center">
+      <div className="mt-4 flex min-h-[22px] flex-wrap items-center justify-center gap-1.5">
         {item.isNew && (
           <span className="font-jakarta inline-flex items-center gap-1 rounded-full border border-[#C9A96E]/60 bg-[#FAF6EE] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8E6F3A]">
             <Sparkles className="h-2.5 w-2.5" />
             Terbaru
+          </span>
+        )}
+        {item.category === 'animasi' && (
+          <span className="font-jakarta inline-flex items-center gap-1 rounded-full bg-[#1E2421] px-2.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#DFC38D]">
+            Gold / Platinum
           </span>
         )}
       </div>
@@ -129,7 +139,7 @@ export const CatalogPage: React.FC = () => {
         {item.subtitle}
       </h3>
       <p className="font-jakarta mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#7A7E7B]">
-        {item.label} • Mulai {formatRupiah(lowestPrice)}
+        {item.label} • Mulai {formatRupiah(item.category === 'animasi' ? goldPrice : lowestPrice)}
       </p>
 
       <div className="mt-4 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
@@ -141,7 +151,7 @@ export const CatalogPage: React.FC = () => {
           Lihat Contoh
         </Link>
         <Link
-          to={buildOrderPageUrl(item.themeId)}
+          to={buildOrderPageUrl(item.themeId, item.category === 'animasi' ? 'gold' : undefined)}
           className="font-jakarta inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#1E2421] px-3 py-2.5 text-[12px] font-semibold text-[#F6EFE2] shadow-sm transition hover:bg-[#2F3934]"
         >
           <ShoppingBag className="h-3.5 w-3.5 shrink-0 text-[#D9BC84]" />
@@ -474,6 +484,54 @@ export const CatalogPage: React.FC = () => {
                   </div>
                 );
               })}
+            </div>
+
+            {/* Formal Feature Comparison Table */}
+            <div className="mt-8 overflow-hidden rounded-2xl border border-[#E5DDD0] bg-white shadow-xs">
+              <div className="border-b border-[#EFE9DD] bg-[#FAF8F4] px-5 py-3.5 text-left">
+                <h3 className="font-cormorant text-[22px] font-bold text-[#1E2421]">
+                  Perbandingan Lengkap Fitur per Paket
+                </h3>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="font-jakarta w-full min-w-[520px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#EFE9DD] bg-white text-[#636965]">
+                      <th className="px-5 py-3 font-semibold">Fitur Undangan</th>
+                      <th className="px-4 py-3 text-center font-bold text-[#1E2421]">Silver</th>
+                      <th className="bg-[#FAF6EE] px-4 py-3 text-center font-bold text-[#8E6F3A]">
+                        Gold
+                      </th>
+                      <th className="px-4 py-3 text-center font-bold text-[#1E2421]">Platinum</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F3EFE6] text-[#4E5450]">
+                    {[
+                      ['Cover, Nama Tamu (?to=), Countdown & Maps', '✓', '✓', '✓'],
+                      ['RSVP & Buku Ucapan Tamu', '✓', '✓', '✓ + Export CSV'],
+                      ['Pilihan Tema Animasi (Partikel Gerak)', '—', '✓', '✓'],
+                      ['Galeri Foto HD + Lightbox', '—', 'Hingga 8 foto', 'Hingga 15+ foto'],
+                      ['Amplop Digital (Salin Rekening)', '—', '✓', '✓'],
+                      ['Link Instagram & Google Calendar', '—', '✓', '✓'],
+                      ['Request Lagu MP3 Sendiri', 'Instrumen bawaan', '✓ Custom MP3', '✓ Custom MP3'],
+                      ['Section Kisah Cinta (Love Story Timeline)', '—', '—', '✓ Eksklusif'],
+                      ['Prioritas & Kuota Revisi', 'Revisi 1x', 'Revisi 3x', 'Express & Sepuasnya'],
+                      ['Masa Aktif Undangan', '6 Bulan', '1 Tahun', 'Selamanya'],
+                    ].map(([feat, s, g, p], idx) => (
+                      <tr key={idx}>
+                        <td className="px-5 py-2.5 font-medium text-[#1E2421]">{feat}</td>
+                        <td className="px-4 py-2.5 text-center">{s}</td>
+                        <td className="bg-[#FAF6EE]/60 px-4 py-2.5 text-center font-semibold text-[#1E2421]">
+                          {g}
+                        </td>
+                        <td className="px-4 py-2.5 text-center font-semibold text-[#1E2421]">
+                          {p}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </section>
         )}

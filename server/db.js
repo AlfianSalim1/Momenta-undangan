@@ -11,43 +11,64 @@ const DEFAULT_PACKAGES = [
   {
     id: 'silver',
     name: 'Paket Silver',
-    price: 79000,
+    price: 59000,
     duration: 'Aktif 6 Bulan',
     features: [
-      '1 Tema Pilihan Eksklusif',
-      'Profil Mempelai & Jadwal Acara',
-      'Navigasi Google Maps & Countdown',
+      'Tema Reguler (Wedding / Non Wedding)',
+      'Unlimited Nama Tamu Personal (?to=)',
+      'Profil Mempelai, Countdown & Google Maps',
       'RSVP & Buku Ucapan Tamu',
-      'Musik Latar Otomatis',
+      'Musik Instrumen Bawaan • Revisi 1x',
     ],
   },
   {
     id: 'gold',
     name: 'Paket Gold',
-    price: 119000,
-    badge: 'Terfavorit',
+    price: 109000,
+    badge: 'Best Seller',
     duration: 'Aktif 1 Tahun',
     features: [
-      'Semua Fitur Paket Silver',
-      'Galeri Foto HD + Lightbox',
-      'Amplop Digital / Wedding Gift',
-      'Unlimited Nama Tamu (?to=)',
-      'Simpan Pengingat Google Calendar',
+      'Semua Fitur Silver + Bebas Tema Animasi',
+      'Galeri Foto HD (hingga 8 foto) + Lightbox',
+      'Amplop Digital (Salin No. Rekening)',
+      'Link Instagram & Pengingat Google Calendar',
+      'Request Lagu MP3 Sendiri • Revisi 3x',
     ],
   },
   {
     id: 'platinum',
     name: 'Paket Platinum',
-    price: 169000,
-    badge: 'Exclusive',
+    price: 159000,
+    badge: 'VIP Exclusive',
     duration: 'Aktif Selamanya',
     features: [
-      'Semua Fitur Paket Gold',
-      'Bebas Pilih Tema Animasi & Custom Musik MP3',
-      'Prioritas Pengerjaan Express',
-      'Revisi Teks & Foto Sepuasnya',
-      'Bantuan Sebar Undangan & Rekap CSV',
+      'Semua Fitur Gold + Galeri Foto hingga 15+ Foto',
+      'Section Kisah Cinta (Love Story Timeline)',
+      'Export Rekap Tamu RSVP (Excel / CSV)',
+      'Prioritas Express & Revisi Sepuasnya',
+      'Bonus Voucher Diskon Momenta Photobooth',
     ],
+  },
+];
+
+const DEFAULT_LOVE_STORY = [
+  {
+    year: '2022',
+    title: 'Pertama Bertemu',
+    story:
+      'Semua berawal dari pertemuan sederhana yang tak disangka membawa percakapan panjang dan rasa nyaman yang terus tumbuh.',
+  },
+  {
+    year: '2025',
+    title: 'Menjalin Komitmen',
+    story:
+      'Setelah saling mengenal dan menguatkan di berbagai fase kehidupan, kami memantapkan hati bersama restu kedua keluarga besar.',
+  },
+  {
+    year: '2027',
+    title: 'Menuju Hari Bahagia',
+    story:
+      'Dengan penuh rasa syukur, kami siap melangkah ke babak baru membangun keluarga sakinah, mawaddah, dan warahmah.',
   },
 ];
 
@@ -349,11 +370,18 @@ function createSeedData() {
     groomPhoto = '/images/couple-kebaya-2.jpg',
     enableGift = false,
     gifts = [],
+    packageTier = 'gold',
+    showGallery = undefined,
+    showInstagram = undefined,
+    showCalendar = undefined,
+    enableLoveStory = false,
+    loveStory = [],
     isDemo = true,
   }) => ({
     id: crypto.randomUUID(),
     slug,
     themeId,
+    packageTier,
     eventType: 'wedding',
     isDemo,
     coverSubtitleTop: 'The Wedding Of',
@@ -400,6 +428,11 @@ function createSeedData() {
     ],
     coverSlides,
     gallery,
+    showGallery: showGallery !== undefined ? showGallery : packageTier !== 'silver',
+    showInstagram: showInstagram !== undefined ? showInstagram : packageTier !== 'silver',
+    showCalendar: showCalendar !== undefined ? showCalendar : packageTier !== 'silver',
+    enableLoveStory: Boolean(enableLoveStory),
+    loveStory,
     verseText:
       '"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir".',
     verseRef: 'Q.S. Ar-Rum: 21',
@@ -430,6 +463,9 @@ function createSeedData() {
       groomInstagram: 'rafipratama.id',
       akadTime: 'Pukul 10.00 WIB - Selesai',
       resepsiTime: 'Pukul 18.00 WIB - Selesai',
+      packageTier: 'platinum',
+      enableLoveStory: true,
+      loveStory: DEFAULT_LOVE_STORY,
       enableGift: true,
       gifts: [
         { bank: 'Bank BCA', accountNumber: '7410982341', accountHolder: 'Nadia Rahmawati' },
@@ -946,8 +982,26 @@ function ensureStore() {
       parsed.orders = [];
       dirty = true;
     }
-    if (!Array.isArray(parsed.settings?.packages) || parsed.settings.packages.length === 0) {
+    if (!Array.isArray(parsed.settings?.packages) || parsed.settings.packages.length === 0 || parsed.settings.packages[0]?.price === 79000) {
       parsed.settings.packages = DEFAULT_PACKAGES;
+      dirty = true;
+    }
+    const flagship = parsed.invitations?.find((i) => i.slug === 'nadia-rafi');
+    if (flagship && !flagship.enableLoveStory) {
+      flagship.packageTier = 'platinum';
+      flagship.enableLoveStory = true;
+      flagship.loveStory = DEFAULT_LOVE_STORY;
+      flagship.showGallery = true;
+      flagship.showInstagram = true;
+      flagship.showCalendar = true;
+      dirty = true;
+    }
+    const silverDemo = parsed.invitations?.find((i) => i.slug === 'dina-reza');
+    if (silverDemo && !silverDemo.packageTier) {
+      silverDemo.packageTier = 'silver';
+      silverDemo.showGallery = false;
+      silverDemo.showInstagram = false;
+      silverDemo.showCalendar = false;
       dirty = true;
     }
     if (

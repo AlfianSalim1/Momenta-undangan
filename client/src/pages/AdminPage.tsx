@@ -33,6 +33,7 @@ import { api } from '../utils/api';
 import { assetUrl, buildInvitationUrl, IS_STATIC_MODE } from '../utils/assets';
 import { decodeOrderSyncPayload, formatRupiah } from '../utils/orderSync';
 import { THEME_LIST, getThemePreset } from '../data/themePresets';
+import { DEFAULT_LOVE_STORY, getPackageCapabilities } from '../data/packageRules';
 import { MomentaLogo } from '../components/MomentaLogo';
 import type {
   BrandSettings,
@@ -40,7 +41,9 @@ import type {
   EventItem,
   GiftAccount,
   InvitationData,
+  LoveStoryItem,
   OrderRecord,
+  PackageTier,
   RsvpEntry,
 } from '../types';
 
@@ -67,8 +70,14 @@ function createEmptyInvitationDraft(): Partial<InvitationData> {
   return {
     slug: '',
     themeId: 'sage-classic',
+    packageTier: 'gold',
     eventType: 'wedding',
     isDemo: false,
+    showGallery: true,
+    showInstagram: true,
+    showCalendar: true,
+    enableLoveStory: false,
+    loveStory: DEFAULT_LOVE_STORY,
     coverSubtitleTop: 'The Wedding Of',
     coverSubtitleTagline: 'We invited you to celebrate our wedding',
     coupleTitle: '',
@@ -544,6 +553,31 @@ export const AdminPage: React.FC = () => {
     });
   };
 
+  const updateLoveStoryItem = (index: number, key: keyof LoveStoryItem, value: string) => {
+    setDraft((prev) => {
+      const next = [...(prev.loveStory || [])];
+      next[index] = { ...next[index], [key]: value };
+      return { ...prev, loveStory: next };
+    });
+  };
+
+  const handleApplyPackagePreset = (tier: PackageTier) => {
+    const caps = getPackageCapabilities(tier);
+    setDraft((prev) => ({
+      ...prev,
+      packageTier: tier,
+      showGallery: caps.allowGallery,
+      showInstagram: caps.allowInstagram,
+      showCalendar: caps.allowCalendar,
+      enableGift: caps.allowGift ? Boolean(prev.enableGift) : false,
+      enableLoveStory: caps.allowLoveStory,
+      loveStory:
+        caps.allowLoveStory && (!prev.loveStory || prev.loveStory.length === 0)
+          ? DEFAULT_LOVE_STORY
+          : prev.loveStory,
+    }));
+  };
+
   // =========================================================================
   // PASSWORD LOCK SCREEN (SANDI: 054163598)
   // =========================================================================
@@ -965,6 +999,17 @@ export const AdminPage: React.FC = () => {
                             </span>
                             <span className="font-jakarta rounded-full bg-[#FAF6EE] px-2.5 py-0.5 text-[11px] font-medium text-[#8E6F3A]">
                               {preset.name}
+                            </span>
+                            <span
+                              className={`font-jakarta rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                inv.packageTier === 'platinum'
+                                  ? 'bg-[#C9A96E]/25 text-[#6F5220]'
+                                  : inv.packageTier === 'silver'
+                                  ? 'bg-neutral-200/80 text-neutral-700'
+                                  : 'bg-emerald-50 text-emerald-700'
+                              }`}
+                            >
+                              {inv.packageTier || 'gold'}
                             </span>
                           </div>
                           <p className="font-jakarta mt-0.5 text-xs text-[#7A7E7B]">
@@ -1560,6 +1605,60 @@ export const AdminPage: React.FC = () => {
                   1. Pilih Tema &amp; URL Undangan
                 </h3>
 
+                {/* Package Tier Selector inside Admin Modal */}
+                <div className="rounded-lg border border-[#DFD7C8] bg-white p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-jakarta text-xs font-bold text-[#1E2421]">
+                      Paket Undangan (Otomatis Mengatur Fitur):
+                    </span>
+                    <div className="flex gap-1.5">
+                      {(['silver', 'gold', 'platinum'] as const).map((tier) => (
+                        <button
+                          key={tier}
+                          type="button"
+                          onClick={() => handleApplyPackagePreset(tier)}
+                          className={`font-jakarta cursor-pointer rounded-lg px-3 py-1 text-xs font-bold uppercase transition ${
+                            (draft.packageTier || 'gold') === tier
+                              ? 'bg-[#1E2421] text-[#DFC38D]'
+                              : 'bg-[#F4F0E8] text-[#5C625E] hover:bg-[#E7E0D3]'
+                          }`}
+                        >
+                          {tier}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-4 text-xs text-[#4E5450]">
+                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={draft.showGallery !== false}
+                        onChange={(e) => setDraft({ ...draft, showGallery: e.target.checked })}
+                        className="accent-[#1E2421]"
+                      />
+                      Galeri Foto HD
+                    </label>
+                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={draft.showInstagram !== false}
+                        onChange={(e) => setDraft({ ...draft, showInstagram: e.target.checked })}
+                        className="accent-[#1E2421]"
+                      />
+                      Link Instagram
+                    </label>
+                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={draft.showCalendar !== false}
+                        onChange={(e) => setDraft({ ...draft, showCalendar: e.target.checked })}
+                        className="accent-[#1E2421]"
+                      />
+                      Google Calendar
+                    </label>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
                     <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
@@ -1658,6 +1757,60 @@ export const AdminPage: React.FC = () => {
                         </button>
                       );
                     })}
+                  </div>
+                </div>
+
+                {/* Package Tier Selector inside Admin Modal */}
+                <div className="rounded-lg border border-[#DFD7C8] bg-white p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-jakarta text-xs font-bold text-[#1E2421]">
+                      Paket Undangan (Otomatis Mengatur Fitur):
+                    </span>
+                    <div className="flex gap-1.5">
+                      {(['silver', 'gold', 'platinum'] as const).map((tier) => (
+                        <button
+                          key={tier}
+                          type="button"
+                          onClick={() => handleApplyPackagePreset(tier)}
+                          className={`font-jakarta cursor-pointer rounded-lg px-3 py-1 text-xs font-bold uppercase transition ${
+                            (draft.packageTier || 'gold') === tier
+                              ? 'bg-[#1E2421] text-[#DFC38D]'
+                              : 'bg-[#F4F0E8] text-[#5C625E] hover:bg-[#E7E0D3]'
+                          }`}
+                        >
+                          {tier}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-4 text-xs text-[#4E5450]">
+                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={draft.showGallery !== false}
+                        onChange={(e) => setDraft({ ...draft, showGallery: e.target.checked })}
+                        className="accent-[#1E2421]"
+                      />
+                      Galeri Foto HD
+                    </label>
+                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={draft.showInstagram !== false}
+                        onChange={(e) => setDraft({ ...draft, showInstagram: e.target.checked })}
+                        className="accent-[#1E2421]"
+                      />
+                      Link Instagram
+                    </label>
+                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={draft.showCalendar !== false}
+                        onChange={(e) => setDraft({ ...draft, showCalendar: e.target.checked })}
+                        className="accent-[#1E2421]"
+                      />
+                      Google Calendar
+                    </label>
                   </div>
                 </div>
 
@@ -2117,8 +2270,93 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 5. Optional Client Digital Gift + Quote */}
-              <div className="space-y-3 rounded-xl border border-[#E5DDD0] bg-[#FAF8F4] p-4">
+              {/* 5. Optional Client Digital Gift + Love Story (Platinum) + Quote */}
+              <div className="space-y-4 rounded-xl border border-[#E5DDD0] bg-[#FAF8F4] p-4">
+                {/* Love Story Editor (Platinum Feature) */}
+                <div className="space-y-2.5 border-b border-[#E5DDD0] pb-4">
+                  <div className="flex items-center justify-between">
+                    <label className="font-jakarta flex cursor-pointer items-center gap-2 text-sm font-bold text-[#1E2421]">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(draft.enableLoveStory)}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            enableLoveStory: e.target.checked,
+                            loveStory:
+                              e.target.checked && (!draft.loveStory || draft.loveStory.length === 0)
+                                ? DEFAULT_LOVE_STORY
+                                : draft.loveStory,
+                          })
+                        }
+                        className="h-4 w-4 rounded accent-[#1E2421]"
+                      />
+                      Aktifkan Kisah Cinta / Love Story (Paket Platinum)
+                    </label>
+                    {draft.enableLoveStory && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDraft((p) => ({
+                            ...p,
+                            loveStory: [
+                              ...(p.loveStory || []),
+                              { year: '2027', title: 'Momen Baru', story: '' },
+                            ],
+                          }))
+                        }
+                        className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1 text-xs font-medium"
+                      >
+                        <Plus className="h-3 w-3" /> Momen
+                      </button>
+                    )}
+                  </div>
+
+                  {draft.enableLoveStory &&
+                    (draft.loveStory || []).map((st, idx) => (
+                      <div
+                        key={idx}
+                        className="space-y-2 rounded-lg border border-[#E5DDD0] bg-white p-3"
+                      >
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            placeholder="Tahun"
+                            value={st.year}
+                            onChange={(e) => updateLoveStoryItem(idx, 'year', e.target.value)}
+                            className="font-jakarta w-24 rounded-lg border border-[#DED6C7] px-2.5 py-1.5 text-xs font-semibold"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Judul Momen"
+                            value={st.title}
+                            onChange={(e) => updateLoveStoryItem(idx, 'title', e.target.value)}
+                            className="font-jakarta flex-1 rounded-lg border border-[#DED6C7] px-2.5 py-1.5 text-xs font-semibold"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraft((p) => ({
+                                ...p,
+                                loveStory: (p.loveStory || []).filter((_, i) => i !== idx),
+                              }))
+                            }
+                            className="cursor-pointer rounded px-2 text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <textarea
+                          rows={2}
+                          placeholder="Cerita singkat..."
+                          value={st.story}
+                          onChange={(e) => updateLoveStoryItem(idx, 'story', e.target.value)}
+                          className="font-jakarta w-full rounded-lg border border-[#DED6C7] p-2 text-xs"
+                        />
+                      </div>
+                    ))}
+                </div>
+
                 <div className="flex items-center justify-between">
                   <label className="font-jakarta flex cursor-pointer items-center gap-2 text-sm font-bold text-[#1E2421]">
                     <input

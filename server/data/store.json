@@ -12,42 +12,42 @@
       {
         "id": "silver",
         "name": "Paket Silver",
-        "price": 79000,
+        "price": 59000,
         "duration": "Aktif 6 Bulan",
         "features": [
-          "1 Tema Pilihan Eksklusif",
-          "Profil Mempelai & Jadwal Acara",
-          "Navigasi Google Maps & Countdown",
+          "Tema Reguler (Wedding / Non Wedding)",
+          "Unlimited Nama Tamu Personal (?to=)",
+          "Profil Mempelai, Countdown & Google Maps",
           "RSVP & Buku Ucapan Tamu",
-          "Musik Latar Otomatis"
+          "Musik Instrumen Bawaan • Revisi 1x"
         ]
       },
       {
         "id": "gold",
         "name": "Paket Gold",
-        "price": 119000,
-        "badge": "Terfavorit",
+        "price": 109000,
+        "badge": "Best Seller",
         "duration": "Aktif 1 Tahun",
         "features": [
-          "Semua Fitur Paket Silver",
-          "Galeri Foto HD + Lightbox",
-          "Amplop Digital / Wedding Gift",
-          "Unlimited Nama Tamu (?to=)",
-          "Simpan Pengingat Google Calendar"
+          "Semua Fitur Silver + Bebas Tema Animasi",
+          "Galeri Foto HD (hingga 8 foto) + Lightbox",
+          "Amplop Digital (Salin No. Rekening)",
+          "Link Instagram & Pengingat Google Calendar",
+          "Request Lagu MP3 Sendiri • Revisi 3x"
         ]
       },
       {
         "id": "platinum",
         "name": "Paket Platinum",
-        "price": 169000,
-        "badge": "Exclusive",
+        "price": 159000,
+        "badge": "VIP Exclusive",
         "duration": "Aktif Selamanya",
         "features": [
-          "Semua Fitur Paket Gold",
-          "Bebas Pilih Tema Animasi & Custom Musik MP3",
-          "Prioritas Pengerjaan Express",
-          "Revisi Teks & Foto Sepuasnya",
-          "Bantuan Sebar Undangan & Rekap CSV"
+          "Semua Fitur Gold + Galeri Foto hingga 15+ Foto",
+          "Section Kisah Cinta (Love Story Timeline)",
+          "Export Rekap Tamu RSVP (Excel / CSV)",
+          "Prioritas Express & Revisi Sepuasnya",
+          "Bonus Voucher Diskon Momenta Photobooth"
         ]
       }
     ],
@@ -367,7 +367,29 @@
         }
       ],
       "createdAt": "2026-11-28T08:47:52.677Z",
-      "updatedAt": "2026-12-07T08:47:52.677Z"
+      "updatedAt": "2026-12-07T08:47:52.677Z",
+      "packageTier": "platinum",
+      "enableLoveStory": true,
+      "loveStory": [
+        {
+          "year": "2022",
+          "title": "Pertama Bertemu",
+          "story": "Semua berawal dari pertemuan sederhana yang tak disangka membawa percakapan panjang dan rasa nyaman yang terus tumbuh."
+        },
+        {
+          "year": "2025",
+          "title": "Menjalin Komitmen",
+          "story": "Setelah saling mengenal dan menguatkan di berbagai fase kehidupan, kami memantapkan hati bersama restu kedua keluarga besar."
+        },
+        {
+          "year": "2027",
+          "title": "Menuju Hari Bahagia",
+          "story": "Dengan penuh rasa syukur, kami siap melangkah ke babak baru membangun keluarga sakinah, mawaddah, dan warahmah."
+        }
+      ],
+      "showGallery": true,
+      "showInstagram": true,
+      "showCalendar": true
     },
     {
       "id": "04dff52d-45d6-419e-ae60-60b8c419b95d",
@@ -863,7 +885,11 @@
       "enableGift": false,
       "gifts": [],
       "createdAt": "2026-11-28T08:47:52.677Z",
-      "updatedAt": "2026-12-07T08:47:52.677Z"
+      "updatedAt": "2026-12-07T08:47:52.677Z",
+      "packageTier": "silver",
+      "showGallery": false,
+      "showInstagram": false,
+      "showCalendar": false
     },
     {
       "id": "981f0d4d-25d3-407f-b8a1-91c6c98857c5",

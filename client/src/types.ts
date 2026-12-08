@@ -73,6 +73,14 @@ export interface GiftAccount {
   accountHolder: string;
 }
 
+export interface LoveStoryItem {
+  year: string;
+  title: string;
+  story: string;
+}
+
+export type PackageTier = 'silver' | 'gold' | 'platinum';
+
 export interface RsvpStats {
   total: number;
   hadir: number;
@@ -83,6 +91,7 @@ export interface InvitationData {
   id: string;
   slug: string;
   themeId: string;
+  packageTier?: PackageTier;
   eventType: 'wedding' | 'birthday' | 'khitan' | 'aqiqah';
   isDemo: boolean;
   coverSubtitleTop: string;
@@ -98,6 +107,11 @@ export interface InvitationData {
   events: EventItem[];
   coverSlides: string[];
   gallery: string[];
+  showGallery?: boolean;
+  showInstagram?: boolean;
+  showCalendar?: boolean;
+  enableLoveStory?: boolean;
+  loveStory?: LoveStoryItem[];
   verseText: string;
   verseRef: string;
   closingBody: string;

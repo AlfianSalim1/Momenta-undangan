@@ -286,6 +286,18 @@ export const InvitationPage: React.FC = () => {
     ? invitation.coverSlides
     : ['/images/couple-floral-cover.jpg'];
 
+  const isSilver = invitation.packageTier === 'silver';
+  const showGallerySection =
+    invitation.showGallery !== undefined ? invitation.showGallery : !isSilver;
+  const showInstagramLinks =
+    invitation.showInstagram !== undefined ? invitation.showInstagram : !isSilver;
+  const showCalendarLink =
+    invitation.showCalendar !== undefined ? invitation.showCalendar : !isSilver;
+  const showLoveStorySection =
+    Boolean(invitation.enableLoveStory) && Boolean(invitation.loveStory?.length);
+  const showGiftSection =
+    Boolean(invitation.enableGift) && Boolean(invitation.gifts?.length) && !isSilver;
+
   // Pick 3 circular carousel slides wrapping smoothly around gallery
   const carouselPhotos = [0, 1, 2].map((i) => gallery[(carouselOffset + i) % gallery.length]);
 
@@ -545,7 +557,7 @@ export const InvitationPage: React.FC = () => {
                     {person.parents}
                   </p>
 
-                  {person.instagram && (
+                  {showInstagramLinks && person.instagram && (
                     <a
                       href={`https://instagram.com/${person.instagram.replace(/^@/, '')}`}
                       target="_blank"
@@ -709,65 +721,140 @@ export const InvitationPage: React.FC = () => {
               ))}
             </div>
 
-            {/* Save the Date / Add to Google Calendar */}
-            <div className="mt-10 border-t border-white/15 pt-6">
-              <a
-                href={buildGoogleCalendarUrl(invitation)}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-[15px] font-medium text-white/85 underline-offset-4 transition hover:text-white hover:underline"
-              >
-                <CalendarPlus className="h-4 w-4" />
-                Simpan Pengingat ke Google Calendar
-              </a>
-            </div>
+            {/* Save the Date / Add to Google Calendar (Gold & Platinum) */}
+            {showCalendarLink && (
+              <div className="mt-10 border-t border-white/15 pt-6">
+                <a
+                  href={buildGoogleCalendarUrl(invitation)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 text-[15px] font-medium text-white/85 underline-offset-4 transition hover:text-white hover:underline"
+                >
+                  <CalendarPlus className="h-4 w-4" />
+                  Simpan Pengingat ke Google Calendar
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* ============================================================
-          SECTION 4: OUR MOMENT / WEDDING GALLERY (2x3 Grid + Lightbox)
+          SECTION 4: LOVE STORY (PLATINUM) + GALLERY (GOLD/PLATINUM) + QUOTE + GIFT + RSVP
          ============================================================ */}
       <section
         className="relative z-10 px-4 pb-14 pt-16 text-center sm:px-10"
         style={{ backgroundColor: theme.primaryBg }}
       >
         <div className="mx-auto max-w-[1000px]">
-          {/* Signature layered title overlapping just like yuni-sury */}
-          <div className="relative mb-10 flex flex-col items-center">
-            <span className="relative z-20 text-[18px] font-semibold uppercase tracking-[0.12em] text-white sm:text-[21px]">
-              OUR MOMENT
-            </span>
-            <h2
-              className="relative z-10 -mt-3 text-[40px] leading-tight sm:text-[54px]"
-              style={{
-                fontFamily: theme.displayFont,
-                fontStyle: theme.displayItalic ? 'italic' : 'normal',
-                color: theme.sectionHeadingColor,
-              }}
-            >
-              {invitation.eventType === 'wedding' ? 'Wedding Gallery' : 'Event Gallery'}
-            </h2>
-          </div>
+          {/* PLATINUM EXCLUSIVE: LOVE STORY TIMELINE */}
+          {showLoveStorySection && invitation.loveStory && (
+            <div className="mx-auto mb-16 max-w-[820px]">
+              <div className="relative mb-10 flex flex-col items-center">
+                <span className="relative z-20 text-[18px] font-semibold uppercase tracking-[0.14em] text-white sm:text-[21px]">
+                  OUR STORY
+                </span>
+                <h2
+                  className="relative z-10 -mt-3 text-[40px] leading-tight sm:text-[54px]"
+                  style={{
+                    fontFamily: theme.displayFont,
+                    fontStyle: theme.displayItalic ? 'italic' : 'normal',
+                    color: theme.sectionHeadingColor,
+                  }}
+                >
+                  Kisah Cinta Kami
+                </h2>
+              </div>
 
-          <div className="grid grid-cols-2 gap-3.5 sm:gap-6">
-            {gallery.map((imgUrl, idx) => (
-              <button
-                key={`${imgUrl}-${idx}`}
-                type="button"
-                onClick={() => setLightboxIdx(idx)}
-                className="group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-[10px] bg-black/15 shadow-lg focus:outline-none focus:ring-2 focus:ring-[#F3EDE1]"
-              >
-                <img
-                  src={assetUrl(imgUrl)}
-                  alt={`Foto Galeri ${idx + 1}`}
-                  loading="lazy"
-                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/15" />
-              </button>
-            ))}
-          </div>
+              <div className="relative mx-auto space-y-6 text-left before:absolute before:bottom-3 before:left-5 before:top-3 before:w-[1.5px] before:bg-white/30 sm:before:left-1/2 sm:before:-translate-x-1/2">
+                {invitation.loveStory.map((milestone, idx) => (
+                  <div
+                    key={`${milestone.year}-${idx}`}
+                    className={`relative flex flex-col pl-12 sm:w-1/2 sm:pl-0 ${
+                      idx % 2 === 0
+                        ? 'sm:pr-10 sm:text-right'
+                        : 'sm:ml-auto sm:pl-10 sm:text-left'
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-[13px] top-5 h-3.5 w-3.5 rounded-full border-2 border-white shadow sm:top-6 ${
+                        idx % 2 === 0
+                          ? 'sm:left-auto sm:-right-[7px]'
+                          : 'sm:-left-[7px]'
+                      }`}
+                      style={{ backgroundColor: theme.accentCream }}
+                    />
+                    <div
+                      className="rounded-[18px] border border-white/20 bg-black/15 p-5 shadow-lg backdrop-blur-xs"
+                    >
+                      <span
+                        className="inline-block rounded-full px-3 py-0.5 text-[13px] font-bold tracking-wider"
+                        style={{
+                          backgroundColor: theme.hadirBadgeBg,
+                          color: theme.hadirBadgeText,
+                        }}
+                      >
+                        {milestone.year}
+                      </span>
+                      <h3
+                        className="mt-2.5 text-[24px] leading-snug sm:text-[28px]"
+                        style={{
+                          fontFamily: theme.displayFont,
+                          fontStyle: theme.displayItalic ? 'italic' : 'normal',
+                          color: theme.sectionHeadingColor,
+                        }}
+                      >
+                        {milestone.title}
+                      </h3>
+                      <p className="mt-1.5 text-[17px] leading-relaxed text-white/90 sm:text-[18px]">
+                        {milestone.story}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* GOLD & PLATINUM: WEDDING GALLERY + LIGHTBOX */}
+          {showGallerySection && (
+            <>
+              <div className="relative mb-10 flex flex-col items-center">
+                <span className="relative z-20 text-[18px] font-semibold uppercase tracking-[0.12em] text-white sm:text-[21px]">
+                  OUR MOMENT
+                </span>
+                <h2
+                  className="relative z-10 -mt-3 text-[40px] leading-tight sm:text-[54px]"
+                  style={{
+                    fontFamily: theme.displayFont,
+                    fontStyle: theme.displayItalic ? 'italic' : 'normal',
+                    color: theme.sectionHeadingColor,
+                  }}
+                >
+                  {invitation.eventType === 'wedding' ? 'Wedding Gallery' : 'Event Gallery'}
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3.5 sm:gap-6">
+                {gallery.map((imgUrl, idx) => (
+                  <button
+                    key={`${imgUrl}-${idx}`}
+                    type="button"
+                    onClick={() => setLightboxIdx(idx)}
+                    className="group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-[10px] bg-black/15 shadow-lg focus:outline-none focus:ring-2 focus:ring-[#F3EDE1]"
+                  >
+                    <img
+                      src={assetUrl(imgUrl)}
+                      alt={`Foto Galeri ${idx + 1}`}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/15" />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
 
           {/* ============================================================
               SECTION 5: QURANIC VERSE / QUOTE WITH WHITE DOVE DIVIDER
@@ -793,9 +880,9 @@ export const InvitationPage: React.FC = () => {
           </div>
 
           {/* ============================================================
-              OPTIONAL SECTION: AMPLOP DIGITAL / WEDDING GIFT (When enabled)
+              OPTIONAL SECTION: AMPLOP DIGITAL / WEDDING GIFT (Gold & Platinum)
              ============================================================ */}
-          {invitation.enableGift && invitation.gifts?.length > 0 && (
+          {showGiftSection && invitation.gifts && (
             <div className="mx-auto mt-16 max-w-[780px] rounded-[20px] border border-white/20 bg-black/10 px-6 py-9">
               <div className="flex items-center justify-center gap-2 text-[#F3EDE1]">
                 <Gift className="h-6 w-6" />
