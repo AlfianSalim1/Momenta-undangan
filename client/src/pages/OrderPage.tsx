@@ -571,6 +571,28 @@ export const OrderPage: React.FC = () => {
                 Preview Draft
               </a>
             </div>
+
+            {completedOrder.order.selectedAddonNames?.length > 0 && (
+              <div className="mt-4 rounded-2xl border border-[#C9A96E] bg-[#FAF6EE] p-4 text-center">
+                <p className="font-jakarta text-xs font-semibold text-[#5A4B31]">
+                  Anda memilih Add-on <strong>Link Khusus Pengantin</strong> ({completedOrder.order.selectedAddonNames.join(', ')}). Kirim pesan khusus aktivasi ke WhatsApp khusus Add-on:
+                </p>
+                <a
+                  href={buildAddonSpecialWaUrl({
+                    addonName: completedOrder.order.selectedAddonNames.join(', '),
+                    coupleTitle: completedOrder.invitation.coupleTitle,
+                    slug: completedOrder.invitation.slug,
+                    orderCode: completedOrder.order.orderCode,
+                  })}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-jakarta mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E2421] px-5 py-2.5 text-xs font-bold text-[#DFC38D] shadow transition hover:bg-[#2F3934]"
+                >
+                  <MessageCircle className="h-4 w-4 text-emerald-400" />
+                  Kirim Pesan Khusus Add-on ke WA ({DEFAULT_ADMIN_WA_DISPLAY})
+                </a>
+              </div>
+            )}
           </div>
         ) : (
           /* ============================================================

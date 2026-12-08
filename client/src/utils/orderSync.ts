@@ -150,9 +150,11 @@ export function buildAddonSpecialWaUrl(options: {
   addonPrice?: number;
   coupleTitle?: string;
   slug?: string;
+  orderCode?: string;
   adminWa?: string | null;
 }): string {
-  const targetWa = resolveAdminWaNumber(options.adminWa);
+  // Always route dedicated Virtual Photobooth & Add-on special messages to 0882005581746
+  const targetWa = DEFAULT_ADMIN_WA;
   const lines = [
     `Halo Admin Momenta Photobooth 👋😊`,
     ``,
@@ -160,10 +162,11 @@ export function buildAddonSpecialWaUrl(options: {
     `✨ *${options.addonName}*${
       typeof options.addonPrice === 'number' ? ` (${formatRupiah(options.addonPrice)})` : ''
     }`,
+    options.orderCode ? `🧾 Kode Pesanan: *${options.orderCode}*` : null,
     options.coupleTitle ? `💍 Nama Pengantin / Acara: *${options.coupleTitle}*` : null,
     options.slug ? `🔗 Slug Undangan: /u/${options.slug}` : null,
     ``,
-    `Mohon dibantu info proses aktivasi & pembuatan link khusus pengantinnya ya kak. Terima kasih! 🙏`,
+    `Mohon dibantu proses aktivasi & pembuatan link khusus pengantinnya ya kak. Terima kasih! 🙏`,
   ]
     .filter((l) => l !== null)
     .join('\n');

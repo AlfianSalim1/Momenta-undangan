@@ -597,7 +597,7 @@ export const CatalogPage: React.FC = () => {
               className="font-jakarta inline-flex items-center gap-1.5 rounded-full border border-[#C9A96E]/50 px-4 py-1.5 text-xs text-[#F5ECD9] transition hover:bg-[#C9A96E] hover:text-[#1E2421]"
             >
               <MessageCircle className="h-3.5 w-3.5" />
-              WhatsApp Admin ({DEFAULT_ADMIN_WA_DISPLAY})
+              WhatsApp Admin
             </a>
             <a
               href={`https://instagram.com/${(settings?.instagramHandle || 'momentaphotobooth').replace(/^@/, '')}`}
