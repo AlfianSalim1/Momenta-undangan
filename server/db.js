@@ -1,0 +1,918 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DATA_DIR = path.join(__dirname, 'data');
+const STORE_PATH = path.join(DATA_DIR, 'store.json');
+
+function createSeedData() {
+  const now = new Date();
+  const daysAgo = (d, hours = 0) =>
+    new Date(now.getTime() - d * 86400000 - hours * 3600000).toISOString();
+
+  const defaultSettings = {
+    brandName: 'Momenta Photobooth & Videobooth',
+    shortName: 'Momenta Photobooth',
+    catalogHeading: 'PILIHAN TEMA',
+    catalogSubtitle: 'Tekan Tombol di bawah untuk melihat katalog undangan kami.',
+    whatsappNumber: '6281234567890',
+    instagramHandle: 'momentaphotobooth',
+    whatsappOrderTemplate:
+      'Halo Momenta Photobooth, saya tertarik memesan undangan digital tema {themeName} ({demoLabel}). Mohon info harga & cara pemesanannya ya!',
+    guestShareTemplate:
+      'Kepada Yth.\nBapak/Ibu/Saudara/i {guestName}\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara bahagia kami:\n\n*{coupleTitle}*\n{eventDate}\n\nInfo lengkap & konfirmasi kehadiran dapat diakses melalui tautan berikut:\n{inviteUrl}\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nTerima kasih.',
+  };
+
+  const defaultGallery = [
+    '/images/couple-kebaya-1.jpg',
+    '/images/couple-kebaya-2.jpg',
+    '/images/couple-bw-1.jpg',
+    '/images/couple-bw-2.jpg',
+    '/images/couple-floral-cover.jpg',
+    '/images/couple-rings-detail.jpg',
+  ];
+
+  const defaultCoverSlides = [
+    '/images/couple-floral-cover.jpg',
+    '/images/couple-kebaya-1.jpg',
+    '/images/couple-kebaya-2.jpg',
+    '/images/couple-bw-1.jpg',
+    '/images/couple-bw-2.jpg',
+    '/images/couple-rings-detail.jpg',
+  ];
+
+  const darkCoverSlides = [
+    '/images/couple-dark-luxury.jpg',
+    '/images/couple-bw-2.jpg',
+    '/images/couple-rings-detail.jpg',
+  ];
+
+  const gardenCoverSlides = [
+    '/images/couple-pastel-garden.jpg',
+    '/images/couple-rings-detail.jpg',
+    '/images/couple-floral-cover.jpg',
+  ];
+
+  const catalog = [
+    // WEDDING (9 themes, row 1 featured = Demo 09 Sage Classic — exact clone of yuni-sury!)
+    {
+      id: 'cat-sage-classic',
+      label: 'Demo 09',
+      subtitle: 'Sage Classic',
+      category: 'wedding',
+      subcategory: '',
+      themeId: 'sage-classic',
+      demoSlug: 'nadia-rafi',
+      isNew: true,
+      featured: true,
+      visible: true,
+      order: 1,
+    },
+    {
+      id: 'cat-noir-gold',
+      label: 'Demo 08',
+      subtitle: 'Noir Gold',
+      category: 'wedding',
+      subcategory: '',
+      themeId: 'noir-gold',
+      demoSlug: 'alya-dimas',
+      isNew: true,
+      featured: false,
+      visible: true,
+      order: 2,
+    },
+    {
+      id: 'cat-dusty-rose',
+      label: 'Demo 07',
+      subtitle: 'Dusty Rose',
+      category: 'wedding',
+      subcategory: '',
+      themeId: 'dusty-rose',
+      demoSlug: 'clara-bima',
+      isNew: true,
+      featured: false,
+      visible: true,
+      order: 3,
+    },
+    {
+      id: 'cat-midnight-navy',
+      label: 'Demo 06',
+      subtitle: 'Midnight Navy',
+      category: 'wedding',
+      subcategory: '',
+      themeId: 'midnight-navy',
+      demoSlug: 'zhea-andy',
+      isNew: true,
+      featured: false,
+      visible: true,
+      order: 4,
+    },
+    {
+      id: 'cat-ivory-editorial',
+      label: 'Demo 05',
+      subtitle: 'Ivory Editorial',
+      category: 'wedding',
+      subcategory: '',
+      themeId: 'ivory-editorial',
+      demoSlug: 'indah-galih',
+      isNew: true,
+      featured: false,
+      visible: true,
+      order: 5,
+    },
+    {
+      id: 'cat-terracotta-boho',
+      label: 'Demo 04',
+      subtitle: 'Terracotta Boho',
+      category: 'wedding',
+      subcategory: '',
+      themeId: 'terracotta-boho',
+      demoSlug: 'salsa-farhan',
+      isNew: false,
+      featured: false,
+      visible: true,
+      order: 6,
+    },
+    {
+      id: 'cat-emerald-royal',
+      label: 'Demo 03',
+      subtitle: 'Emerald Royal',
+      category: 'wedding',
+      subcategory: '',
+      themeId: 'emerald-royal',
+      demoSlug: 'putri-bagas',
+      isNew: false,
+      featured: false,
+      visible: true,
+      order: 7,
+    },
+    {
+      id: 'cat-mocha-minimalist',
+      label: 'Demo 02',
+      subtitle: 'Mocha Minimalist',
+      category: 'wedding',
+      subcategory: '',
+      themeId: 'mocha-minimalist',
+      demoSlug: 'dina-reza',
+      isNew: false,
+      featured: false,
+      visible: true,
+      order: 8,
+    },
+    {
+      id: 'cat-monochrome-vogue',
+      label: 'Demo 01',
+      subtitle: 'Monochrome Vogue',
+      category: 'wedding',
+      subcategory: '',
+      themeId: 'monochrome-vogue',
+      demoSlug: 'lara-kevin',
+      isNew: false,
+      featured: false,
+      visible: true,
+      order: 9,
+    },
+
+    // ANIMASI (3 animated particle themes)
+    {
+      id: 'cat-animasi-1',
+      label: 'Animasi 1',
+      subtitle: 'Blooming Botanical',
+      category: 'animasi',
+      subcategory: '',
+      themeId: 'animasi-botanical',
+      demoSlug: 'hana-fajar',
+      isNew: true,
+      featured: false,
+      visible: true,
+      order: 10,
+    },
+    {
+      id: 'cat-animasi-2',
+      label: 'Animasi 2',
+      subtitle: 'Golden Sparkle',
+      category: 'animasi',
+      subcategory: '',
+      themeId: 'animasi-sparkle',
+      demoSlug: 'rani-ilham',
+      isNew: true,
+      featured: false,
+      visible: true,
+      order: 11,
+    },
+    {
+      id: 'cat-animasi-3',
+      label: 'Animasi 3',
+      subtitle: 'Pastel Clouds',
+      category: 'animasi',
+      subcategory: '',
+      themeId: 'animasi-clouds',
+      demoSlug: 'tiara-yoga',
+      isNew: false,
+      featured: false,
+      visible: true,
+      order: 12,
+    },
+
+    // NON WEDDING — Birthday (2)
+    {
+      id: 'cat-birthday-1',
+      label: 'Birthday 1',
+      subtitle: 'Blush Ribbon',
+      category: 'non-wedding',
+      subcategory: 'Birthday',
+      themeId: 'birthday-blush',
+      demoSlug: 'indah-birthday',
+      isNew: true,
+      featured: false,
+      visible: true,
+      order: 13,
+    },
+    {
+      id: 'cat-birthday-2',
+      label: 'Birthday 2',
+      subtitle: 'Sweet Gold Party',
+      category: 'non-wedding',
+      subcategory: 'Birthday',
+      themeId: 'birthday-gold',
+      demoSlug: 'keisha-sweet17',
+      isNew: false,
+      featured: false,
+      visible: true,
+      order: 14,
+    },
+
+    // NON WEDDING — Khitan & Aqiqah (2)
+    {
+      id: 'cat-khitan-1',
+      label: 'Khitan & Aqiqah 1',
+      subtitle: 'Sky Crescent',
+      category: 'non-wedding',
+      subcategory: 'Khitan & Aqiqah',
+      themeId: 'khitan-sky',
+      demoSlug: 'rayyan-khitan',
+      isNew: true,
+      featured: false,
+      visible: true,
+      order: 15,
+    },
+    {
+      id: 'cat-khitan-2',
+      label: 'Khitan & Aqiqah 2',
+      subtitle: 'Olive Mubarak',
+      category: 'non-wedding',
+      subcategory: 'Khitan & Aqiqah',
+      themeId: 'khitan-olive',
+      demoSlug: 'arsyila-aqiqah',
+      isNew: false,
+      featured: false,
+      visible: true,
+      order: 16,
+    },
+  ];
+
+  const makeWeddingInvite = ({
+    slug,
+    themeId,
+    coupleTitle,
+    eventDateDisplay,
+    eventIsoDate,
+    brideName,
+    brideParents,
+    brideInstagram = 'momentaphotobooth',
+    groomName,
+    groomParents,
+    groomInstagram = '',
+    venueName = 'KEDIAMAN MEMPELAI WANITA',
+    venueAddress = 'Jl. Pendidikan, Dsn. Bunga Sari, Desa Bangun Karya, Kec. Tomoni, Kab. Luwu Timur',
+    mapsUrl = 'https://maps.google.com/?q=Tomoni+Luwu+Timur',
+    akadTime = 'Pukul 09.00 WITA - Selesai',
+    resepsiTime = 'Pukul 11.00 WITA - Selesai',
+    coverSlides = defaultCoverSlides,
+    gallery = defaultGallery,
+    bridePhoto = '/images/couple-kebaya-1.jpg',
+    groomPhoto = '/images/couple-kebaya-2.jpg',
+    enableGift = false,
+    gifts = [],
+    isDemo = true,
+  }) => ({
+    id: crypto.randomUUID(),
+    slug,
+    themeId,
+    eventType: 'wedding',
+    isDemo,
+    coverSubtitleTop: 'The Wedding Of',
+    coverSubtitleTagline: 'We invited you to celebrate our wedding',
+    coupleTitle,
+    eventDateDisplay,
+    eventIsoDate,
+    introHeading: 'Kedua Mempelai',
+    introQuote:
+      '"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan."',
+    person1: {
+      name: brideName,
+      roleLabel: 'Putri dari Keluarga',
+      parents: brideParents,
+      instagram: brideInstagram,
+      photo: bridePhoto,
+    },
+    person2: {
+      name: groomName,
+      roleLabel: 'Putra dari Keluarga',
+      parents: groomParents,
+      instagram: groomInstagram,
+      photo: groomPhoto,
+    },
+    eventIntroText:
+      'Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.',
+    events: [
+      {
+        title: 'Akad Nikah',
+        date: eventDateDisplay,
+        time: akadTime,
+        venueName,
+        address: venueAddress,
+        mapsUrl,
+      },
+      {
+        title: 'Acara Resepsi',
+        date: eventDateDisplay,
+        time: resepsiTime,
+        venueName,
+        address: venueAddress,
+        mapsUrl,
+      },
+    ],
+    coverSlides,
+    gallery,
+    verseText:
+      '"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir".',
+    verseRef: 'Q.S. Ar-Rum: 21',
+    closingBody:
+      'Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.',
+    closingSignOff: 'Sampai Jumpa di Hari Bahagia Kami,',
+    musicUrl: '',
+    musicPreset: 'romantic-piano',
+    enableGift,
+    gifts,
+    createdAt: daysAgo(10),
+    updatedAt: daysAgo(1),
+  });
+
+  const invitations = [
+    // Flagship Sage Classic (100% clone layout of einve.net/yuni-sury/)
+    makeWeddingInvite({
+      slug: 'nadia-rafi',
+      themeId: 'sage-classic',
+      coupleTitle: 'Nadia & Rafi',
+      eventDateDisplay: 'Sabtu, 19 Juni 2027',
+      eventIsoDate: '2027-06-19T10:00:00+07:00',
+      brideName: 'Nadia Rahmawati',
+      brideParents: 'Bapak Hendra Wijaya\n&\nIbu Siti Aminah',
+      brideInstagram: 'nadiarahma.id',
+      groomName: 'Rafi Pratama',
+      groomParents: 'Bapak Darmawan Putra\n&\nIbu Lestari Ningrum',
+      groomInstagram: 'rafipratama.id',
+      akadTime: 'Pukul 10.00 WIB - Selesai',
+      resepsiTime: 'Pukul 18.00 WIB - Selesai',
+      enableGift: true,
+      gifts: [
+        { bank: 'Bank BCA', accountNumber: '7410982341', accountHolder: 'Nadia Rahmawati' },
+        { bank: 'Bank Mandiri', accountNumber: '1340019283746', accountHolder: 'Rafi Pratama' },
+      ],
+    }),
+    makeWeddingInvite({
+      slug: 'alya-dimas',
+      themeId: 'noir-gold',
+      coupleTitle: 'Alya & Dimas',
+      eventDateDisplay: 'Minggu, 25 Juli 2027',
+      eventIsoDate: '2027-07-25T10:00:00+07:00',
+      brideName: 'Alya Maheswari',
+      brideParents: 'Bapak Budi Santoso\n&\nIbu Ratna Dewi',
+      groomName: 'Dimas Aditya',
+      groomParents: 'Bapak Agus Prawiro\n&\nIbu Sri Wahyuni',
+      venueName: 'GRAND BALLROOM CLARION',
+      venueAddress: 'Jl. A.P. Pettarani No. 3, Kota Makassar, Sulawesi Selatan',
+      mapsUrl: 'https://maps.google.com/?q=Makassar',
+      coverSlides: darkCoverSlides,
+      bridePhoto: '/images/couple-dark-luxury.jpg',
+      groomPhoto: '/images/couple-dark-luxury.jpg',
+      gallery: [
+        '/images/couple-dark-luxury.jpg',
+        '/images/couple-rings-detail.jpg',
+        '/images/couple-bw-1.jpg',
+        '/images/couple-bw-2.jpg',
+        '/images/couple-kebaya-1.jpg',
+        '/images/couple-kebaya-2.jpg',
+      ],
+      enableGift: true,
+      gifts: [
+        { bank: 'Bank BRI', accountNumber: '0098123456789', accountHolder: 'Alya Maheswari' },
+      ],
+    }),
+    makeWeddingInvite({
+      slug: 'clara-bima',
+      themeId: 'dusty-rose',
+      coupleTitle: 'Clara & Bima',
+      eventDateDisplay: 'Sabtu, 14 Agustus 2027',
+      eventIsoDate: '2027-08-14T09:00:00+07:00',
+      brideName: 'Clara Azzahra',
+      brideParents: 'Bapak Surya Kusuma\n&\nIbu Melati Putri',
+      groomName: 'Bima Sakti',
+      groomParents: 'Bapak Bambang Hermawan\n&\nIbu Nurul Hidayah',
+      venueName: 'GARDEN PAVILION ROSA',
+      venueAddress: 'Jl. Melati Indah No. 28, Bandung, Jawa Barat',
+      mapsUrl: 'https://maps.google.com/?q=Bandung',
+      coverSlides: gardenCoverSlides,
+      bridePhoto: '/images/couple-pastel-garden.jpg',
+      groomPhoto: '/images/couple-pastel-garden.jpg',
+      gallery: [
+        '/images/couple-pastel-garden.jpg',
+        '/images/couple-rings-detail.jpg',
+        '/images/couple-floral-cover.jpg',
+        '/images/couple-kebaya-2.jpg',
+        '/images/couple-bw-1.jpg',
+        '/images/couple-kebaya-1.jpg',
+      ],
+    }),
+    makeWeddingInvite({
+      slug: 'zhea-andy',
+      themeId: 'midnight-navy',
+      coupleTitle: 'Zhea & Andy',
+      eventDateDisplay: 'Minggu, 30 Juli 2028',
+      eventIsoDate: '2028-07-30T09:00:00+07:00',
+      brideName: 'Zhea Anindya',
+      brideParents: 'Bapak Arifin Hakim\n&\nIbu Kartika Sari',
+      groomName: 'Andy Kurniawan',
+      groomParents: 'Bapak Gunawan Wibowo\n&\nIbu Endah Susanti',
+      venueName: 'THE ATRIUM HALL',
+      venueAddress: 'Jl. Jenderal Sudirman Kav. 42, Jakarta Selatan',
+      mapsUrl: 'https://maps.google.com/?q=Jakarta+Selatan',
+      coverSlides: ['/images/couple-kebaya-2.jpg', '/images/couple-dark-luxury.jpg', '/images/couple-rings-detail.jpg'],
+    }),
+    makeWeddingInvite({
+      slug: 'indah-galih',
+      themeId: 'ivory-editorial',
+      coupleTitle: 'Indah & Galih',
+      eventDateDisplay: 'Senin, 12 April 2027',
+      eventIsoDate: '2027-04-12T09:00:00+07:00',
+      brideName: 'Indah Permata',
+      brideParents: 'Bapak Wahyu Nugroho\n&\nIbu Rina Marlina',
+      groomName: 'Galih Ramadhan',
+      groomParents: 'Bapak Eko Prasetyo\n&\nIbu Yuniati',
+      venueName: 'GLASS HOUSE STUDIO',
+      venueAddress: 'Jl. Kemang Raya No. 18, Jakarta Selatan',
+      mapsUrl: 'https://maps.google.com/?q=Kemang+Jakarta',
+      coverSlides: ['/images/couple-rings-detail.jpg', '/images/couple-pastel-garden.jpg', '/images/couple-floral-cover.jpg'],
+    }),
+    makeWeddingInvite({
+      slug: 'salsa-farhan',
+      themeId: 'terracotta-boho',
+      coupleTitle: 'Salsa & Farhan',
+      eventDateDisplay: 'Sabtu, 04 September 2027',
+      eventIsoDate: '2027-09-04T09:00:00+07:00',
+      brideName: 'Salsabila Putri',
+      brideParents: 'Bapak Ridwan Kamiluddin\n&\nIbu Fitria Rahmah',
+      groomName: 'Farhan Alfarizi',
+      groomParents: 'Bapak Lukman Hakim\n&\nIbu Dewi Anggraini',
+      venueName: 'PENDOPO SENJA',
+      venueAddress: 'Jl. Kaliurang KM 9, Sleman, DI Yogyakarta',
+      mapsUrl: 'https://maps.google.com/?q=Yogyakarta',
+      coverSlides: ['/images/couple-kebaya-1.jpg', '/images/couple-rings-detail.jpg', '/images/couple-pastel-garden.jpg'],
+    }),
+    makeWeddingInvite({
+      slug: 'putri-bagas',
+      themeId: 'emerald-royal',
+      coupleTitle: 'Putri & Bagas',
+      eventDateDisplay: 'Minggu, 17 Oktober 2027',
+      eventIsoDate: '2027-10-17T09:00:00+07:00',
+      brideName: 'Putri Maharani',
+      brideParents: 'Bapak H. Iskandar Muda\n&\nIbu Hj. Fatimah Zahra',
+      groomName: 'Bagas Mahendra',
+      groomParents: 'Bapak H. Ahmad Fauzi\n&\nIbu Hj. Aminah',
+      venueName: 'ROYAL EMERALD BALLROOM',
+      venueAddress: 'Jl. Ahmad Yani No. 88, Surabaya, Jawa Timur',
+      mapsUrl: 'https://maps.google.com/?q=Surabaya',
+      coverSlides: darkCoverSlides,
+    }),
+    makeWeddingInvite({
+      slug: 'dina-reza',
+      themeId: 'mocha-minimalist',
+      coupleTitle: 'Dina & Reza',
+      eventDateDisplay: 'Sabtu, 06 November 2027',
+      eventIsoDate: '2027-11-06T09:00:00+07:00',
+      brideName: 'Dina Larasati',
+      brideParents: 'Bapak Slamet Riyadi\n&\nIbu Indriani',
+      groomName: 'Reza Pahlevi',
+      groomParents: 'Bapak Taufik Hidayat\n&\nIbu Ningsih',
+      venueName: 'MOCHA COURTYARD VENUE',
+      venueAddress: 'Jl. Diponegoro No. 15, Semarang, Jawa Tengah',
+      mapsUrl: 'https://maps.google.com/?q=Semarang',
+      coverSlides: gardenCoverSlides,
+    }),
+    makeWeddingInvite({
+      slug: 'lara-kevin',
+      themeId: 'monochrome-vogue',
+      coupleTitle: 'Lara & Kevin',
+      eventDateDisplay: 'Sabtu, 18 Desember 2027',
+      eventIsoDate: '2027-12-18T15:00:00+07:00',
+      brideName: 'Larissa Kirana',
+      brideParents: 'Bapak Chandra Wijaya\n&\nIbu Dian Sastro',
+      groomName: 'Kevin Prakoso',
+      groomParents: 'Bapak Antonius Budi\n&\nIbu Maria Kristina',
+      venueName: 'GALLERY NOIR SPACE',
+      venueAddress: 'Jl. Senopati No. 72, Jakarta Selatan',
+      mapsUrl: 'https://maps.google.com/?q=Senopati+Jakarta',
+      coverSlides: ['/images/couple-bw-1.jpg', '/images/couple-bw-2.jpg', '/images/couple-dark-luxury.jpg'],
+    }),
+
+    // ANIMASI (3)
+    makeWeddingInvite({
+      slug: 'hana-fajar',
+      themeId: 'animasi-botanical',
+      coupleTitle: 'Hana & Fajar',
+      eventDateDisplay: 'Minggu, 22 Agustus 2027',
+      eventIsoDate: '2027-08-22T09:00:00+07:00',
+      brideName: 'Hana Khairunnisa',
+      brideParents: 'Bapak Syahrul Gunawan\n&\nIbu Rismawati',
+      groomName: 'Fajar Nugraha',
+      groomParents: 'Bapak Mulyadi\n&\nIbu Sulastri',
+      venueName: 'BOTANICAL CONSERVATORY',
+      venueAddress: 'Jl. Raya Lembang No. 55, Bandung Barat',
+      mapsUrl: 'https://maps.google.com/?q=Lembang',
+      coverSlides: gardenCoverSlides,
+      bridePhoto: '/images/couple-pastel-garden.jpg',
+      groomPhoto: '/images/couple-pastel-garden.jpg',
+    }),
+    makeWeddingInvite({
+      slug: 'rani-ilham',
+      themeId: 'animasi-sparkle',
+      coupleTitle: 'Rani & Ilham',
+      eventDateDisplay: 'Sabtu, 11 September 2027',
+      eventIsoDate: '2027-09-11T18:30:00+07:00',
+      brideName: 'Rani Puspitasari',
+      brideParents: 'Bapak Rahmat Hidayat\n&\nIbu Nurjanah',
+      groomName: 'Ilham Saputra',
+      groomParents: 'Bapak Junaidi\n&\nIbu Marni',
+      venueName: 'STARLIGHT HALL',
+      venueAddress: 'Jl. Metro Tanjung Bunga, Makassar',
+      mapsUrl: 'https://maps.google.com/?q=Tanjung+Bunga+Makassar',
+      coverSlides: darkCoverSlides,
+      bridePhoto: '/images/couple-dark-luxury.jpg',
+      groomPhoto: '/images/couple-dark-luxury.jpg',
+    }),
+    makeWeddingInvite({
+      slug: 'tiara-yoga',
+      themeId: 'animasi-clouds',
+      coupleTitle: 'Tiara & Yoga',
+      eventDateDisplay: 'Minggu, 24 Oktober 2027',
+      eventIsoDate: '2027-10-24T09:00:00+07:00',
+      brideName: 'Tiara Safitri',
+      brideParents: 'Bapak Heri Susanto\n&\nIbu Wulandari',
+      groomName: 'Yoga Pratama',
+      groomParents: 'Bapak Suharjo\n&\nIbu Sumarni',
+      venueName: 'SKY GARDEN TERRACE',
+      venueAddress: 'Jl. Raya Ubud No. 12, Gianyar, Bali',
+      mapsUrl: 'https://maps.google.com/?q=Ubud+Bali',
+      coverSlides: ['/images/couple-floral-cover.jpg', '/images/couple-pastel-garden.jpg', '/images/couple-rings-detail.jpg'],
+    }),
+
+    // NON WEDDING — Birthday (2)
+    {
+      id: crypto.randomUUID(),
+      slug: 'indah-birthday',
+      themeId: 'birthday-blush',
+      eventType: 'birthday',
+      isDemo: true,
+      coverSubtitleTop: 'Happy Birthday',
+      coverSubtitleTagline: 'You are warmly invited to celebrate a sweet milestone',
+      coupleTitle: 'Indah Loriana',
+      eventDateDisplay: 'Sabtu, 01 Desember 2027',
+      eventIsoDate: '2027-12-01T18:00:00+07:00',
+      introHeading: 'Birthday Star',
+      introQuote:
+        '"Bersyukur atas setiap langkah, tawa, dan kenangan indah. Mari rayakan pertambahan usia bersama orang-orang tersayang!"',
+      person1: {
+        name: 'Indah Loriana',
+        roleLabel: 'Turning 21 Years Old',
+        parents: 'Putri dari Bapak Arman & Ibu Nadia\nDresscode: Soft Pink / White',
+        instagram: 'indahloriana',
+        photo: '/images/couple-bride-oval.jpg',
+      },
+      person2: null,
+      eventIntroText:
+        'Kehadiran dan doa hangat dari teman-teman serta keluarga akan membuat perayaan ulang tahun ini semakin berkesan.',
+      events: [
+        {
+          title: 'Birthday Dinner & Party',
+          date: 'Sabtu, 01 Desember 2027',
+          time: 'Pukul 18.00 WIB - Selesai',
+          venueName: 'LA ROSE CAFÉ & LOUNGE',
+          address: 'Jl. Bunga Melati No. 14, Kota Makassar',
+          mapsUrl: 'https://maps.google.com/?q=Makassar',
+        },
+      ],
+      coverSlides: ['/images/theme-birthday-blush.jpg'],
+      gallery: [
+        '/images/couple-bride-oval.jpg',
+        '/images/couple-floral-cover.jpg',
+        '/images/couple-kebaya-1.jpg',
+        '/images/couple-kebaya-2.jpg',
+      ],
+      verseText:
+        '"Semoga di usia yang baru senantiasa dilimpahkan kesehatan, kebahagiaan, keberkahan, dan segala impian terbaik dapat terwujud."',
+      verseRef: 'Sweet Celebration Wishes',
+      closingBody:
+        'Merupakan suatu kebahagiaan apabila {guestName} berkenan hadir meramaikan acara ulang tahun kami. Sampai bertemu di pesta!',
+      closingSignOff: 'With Love,',
+      musicUrl: '',
+      musicPreset: 'music-box',
+      enableGift: false,
+      gifts: [],
+      createdAt: daysAgo(6),
+      updatedAt: daysAgo(1),
+    },
+    {
+      id: crypto.randomUUID(),
+      slug: 'keisha-sweet17',
+      themeId: 'birthday-gold',
+      eventType: 'birthday',
+      isDemo: true,
+      coverSubtitleTop: 'Sweet Seventeen',
+      coverSubtitleTagline: 'Join us for an unforgettable golden evening',
+      coupleTitle: 'Keisha Aurelia',
+      eventDateDisplay: 'Minggu, 15 Agustus 2027',
+      eventIsoDate: '2027-08-15T18:30:00+07:00',
+      introHeading: 'Sweet 17th Celebration',
+      introQuote:
+        '"Tujuh belas tahun penuh cerita, tawa, dan impian. Mari merayakan babak baru ini bersama!"',
+      person1: {
+        name: 'Keisha Aurelia',
+        roleLabel: 'Sweet 17th Birthday',
+        parents: 'Dresscode: Champagne Gold / Ivory\nOpen Photobooth by Momenta!',
+        instagram: 'keishaaurelia',
+        photo: '/images/couple-bride-oval.jpg',
+      },
+      person2: null,
+      eventIntroText:
+        'Ayo datang, berfoto seru di Momenta Photobooth, dan nikmati malam spesial bersama!',
+      events: [
+        {
+          title: 'Sweet 17th Gala Party',
+          date: 'Minggu, 15 Agustus 2027',
+          time: 'Pukul 18.30 WIB - 21.30 WIB',
+          venueName: 'GOLDEN HALL BALLROOM',
+          address: 'Jl. Boulevard Raya No. 99, Jakarta Utara',
+          mapsUrl: 'https://maps.google.com/?q=Kelapa+Gading',
+        },
+      ],
+      coverSlides: ['/images/theme-birthday-gold.jpg'],
+      gallery: [
+        '/images/couple-bride-oval.jpg',
+        '/images/couple-floral-cover.jpg',
+        '/images/couple-kebaya-1.jpg',
+        '/images/couple-kebaya-2.jpg',
+      ],
+      verseText:
+        '"Every year is a gift, and turning seventeen is a sparkling milestone worth celebrating with the people who matter most."',
+      verseRef: 'Keisha’s 17th Chapter',
+      closingBody:
+        'Terima kasih atas doa terbaiknya. Kami tunggu kehadiran {guestName} untuk merayakan malam penuh kebahagiaan ini!',
+      closingSignOff: 'See You There,',
+      musicUrl: '',
+      musicPreset: 'music-box',
+      enableGift: false,
+      gifts: [],
+      createdAt: daysAgo(5),
+      updatedAt: daysAgo(1),
+    },
+
+    // NON WEDDING — Khitan & Aqiqah (2)
+    {
+      id: crypto.randomUUID(),
+      slug: 'rayyan-khitan',
+      themeId: 'khitan-sky',
+      eventType: 'khitan',
+      isDemo: true,
+      coverSubtitleTop: 'Walimatul Khitan',
+      coverSubtitleTagline: 'Dengan memohon rahmat & ridho Allah SWT',
+      coupleTitle: 'M. Rayyan Al-Fatih',
+      eventDateDisplay: 'Minggu, 11 Juli 2027',
+      eventIsoDate: '2027-07-11T09:00:00+07:00',
+      introHeading: 'Tasyakuran Khitanan',
+      introQuote:
+        '"Ya Allah, jadikanlah putra kami anak yang sholeh, berbakti kepada orang tua, cerdas, serta berguna bagi agama, nusa, dan bangsa."',
+      person1: {
+        name: 'Muhammad Rayyan Al-Fatih',
+        roleLabel: 'Putra Tercinta dari Keluarga',
+        parents: 'Bapak Fadhil Ramadhan\n&\nIbu Aisyah Humaira',
+        instagram: '',
+        photo: '/images/couple-groom-oval.jpg',
+      },
+      person2: null,
+      eventIntroText:
+        'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.',
+      events: [
+        {
+          title: 'Tasyakuran & Doa Bersama',
+          date: 'Minggu, 11 Juli 2027',
+          time: 'Pukul 09.00 WIB - 14.00 WIB',
+          venueName: 'KEDIAMAN KELUARGA',
+          address: 'Perumahan Griya Asri Blok C No. 12, Kec. Tomoni, Kab. Luwu Timur',
+          mapsUrl: 'https://maps.google.com/?q=Luwu+Timur',
+        },
+      ],
+      coverSlides: ['/images/theme-khitan-sky.jpg'],
+      gallery: [
+        '/images/couple-kebaya-1.jpg',
+        '/images/couple-kebaya-2.jpg',
+        '/images/couple-floral-cover.jpg',
+        '/images/couple-bw-1.jpg',
+      ],
+      verseText:
+        '"Ya Tuhan kami, anugerahkanlah kepada kami pasangan kami dan keturunan kami sebagai penyenang hati kami, dan jadikanlah kami pemimpin bagi orang-orang yang bertakwa."',
+      verseRef: 'Q.S. Al-Furqan: 74',
+      closingBody:
+        'Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i {guestName} untuk putra kami, kami sekeluarga mengucapkan jazakumullahu khairan katsiran.',
+      closingSignOff: 'Wassalamu’alaikum Wr. Wb.',
+      musicUrl: '',
+      musicPreset: 'soft-serenade',
+      enableGift: false,
+      gifts: [],
+      createdAt: daysAgo(4),
+      updatedAt: daysAgo(1),
+    },
+    {
+      id: crypto.randomUUID(),
+      slug: 'arsyila-aqiqah',
+      themeId: 'khitan-olive',
+      eventType: 'aqiqah',
+      isDemo: true,
+      coverSubtitleTop: 'Tasyakuran Aqiqah',
+      coverSubtitleTagline: 'Alhamdulillah telah lahir putri tercinta kami',
+      coupleTitle: 'Arsyila Zahra',
+      eventDateDisplay: 'Sabtu, 28 Agustus 2027',
+      eventIsoDate: '2027-08-28T10:00:00+07:00',
+      introHeading: 'Tasyakuran Aqiqah',
+      introQuote:
+        '"Semoga ananda tumbuh menjadi anak yang sholehah, sehat wal afiat, berakhlak mulia, dan membawa keberkahan bagi keluarga."',
+      person1: {
+        name: 'Arsyila Zahra Ramadhani',
+        roleLabel: 'Putri Tercinta dari Keluarga',
+        parents: 'Bapak Arif Hidayat\n&\nIbu Khadijah Nur',
+        instagram: '',
+        photo: '/images/couple-bride-oval.jpg',
+      },
+      person2: null,
+      eventIntroText:
+        'Kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara Tasyakuran Aqiqah putri tercinta kami.',
+      events: [
+        {
+          title: 'Doa & Ramah Tamah Aqiqah',
+          date: 'Sabtu, 28 Agustus 2027',
+          time: 'Pukul 10.00 WIB - 15.00 WIB',
+          venueName: 'KEDIAMAN KELUARGA',
+          address: 'Jl. Anggrek Putih No. 7, Kota Palopo, Sulawesi Selatan',
+          mapsUrl: 'https://maps.google.com/?q=Palopo',
+        },
+      ],
+      coverSlides: ['/images/couple-floral-cover.jpg'],
+      gallery: [
+        '/images/couple-floral-cover.jpg',
+        '/images/couple-kebaya-1.jpg',
+        '/images/couple-kebaya-2.jpg',
+        '/images/couple-bw-2.jpg',
+      ],
+      verseText:
+        '"Setiap anak tergadai dengan aqiqahnya, disembelihkan untuknya pada hari ketujuh, dicukur rambutnya, dan diberi nama."',
+      verseRef: 'H.R. Abu Dawud & Tirmidzi',
+      closingBody:
+        'Atas kehadiran dan doa terbaik Bapak/Ibu/Saudara/i {guestName}, kami ucapkan banyak terima kasih.',
+      closingSignOff: 'Wassalamu’alaikum Wr. Wb.',
+      musicUrl: '',
+      musicPreset: 'soft-serenade',
+      enableGift: false,
+      gifts: [],
+      createdAt: daysAgo(3),
+      updatedAt: daysAgo(1),
+    },
+  ];
+
+  const rsvps = [
+    {
+      id: crypto.randomUUID(),
+      invitationSlug: 'nadia-rafi',
+      name: 'Nini Erwalny',
+      attendance: 'Tidak Hadir',
+      message: 'Dilancarkannn yaa niatt baikknyaa sakina mawada warohma aminnnn allahummabarikk ❤️🥰',
+      createdAt: daysAgo(1, 2),
+    },
+    {
+      id: crypto.randomUUID(),
+      invitationSlug: 'nadia-rafi',
+      name: 'Bapak Hendri & Keluarga',
+      attendance: 'Hadir',
+      message: 'Barakallahu lakuma wa baraka alaikuma. InsyaAllah kami sekeluarga hadir tepat waktu!',
+      createdAt: daysAgo(2, 4),
+    },
+    {
+      id: crypto.randomUUID(),
+      invitationSlug: 'nadia-rafi',
+      name: 'Ibu Ciara',
+      attendance: 'Hadir',
+      message: 'Selamat menempuh hidup baru sahabatku! Semoga selalu bahagia dan langgeng sampai kakek nenek 💕😘',
+      createdAt: daysAgo(3, 1),
+    },
+    {
+      id: crypto.randomUUID(),
+      invitationSlug: 'nadia-rafi',
+      name: 'Raka Pratama',
+      attendance: 'Hadir',
+      message: 'MasyaAllah akhirnya hari bahagia tiba juga. Lancar sampai hari H bro & sist!',
+      createdAt: daysAgo(4, 6),
+    },
+    {
+      id: crypto.randomUUID(),
+      invitationSlug: 'nadia-rafi',
+      name: 'Siti Rahma',
+      attendance: 'Hadir',
+      message: 'Semoga menjadi keluarga sakinah mawaddah warahmah. Tidak sabar foto bareng di Momenta Photobooth nanti!',
+      createdAt: daysAgo(5, 3),
+    },
+    {
+      id: crypto.randomUUID(),
+      invitationSlug: 'alya-dimas',
+      name: 'Farida & Suami',
+      attendance: 'Hadir',
+      message: 'Selamat berbahagia Alya & Dimas! Semoga dilancarkan seluruh rangkaian acaranya.',
+      createdAt: daysAgo(1, 5),
+    },
+    {
+      id: crypto.randomUUID(),
+      invitationSlug: 'indah-birthday',
+      name: 'Dinda & Besties',
+      attendance: 'Hadir',
+      message: 'Happy birthday Indah! Pasti dateng dong, udah siapin outfit soft pink nih 🎀✨',
+      createdAt: daysAgo(1, 1),
+    },
+    {
+      id: crypto.randomUUID(),
+      invitationSlug: 'rayyan-khitan',
+      name: 'Ustadz Hasan',
+      attendance: 'Hadir',
+      message: 'Semoga ananda Rayyan menjadi anak yang sholeh, pintar, dan berbakti kepada kedua orang tua. Aamiin.',
+      createdAt: daysAgo(1, 3),
+    },
+  ];
+
+  return {
+    settings: defaultSettings,
+    catalog,
+    invitations,
+    rsvps,
+  };
+}
+
+function ensureStore() {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(STORE_PATH)) {
+    const seed = createSeedData();
+    writeStore(seed);
+    return seed;
+  }
+  try {
+    const raw = fs.readFileSync(STORE_PATH, 'utf8');
+    return JSON.parse(raw);
+  } catch {
+    const seed = createSeedData();
+    writeStore(seed);
+    return seed;
+  }
+}
+
+export function readStore() {
+  return ensureStore();
+}
+
+export function writeStore(data) {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  const tmpPath = `${STORE_PATH}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmpPath, STORE_PATH);
+}
+
+export function slugify(input) {
+  return String(input || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}

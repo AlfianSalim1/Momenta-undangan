@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    background-color: #ffffff;
+    color: #3c3c3c;
+    overflow-x: hidden;
+  }
+}
+
+.scroll-locked {
+  overflow: hidden !important;
+  height: 100vh !important;
+  touch-action: none;
+}
+
+.font-fraunces {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-poppins {
+  font-family: 'Poppins', system-ui, sans-serif;
+}
+
+.font-spicy {
+  font-family: 'Spicy Rice', Georgia, serif;
+}
+
+.font-barlow {
+  font-family: 'Barlow Condensed', system-ui, sans-serif;
+}
+
+.font-cormorant {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-playfair {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-jakarta {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* Subtle reveal animation for invitation sections */
+@keyframes fadeUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpSoft 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: slowSpin 9s linear infinite;
+}
+
+/* Custom subtle scrollbar for wishes feed */
+.wishes-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.wishes-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+.wishes-scroll::-webkit-scrollbar-thumb {
+  background: rgba(243, 237, 225, 0.72);
+  border-radius: 999px;
+}

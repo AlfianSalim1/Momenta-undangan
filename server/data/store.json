@@ -1,0 +1,1358 @@
+{
+  "settings": {
+    "brandName": "Momenta Photobooth & Videobooth",
+    "shortName": "Momenta Photobooth",
+    "catalogHeading": "PILIHAN TEMA",
+    "catalogSubtitle": "Tekan Tombol di bawah untuk melihat katalog undangan kami.",
+    "whatsappNumber": "6281234567890",
+    "instagramHandle": "momentaphotobooth",
+    "whatsappOrderTemplate": "Halo Momenta Photobooth, saya tertarik memesan undangan digital tema {themeName} ({demoLabel}). Mohon info harga & cara pemesanannya ya!",
+    "guestShareTemplate": "Kepada Yth.\nBapak/Ibu/Saudara/i {guestName}\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara bahagia kami:\n\n*{coupleTitle}*\n{eventDate}\n\nInfo lengkap & konfirmasi kehadiran dapat diakses melalui tautan berikut:\n{inviteUrl}\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nTerima kasih."
+  },
+  "catalog": [
+    {
+      "id": "cat-sage-classic",
+      "label": "Demo 09",
+      "subtitle": "Sage Classic",
+      "category": "wedding",
+      "subcategory": "",
+      "themeId": "sage-classic",
+      "demoSlug": "nadia-rafi",
+      "isNew": true,
+      "featured": true,
+      "visible": true,
+      "order": 1
+    },
+    {
+      "id": "cat-noir-gold",
+      "label": "Demo 08",
+      "subtitle": "Noir Gold",
+      "category": "wedding",
+      "subcategory": "",
+      "themeId": "noir-gold",
+      "demoSlug": "alya-dimas",
+      "isNew": true,
+      "featured": false,
+      "visible": true,
+      "order": 2
+    },
+    {
+      "id": "cat-dusty-rose",
+      "label": "Demo 07",
+      "subtitle": "Dusty Rose",
+      "category": "wedding",
+      "subcategory": "",
+      "themeId": "dusty-rose",
+      "demoSlug": "clara-bima",
+      "isNew": true,
+      "featured": false,
+      "visible": true,
+      "order": 3
+    },
+    {
+      "id": "cat-midnight-navy",
+      "label": "Demo 06",
+      "subtitle": "Midnight Navy",
+      "category": "wedding",
+      "subcategory": "",
+      "themeId": "midnight-navy",
+      "demoSlug": "zhea-andy",
+      "isNew": true,
+      "featured": false,
+      "visible": true,
+      "order": 4
+    },
+    {
+      "id": "cat-ivory-editorial",
+      "label": "Demo 05",
+      "subtitle": "Ivory Editorial",
+      "category": "wedding",
+      "subcategory": "",
+      "themeId": "ivory-editorial",
+      "demoSlug": "indah-galih",
+      "isNew": true,
+      "featured": false,
+      "visible": true,
+      "order": 5
+    },
+    {
+      "id": "cat-terracotta-boho",
+      "label": "Demo 04",
+      "subtitle": "Terracotta Boho",
+      "category": "wedding",
+      "subcategory": "",
+      "themeId": "terracotta-boho",
+      "demoSlug": "salsa-farhan",
+      "isNew": false,
+      "featured": false,
+      "visible": true,
+      "order": 6
+    },
+    {
+      "id": "cat-emerald-royal",
+      "label": "Demo 03",
+      "subtitle": "Emerald Royal",
+      "category": "wedding",
+      "subcategory": "",
+      "themeId": "emerald-royal",
+      "demoSlug": "putri-bagas",
+      "isNew": false,
+      "featured": false,
+      "visible": true,
+      "order": 7
+    },
+    {
+      "id": "cat-mocha-minimalist",
+      "label": "Demo 02",
+      "subtitle": "Mocha Minimalist",
+      "category": "wedding",
+      "subcategory": "",
+      "themeId": "mocha-minimalist",
+      "demoSlug": "dina-reza",
+      "isNew": false,
+      "featured": false,
+      "visible": true,
+      "order": 8
+    },
+    {
+      "id": "cat-monochrome-vogue",
+      "label": "Demo 01",
+      "subtitle": "Monochrome Vogue",
+      "category": "wedding",
+      "subcategory": "",
+      "themeId": "monochrome-vogue",
+      "demoSlug": "lara-kevin",
+      "isNew": false,
+      "featured": false,
+      "visible": true,
+      "order": 9
+    },
+    {
+      "id": "cat-animasi-1",
+      "label": "Animasi 1",
+      "subtitle": "Blooming Botanical",
+      "category": "animasi",
+      "subcategory": "",
+      "themeId": "animasi-botanical",
+      "demoSlug": "hana-fajar",
+      "isNew": true,
+      "featured": false,
+      "visible": true,
+      "order": 10
+    },
+    {
+      "id": "cat-animasi-2",
+      "label": "Animasi 2",
+      "subtitle": "Golden Sparkle",
+      "category": "animasi",
+      "subcategory": "",
+      "themeId": "animasi-sparkle",
+      "demoSlug": "rani-ilham",
+      "isNew": true,
+      "featured": false,
+      "visible": true,
+      "order": 11
+    },
+    {
+      "id": "cat-animasi-3",
+      "label": "Animasi 3",
+      "subtitle": "Pastel Clouds",
+      "category": "animasi",
+      "subcategory": "",
+      "themeId": "animasi-clouds",
+      "demoSlug": "tiara-yoga",
+      "isNew": false,
+      "featured": false,
+      "visible": true,
+      "order": 12
+    },
+    {
+      "id": "cat-birthday-1",
+      "label": "Birthday 1",
+      "subtitle": "Blush Ribbon",
+      "category": "non-wedding",
+      "subcategory": "Birthday",
+      "themeId": "birthday-blush",
+      "demoSlug": "indah-birthday",
+      "isNew": true,
+      "featured": false,
+      "visible": true,
+      "order": 13
+    },
+    {
+      "id": "cat-birthday-2",
+      "label": "Birthday 2",
+      "subtitle": "Sweet Gold Party",
+      "category": "non-wedding",
+      "subcategory": "Birthday",
+      "themeId": "birthday-gold",
+      "demoSlug": "keisha-sweet17",
+      "isNew": false,
+      "featured": false,
+      "visible": true,
+      "order": 14
+    },
+    {
+      "id": "cat-khitan-1",
+      "label": "Khitan & Aqiqah 1",
+      "subtitle": "Sky Crescent",
+      "category": "non-wedding",
+      "subcategory": "Khitan & Aqiqah",
+      "themeId": "khitan-sky",
+      "demoSlug": "rayyan-khitan",
+      "isNew": true,
+      "featured": false,
+      "visible": true,
+      "order": 15
+    },
+    {
+      "id": "cat-khitan-2",
+      "label": "Khitan & Aqiqah 2",
+      "subtitle": "Olive Mubarak",
+      "category": "non-wedding",
+      "subcategory": "Khitan & Aqiqah",
+      "themeId": "khitan-olive",
+      "demoSlug": "arsyila-aqiqah",
+      "isNew": false,
+      "featured": false,
+      "visible": true,
+      "order": 16
+    }
+  ],
+  "invitations": [
+    {
+      "id": "8a9f67a0-fde8-442d-910a-e535cac4b00f",
+      "slug": "nadia-rafi",
+      "themeId": "sage-classic",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Nadia & Rafi",
+      "eventDateDisplay": "Sabtu, 19 Juni 2027",
+      "eventIsoDate": "2027-06-19T10:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Nadia Rahmawati",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Hendra Wijaya\n&\nIbu Siti Aminah",
+        "instagram": "nadiarahma.id",
+        "photo": "/images/couple-kebaya-1.jpg"
+      },
+      "person2": {
+        "name": "Rafi Pratama",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Darmawan Putra\n&\nIbu Lestari Ningrum",
+        "instagram": "rafipratama.id",
+        "photo": "/images/couple-kebaya-2.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Sabtu, 19 Juni 2027",
+          "time": "Pukul 10.00 WIB - Selesai",
+          "venueName": "KEDIAMAN MEMPELAI WANITA",
+          "address": "Jl. Pendidikan, Dsn. Bunga Sari, Desa Bangun Karya, Kec. Tomoni, Kab. Luwu Timur",
+          "mapsUrl": "https://maps.google.com/?q=Tomoni+Luwu+Timur"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Sabtu, 19 Juni 2027",
+          "time": "Pukul 18.00 WIB - Selesai",
+          "venueName": "KEDIAMAN MEMPELAI WANITA",
+          "address": "Jl. Pendidikan, Dsn. Bunga Sari, Desa Bangun Karya, Kec. Tomoni, Kab. Luwu Timur",
+          "mapsUrl": "https://maps.google.com/?q=Tomoni+Luwu+Timur"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": true,
+      "gifts": [
+        {
+          "bank": "Bank BCA",
+          "accountNumber": "7410982341",
+          "accountHolder": "Nadia Rahmawati"
+        },
+        {
+          "bank": "Bank Mandiri",
+          "accountNumber": "1340019283746",
+          "accountHolder": "Rafi Pratama"
+        }
+      ],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "04dff52d-45d6-419e-ae60-60b8c419b95d",
+      "slug": "alya-dimas",
+      "themeId": "noir-gold",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Alya & Dimas",
+      "eventDateDisplay": "Minggu, 25 Juli 2027",
+      "eventIsoDate": "2027-07-25T10:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Alya Maheswari",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Budi Santoso\n&\nIbu Ratna Dewi",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-dark-luxury.jpg"
+      },
+      "person2": {
+        "name": "Dimas Aditya",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Agus Prawiro\n&\nIbu Sri Wahyuni",
+        "instagram": "",
+        "photo": "/images/couple-dark-luxury.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Minggu, 25 Juli 2027",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "GRAND BALLROOM CLARION",
+          "address": "Jl. A.P. Pettarani No. 3, Kota Makassar, Sulawesi Selatan",
+          "mapsUrl": "https://maps.google.com/?q=Makassar"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Minggu, 25 Juli 2027",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "GRAND BALLROOM CLARION",
+          "address": "Jl. A.P. Pettarani No. 3, Kota Makassar, Sulawesi Selatan",
+          "mapsUrl": "https://maps.google.com/?q=Makassar"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-dark-luxury.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "gallery": [
+        "/images/couple-dark-luxury.jpg",
+        "/images/couple-rings-detail.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": true,
+      "gifts": [
+        {
+          "bank": "Bank BRI",
+          "accountNumber": "0098123456789",
+          "accountHolder": "Alya Maheswari"
+        }
+      ],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "0825d5c6-aa3f-4c05-b82f-cf2222b06e10",
+      "slug": "clara-bima",
+      "themeId": "dusty-rose",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Clara & Bima",
+      "eventDateDisplay": "Sabtu, 14 Agustus 2027",
+      "eventIsoDate": "2027-08-14T09:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Clara Azzahra",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Surya Kusuma\n&\nIbu Melati Putri",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-pastel-garden.jpg"
+      },
+      "person2": {
+        "name": "Bima Sakti",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Bambang Hermawan\n&\nIbu Nurul Hidayah",
+        "instagram": "",
+        "photo": "/images/couple-pastel-garden.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Sabtu, 14 Agustus 2027",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "GARDEN PAVILION ROSA",
+          "address": "Jl. Melati Indah No. 28, Bandung, Jawa Barat",
+          "mapsUrl": "https://maps.google.com/?q=Bandung"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Sabtu, 14 Agustus 2027",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "GARDEN PAVILION ROSA",
+          "address": "Jl. Melati Indah No. 28, Bandung, Jawa Barat",
+          "mapsUrl": "https://maps.google.com/?q=Bandung"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-pastel-garden.jpg",
+        "/images/couple-rings-detail.jpg",
+        "/images/couple-floral-cover.jpg"
+      ],
+      "gallery": [
+        "/images/couple-pastel-garden.jpg",
+        "/images/couple-rings-detail.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-kebaya-1.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "d6b38704-b8b3-4ae3-8fc9-56489df92e30",
+      "slug": "zhea-andy",
+      "themeId": "midnight-navy",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Zhea & Andy",
+      "eventDateDisplay": "Minggu, 30 Juli 2028",
+      "eventIsoDate": "2028-07-30T09:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Zhea Anindya",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Arifin Hakim\n&\nIbu Kartika Sari",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-kebaya-1.jpg"
+      },
+      "person2": {
+        "name": "Andy Kurniawan",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Gunawan Wibowo\n&\nIbu Endah Susanti",
+        "instagram": "",
+        "photo": "/images/couple-kebaya-2.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Minggu, 30 Juli 2028",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "THE ATRIUM HALL",
+          "address": "Jl. Jenderal Sudirman Kav. 42, Jakarta Selatan",
+          "mapsUrl": "https://maps.google.com/?q=Jakarta+Selatan"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Minggu, 30 Juli 2028",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "THE ATRIUM HALL",
+          "address": "Jl. Jenderal Sudirman Kav. 42, Jakarta Selatan",
+          "mapsUrl": "https://maps.google.com/?q=Jakarta+Selatan"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-dark-luxury.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "df362af8-dc96-4ecd-866f-ba35050d76b4",
+      "slug": "indah-galih",
+      "themeId": "ivory-editorial",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Indah & Galih",
+      "eventDateDisplay": "Senin, 12 April 2027",
+      "eventIsoDate": "2027-04-12T09:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Indah Permata",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Wahyu Nugroho\n&\nIbu Rina Marlina",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-kebaya-1.jpg"
+      },
+      "person2": {
+        "name": "Galih Ramadhan",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Eko Prasetyo\n&\nIbu Yuniati",
+        "instagram": "",
+        "photo": "/images/couple-kebaya-2.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Senin, 12 April 2027",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "GLASS HOUSE STUDIO",
+          "address": "Jl. Kemang Raya No. 18, Jakarta Selatan",
+          "mapsUrl": "https://maps.google.com/?q=Kemang+Jakarta"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Senin, 12 April 2027",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "GLASS HOUSE STUDIO",
+          "address": "Jl. Kemang Raya No. 18, Jakarta Selatan",
+          "mapsUrl": "https://maps.google.com/?q=Kemang+Jakarta"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-rings-detail.jpg",
+        "/images/couple-pastel-garden.jpg",
+        "/images/couple-floral-cover.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "139b1eea-608f-4687-b198-befa2a892a85",
+      "slug": "salsa-farhan",
+      "themeId": "terracotta-boho",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Salsa & Farhan",
+      "eventDateDisplay": "Sabtu, 04 September 2027",
+      "eventIsoDate": "2027-09-04T09:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Salsabila Putri",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Ridwan Kamiluddin\n&\nIbu Fitria Rahmah",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-kebaya-1.jpg"
+      },
+      "person2": {
+        "name": "Farhan Alfarizi",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Lukman Hakim\n&\nIbu Dewi Anggraini",
+        "instagram": "",
+        "photo": "/images/couple-kebaya-2.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Sabtu, 04 September 2027",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "PENDOPO SENJA",
+          "address": "Jl. Kaliurang KM 9, Sleman, DI Yogyakarta",
+          "mapsUrl": "https://maps.google.com/?q=Yogyakarta"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Sabtu, 04 September 2027",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "PENDOPO SENJA",
+          "address": "Jl. Kaliurang KM 9, Sleman, DI Yogyakarta",
+          "mapsUrl": "https://maps.google.com/?q=Yogyakarta"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-rings-detail.jpg",
+        "/images/couple-pastel-garden.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "8322da8c-0093-4897-af6a-8a9c3e609f5f",
+      "slug": "putri-bagas",
+      "themeId": "emerald-royal",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Putri & Bagas",
+      "eventDateDisplay": "Minggu, 17 Oktober 2027",
+      "eventIsoDate": "2027-10-17T09:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Putri Maharani",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak H. Iskandar Muda\n&\nIbu Hj. Fatimah Zahra",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-kebaya-1.jpg"
+      },
+      "person2": {
+        "name": "Bagas Mahendra",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak H. Ahmad Fauzi\n&\nIbu Hj. Aminah",
+        "instagram": "",
+        "photo": "/images/couple-kebaya-2.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Minggu, 17 Oktober 2027",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "ROYAL EMERALD BALLROOM",
+          "address": "Jl. Ahmad Yani No. 88, Surabaya, Jawa Timur",
+          "mapsUrl": "https://maps.google.com/?q=Surabaya"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Minggu, 17 Oktober 2027",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "ROYAL EMERALD BALLROOM",
+          "address": "Jl. Ahmad Yani No. 88, Surabaya, Jawa Timur",
+          "mapsUrl": "https://maps.google.com/?q=Surabaya"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-dark-luxury.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "c0ae3a3a-d420-481c-bea5-a7c1a87e94c9",
+      "slug": "dina-reza",
+      "themeId": "mocha-minimalist",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Dina & Reza",
+      "eventDateDisplay": "Sabtu, 06 November 2027",
+      "eventIsoDate": "2027-11-06T09:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Dina Larasati",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Slamet Riyadi\n&\nIbu Indriani",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-kebaya-1.jpg"
+      },
+      "person2": {
+        "name": "Reza Pahlevi",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Taufik Hidayat\n&\nIbu Ningsih",
+        "instagram": "",
+        "photo": "/images/couple-kebaya-2.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Sabtu, 06 November 2027",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "MOCHA COURTYARD VENUE",
+          "address": "Jl. Diponegoro No. 15, Semarang, Jawa Tengah",
+          "mapsUrl": "https://maps.google.com/?q=Semarang"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Sabtu, 06 November 2027",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "MOCHA COURTYARD VENUE",
+          "address": "Jl. Diponegoro No. 15, Semarang, Jawa Tengah",
+          "mapsUrl": "https://maps.google.com/?q=Semarang"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-pastel-garden.jpg",
+        "/images/couple-rings-detail.jpg",
+        "/images/couple-floral-cover.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "981f0d4d-25d3-407f-b8a1-91c6c98857c5",
+      "slug": "lara-kevin",
+      "themeId": "monochrome-vogue",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Lara & Kevin",
+      "eventDateDisplay": "Sabtu, 18 Desember 2027",
+      "eventIsoDate": "2027-12-18T15:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Larissa Kirana",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Chandra Wijaya\n&\nIbu Dian Sastro",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-kebaya-1.jpg"
+      },
+      "person2": {
+        "name": "Kevin Prakoso",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Antonius Budi\n&\nIbu Maria Kristina",
+        "instagram": "",
+        "photo": "/images/couple-kebaya-2.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Sabtu, 18 Desember 2027",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "GALLERY NOIR SPACE",
+          "address": "Jl. Senopati No. 72, Jakarta Selatan",
+          "mapsUrl": "https://maps.google.com/?q=Senopati+Jakarta"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Sabtu, 18 Desember 2027",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "GALLERY NOIR SPACE",
+          "address": "Jl. Senopati No. 72, Jakarta Selatan",
+          "mapsUrl": "https://maps.google.com/?q=Senopati+Jakarta"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-dark-luxury.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "da54371b-8a49-43f7-911c-f6dd0ac5933c",
+      "slug": "hana-fajar",
+      "themeId": "animasi-botanical",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Hana & Fajar",
+      "eventDateDisplay": "Minggu, 22 Agustus 2027",
+      "eventIsoDate": "2027-08-22T09:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Hana Khairunnisa",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Syahrul Gunawan\n&\nIbu Rismawati",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-pastel-garden.jpg"
+      },
+      "person2": {
+        "name": "Fajar Nugraha",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Mulyadi\n&\nIbu Sulastri",
+        "instagram": "",
+        "photo": "/images/couple-pastel-garden.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Minggu, 22 Agustus 2027",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "BOTANICAL CONSERVATORY",
+          "address": "Jl. Raya Lembang No. 55, Bandung Barat",
+          "mapsUrl": "https://maps.google.com/?q=Lembang"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Minggu, 22 Agustus 2027",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "BOTANICAL CONSERVATORY",
+          "address": "Jl. Raya Lembang No. 55, Bandung Barat",
+          "mapsUrl": "https://maps.google.com/?q=Lembang"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-pastel-garden.jpg",
+        "/images/couple-rings-detail.jpg",
+        "/images/couple-floral-cover.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "3e16acf4-7806-4c6b-a278-8ef9d141ae0f",
+      "slug": "rani-ilham",
+      "themeId": "animasi-sparkle",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Rani & Ilham",
+      "eventDateDisplay": "Sabtu, 11 September 2027",
+      "eventIsoDate": "2027-09-11T18:30:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Rani Puspitasari",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Rahmat Hidayat\n&\nIbu Nurjanah",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-dark-luxury.jpg"
+      },
+      "person2": {
+        "name": "Ilham Saputra",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Junaidi\n&\nIbu Marni",
+        "instagram": "",
+        "photo": "/images/couple-dark-luxury.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Sabtu, 11 September 2027",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "STARLIGHT HALL",
+          "address": "Jl. Metro Tanjung Bunga, Makassar",
+          "mapsUrl": "https://maps.google.com/?q=Tanjung+Bunga+Makassar"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Sabtu, 11 September 2027",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "STARLIGHT HALL",
+          "address": "Jl. Metro Tanjung Bunga, Makassar",
+          "mapsUrl": "https://maps.google.com/?q=Tanjung+Bunga+Makassar"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-dark-luxury.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "f2150292-754c-4e78-9674-ea64237a9500",
+      "slug": "tiara-yoga",
+      "themeId": "animasi-clouds",
+      "eventType": "wedding",
+      "isDemo": true,
+      "coverSubtitleTop": "The Wedding Of",
+      "coverSubtitleTagline": "We invited you to celebrate our wedding",
+      "coupleTitle": "Tiara & Yoga",
+      "eventDateDisplay": "Minggu, 24 Oktober 2027",
+      "eventIsoDate": "2027-10-24T09:00:00+07:00",
+      "introHeading": "Kedua Mempelai",
+      "introQuote": "\"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan.\"",
+      "person1": {
+        "name": "Tiara Safitri",
+        "roleLabel": "Putri dari Keluarga",
+        "parents": "Bapak Heri Susanto\n&\nIbu Wulandari",
+        "instagram": "momentaphotobooth",
+        "photo": "/images/couple-kebaya-1.jpg"
+      },
+      "person2": {
+        "name": "Yoga Pratama",
+        "roleLabel": "Putra dari Keluarga",
+        "parents": "Bapak Suharjo\n&\nIbu Sumarni",
+        "instagram": "",
+        "photo": "/images/couple-kebaya-2.jpg"
+      },
+      "eventIntroText": "Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.",
+      "events": [
+        {
+          "title": "Akad Nikah",
+          "date": "Minggu, 24 Oktober 2027",
+          "time": "Pukul 09.00 WITA - Selesai",
+          "venueName": "SKY GARDEN TERRACE",
+          "address": "Jl. Raya Ubud No. 12, Gianyar, Bali",
+          "mapsUrl": "https://maps.google.com/?q=Ubud+Bali"
+        },
+        {
+          "title": "Acara Resepsi",
+          "date": "Minggu, 24 Oktober 2027",
+          "time": "Pukul 11.00 WITA - Selesai",
+          "venueName": "SKY GARDEN TERRACE",
+          "address": "Jl. Raya Ubud No. 12, Gianyar, Bali",
+          "mapsUrl": "https://maps.google.com/?q=Ubud+Bali"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-pastel-garden.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-1.jpg",
+        "/images/couple-bw-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-rings-detail.jpg"
+      ],
+      "verseText": "\"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir\".",
+      "verseRef": "Q.S. Ar-Rum: 21",
+      "closingBody": "Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.",
+      "closingSignOff": "Sampai Jumpa di Hari Bahagia Kami,",
+      "musicUrl": "",
+      "musicPreset": "romantic-piano",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-11-28T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "dfbfa765-9146-494a-bb81-13d2deca64ee",
+      "slug": "indah-birthday",
+      "themeId": "birthday-blush",
+      "eventType": "birthday",
+      "isDemo": true,
+      "coverSubtitleTop": "Happy Birthday",
+      "coverSubtitleTagline": "You are warmly invited to celebrate a sweet milestone",
+      "coupleTitle": "Indah Loriana",
+      "eventDateDisplay": "Sabtu, 01 Desember 2027",
+      "eventIsoDate": "2027-12-01T18:00:00+07:00",
+      "introHeading": "Birthday Star",
+      "introQuote": "\"Bersyukur atas setiap langkah, tawa, dan kenangan indah. Mari rayakan pertambahan usia bersama orang-orang tersayang!\"",
+      "person1": {
+        "name": "Indah Loriana",
+        "roleLabel": "Turning 21 Years Old",
+        "parents": "Putri dari Bapak Arman & Ibu Nadia\nDresscode: Soft Pink / White",
+        "instagram": "indahloriana",
+        "photo": "/images/couple-bride-oval.jpg"
+      },
+      "person2": null,
+      "eventIntroText": "Kehadiran dan doa hangat dari teman-teman serta keluarga akan membuat perayaan ulang tahun ini semakin berkesan.",
+      "events": [
+        {
+          "title": "Birthday Dinner & Party",
+          "date": "Sabtu, 01 Desember 2027",
+          "time": "Pukul 18.00 WIB - Selesai",
+          "venueName": "LA ROSE CAFÉ & LOUNGE",
+          "address": "Jl. Bunga Melati No. 14, Kota Makassar",
+          "mapsUrl": "https://maps.google.com/?q=Makassar"
+        }
+      ],
+      "coverSlides": [
+        "/images/theme-birthday-blush.jpg"
+      ],
+      "gallery": [
+        "/images/couple-bride-oval.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg"
+      ],
+      "verseText": "\"Semoga di usia yang baru senantiasa dilimpahkan kesehatan, kebahagiaan, keberkahan, dan segala impian terbaik dapat terwujud.\"",
+      "verseRef": "Sweet Celebration Wishes",
+      "closingBody": "Merupakan suatu kebahagiaan apabila {guestName} berkenan hadir meramaikan acara ulang tahun kami. Sampai bertemu di pesta!",
+      "closingSignOff": "With Love,",
+      "musicUrl": "",
+      "musicPreset": "music-box",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-12-02T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "89d267b6-dca4-44e3-8f57-4b40b472199c",
+      "slug": "keisha-sweet17",
+      "themeId": "birthday-gold",
+      "eventType": "birthday",
+      "isDemo": true,
+      "coverSubtitleTop": "Sweet Seventeen",
+      "coverSubtitleTagline": "Join us for an unforgettable golden evening",
+      "coupleTitle": "Keisha Aurelia",
+      "eventDateDisplay": "Minggu, 15 Agustus 2027",
+      "eventIsoDate": "2027-08-15T18:30:00+07:00",
+      "introHeading": "Sweet 17th Celebration",
+      "introQuote": "\"Tujuh belas tahun penuh cerita, tawa, dan impian. Mari merayakan babak baru ini bersama!\"",
+      "person1": {
+        "name": "Keisha Aurelia",
+        "roleLabel": "Sweet 17th Birthday",
+        "parents": "Dresscode: Champagne Gold / Ivory\nOpen Photobooth by Momenta!",
+        "instagram": "keishaaurelia",
+        "photo": "/images/couple-bride-oval.jpg"
+      },
+      "person2": null,
+      "eventIntroText": "Ayo datang, berfoto seru di Momenta Photobooth, dan nikmati malam spesial bersama!",
+      "events": [
+        {
+          "title": "Sweet 17th Gala Party",
+          "date": "Minggu, 15 Agustus 2027",
+          "time": "Pukul 18.30 WIB - 21.30 WIB",
+          "venueName": "GOLDEN HALL BALLROOM",
+          "address": "Jl. Boulevard Raya No. 99, Jakarta Utara",
+          "mapsUrl": "https://maps.google.com/?q=Kelapa+Gading"
+        }
+      ],
+      "coverSlides": [
+        "/images/theme-birthday-gold.jpg"
+      ],
+      "gallery": [
+        "/images/couple-bride-oval.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg"
+      ],
+      "verseText": "\"Every year is a gift, and turning seventeen is a sparkling milestone worth celebrating with the people who matter most.\"",
+      "verseRef": "Keisha’s 17th Chapter",
+      "closingBody": "Terima kasih atas doa terbaiknya. Kami tunggu kehadiran {guestName} untuk merayakan malam penuh kebahagiaan ini!",
+      "closingSignOff": "See You There,",
+      "musicUrl": "",
+      "musicPreset": "music-box",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-12-03T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "4943552f-197e-4bc1-990f-40561a81baf7",
+      "slug": "rayyan-khitan",
+      "themeId": "khitan-sky",
+      "eventType": "khitan",
+      "isDemo": true,
+      "coverSubtitleTop": "Walimatul Khitan",
+      "coverSubtitleTagline": "Dengan memohon rahmat & ridho Allah SWT",
+      "coupleTitle": "M. Rayyan Al-Fatih",
+      "eventDateDisplay": "Minggu, 11 Juli 2027",
+      "eventIsoDate": "2027-07-11T09:00:00+07:00",
+      "introHeading": "Tasyakuran Khitanan",
+      "introQuote": "\"Ya Allah, jadikanlah putra kami anak yang sholeh, berbakti kepada orang tua, cerdas, serta berguna bagi agama, nusa, dan bangsa.\"",
+      "person1": {
+        "name": "Muhammad Rayyan Al-Fatih",
+        "roleLabel": "Putra Tercinta dari Keluarga",
+        "parents": "Bapak Fadhil Ramadhan\n&\nIbu Aisyah Humaira",
+        "instagram": "",
+        "photo": "/images/couple-groom-oval.jpg"
+      },
+      "person2": null,
+      "eventIntroText": "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.",
+      "events": [
+        {
+          "title": "Tasyakuran & Doa Bersama",
+          "date": "Minggu, 11 Juli 2027",
+          "time": "Pukul 09.00 WIB - 14.00 WIB",
+          "venueName": "KEDIAMAN KELUARGA",
+          "address": "Perumahan Griya Asri Blok C No. 12, Kec. Tomoni, Kab. Luwu Timur",
+          "mapsUrl": "https://maps.google.com/?q=Luwu+Timur"
+        }
+      ],
+      "coverSlides": [
+        "/images/theme-khitan-sky.jpg"
+      ],
+      "gallery": [
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-bw-1.jpg"
+      ],
+      "verseText": "\"Ya Tuhan kami, anugerahkanlah kepada kami pasangan kami dan keturunan kami sebagai penyenang hati kami, dan jadikanlah kami pemimpin bagi orang-orang yang bertakwa.\"",
+      "verseRef": "Q.S. Al-Furqan: 74",
+      "closingBody": "Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i {guestName} untuk putra kami, kami sekeluarga mengucapkan jazakumullahu khairan katsiran.",
+      "closingSignOff": "Wassalamu’alaikum Wr. Wb.",
+      "musicUrl": "",
+      "musicPreset": "soft-serenade",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-12-04T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    },
+    {
+      "id": "768aebd5-2eed-4d75-a830-bf0b4b2fa8f5",
+      "slug": "arsyila-aqiqah",
+      "themeId": "khitan-olive",
+      "eventType": "aqiqah",
+      "isDemo": true,
+      "coverSubtitleTop": "Tasyakuran Aqiqah",
+      "coverSubtitleTagline": "Alhamdulillah telah lahir putri tercinta kami",
+      "coupleTitle": "Arsyila Zahra",
+      "eventDateDisplay": "Sabtu, 28 Agustus 2027",
+      "eventIsoDate": "2027-08-28T10:00:00+07:00",
+      "introHeading": "Tasyakuran Aqiqah",
+      "introQuote": "\"Semoga ananda tumbuh menjadi anak yang sholehah, sehat wal afiat, berakhlak mulia, dan membawa keberkahan bagi keluarga.\"",
+      "person1": {
+        "name": "Arsyila Zahra Ramadhani",
+        "roleLabel": "Putri Tercinta dari Keluarga",
+        "parents": "Bapak Arif Hidayat\n&\nIbu Khadijah Nur",
+        "instagram": "",
+        "photo": "/images/couple-bride-oval.jpg"
+      },
+      "person2": null,
+      "eventIntroText": "Kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara Tasyakuran Aqiqah putri tercinta kami.",
+      "events": [
+        {
+          "title": "Doa & Ramah Tamah Aqiqah",
+          "date": "Sabtu, 28 Agustus 2027",
+          "time": "Pukul 10.00 WIB - 15.00 WIB",
+          "venueName": "KEDIAMAN KELUARGA",
+          "address": "Jl. Anggrek Putih No. 7, Kota Palopo, Sulawesi Selatan",
+          "mapsUrl": "https://maps.google.com/?q=Palopo"
+        }
+      ],
+      "coverSlides": [
+        "/images/couple-floral-cover.jpg"
+      ],
+      "gallery": [
+        "/images/couple-floral-cover.jpg",
+        "/images/couple-kebaya-1.jpg",
+        "/images/couple-kebaya-2.jpg",
+        "/images/couple-bw-2.jpg"
+      ],
+      "verseText": "\"Setiap anak tergadai dengan aqiqahnya, disembelihkan untuknya pada hari ketujuh, dicukur rambutnya, dan diberi nama.\"",
+      "verseRef": "H.R. Abu Dawud & Tirmidzi",
+      "closingBody": "Atas kehadiran dan doa terbaik Bapak/Ibu/Saudara/i {guestName}, kami ucapkan banyak terima kasih.",
+      "closingSignOff": "Wassalamu’alaikum Wr. Wb.",
+      "musicUrl": "",
+      "musicPreset": "soft-serenade",
+      "enableGift": false,
+      "gifts": [],
+      "createdAt": "2026-12-05T08:47:52.677Z",
+      "updatedAt": "2026-12-07T08:47:52.677Z"
+    }
+  ],
+  "rsvps": [
+    {
+      "id": "00cd1d95-05f4-43d5-bc3a-bb5a538dd325",
+      "invitationSlug": "nadia-rafi",
+      "name": "Nini Erwalny",
+      "attendance": "Tidak Hadir",
+      "message": "Dilancarkannn yaa niatt baikknyaa sakina mawada warohma aminnnn allahummabarikk ❤️🥰",
+      "createdAt": "2026-12-07T06:47:52.677Z"
+    },
+    {
+      "id": "9d503872-277b-4710-a67c-7ebf14ed0c0a",
+      "invitationSlug": "nadia-rafi",
+      "name": "Bapak Hendri & Keluarga",
+      "attendance": "Hadir",
+      "message": "Barakallahu lakuma wa baraka alaikuma. InsyaAllah kami sekeluarga hadir tepat waktu!",
+      "createdAt": "2026-12-06T04:47:52.677Z"
+    },
+    {
+      "id": "f8b56571-9538-4353-b64c-eaa5a5aa94cf",
+      "invitationSlug": "nadia-rafi",
+      "name": "Ibu Ciara",
+      "attendance": "Hadir",
+      "message": "Selamat menempuh hidup baru sahabatku! Semoga selalu bahagia dan langgeng sampai kakek nenek 💕😘",
+      "createdAt": "2026-12-05T07:47:52.677Z"
+    },
+    {
+      "id": "a77bb511-b1a7-45b3-8f27-6ef5334f635e",
+      "invitationSlug": "nadia-rafi",
+      "name": "Raka Pratama",
+      "attendance": "Hadir",
+      "message": "MasyaAllah akhirnya hari bahagia tiba juga. Lancar sampai hari H bro & sist!",
+      "createdAt": "2026-12-04T02:47:52.677Z"
+    },
+    {
+      "id": "59b8fa41-adf5-4713-9712-22fd45cc209b",
+      "invitationSlug": "nadia-rafi",
+      "name": "Siti Rahma",
+      "attendance": "Hadir",
+      "message": "Semoga menjadi keluarga sakinah mawaddah warahmah. Tidak sabar foto bareng di Momenta Photobooth nanti!",
+      "createdAt": "2026-12-03T05:47:52.677Z"
+    },
+    {
+      "id": "f9650d26-ddb0-4fc4-8e4f-0cda57a0f957",
+      "invitationSlug": "alya-dimas",
+      "name": "Farida & Suami",
+      "attendance": "Hadir",
+      "message": "Selamat berbahagia Alya & Dimas! Semoga dilancarkan seluruh rangkaian acaranya.",
+      "createdAt": "2026-12-07T03:47:52.677Z"
+    },
+    {
+      "id": "3b9ffba8-f089-4e4c-8745-e9cf83636155",
+      "invitationSlug": "indah-birthday",
+      "name": "Dinda & Besties",
+      "attendance": "Hadir",
+      "message": "Happy birthday Indah! Pasti dateng dong, udah siapin outfit soft pink nih 🎀✨",
+      "createdAt": "2026-12-07T07:47:52.677Z"
+    },
+    {
+      "id": "f1aabdcb-7ead-4577-80b9-49771732c45a",
+      "invitationSlug": "rayyan-khitan",
+      "name": "Ustadz Hasan",
+      "attendance": "Hadir",
+      "message": "Semoga ananda Rayyan menjadi anak yang sholeh, pintar, dan berbakti kepada kedua orang tua. Aamiin.",
+      "createdAt": "2026-12-07T05:47:52.677Z"
+    }
+  ]
+}

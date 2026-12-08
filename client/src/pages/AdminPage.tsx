@@ -1,0 +1,1809 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  Download,
+  Edit3,
+  ExternalLink,
+  ImagePlus,
+  Layers,
+  Link2,
+  MessageSquareHeart,
+  Music,
+  Plus,
+  Save,
+  Send,
+  Settings,
+  Sparkles,
+  Trash2,
+  Upload,
+  Users,
+  X,
+} from 'lucide-react';
+import { api } from '../utils/api';
+import { assetUrl, buildInvitationUrl, IS_STATIC_MODE } from '../utils/assets';
+import { THEME_LIST, getThemePreset } from '../data/themePresets';
+import { MomentaLogo } from '../components/MomentaLogo';
+import type {
+  BrandSettings,
+  CatalogItem,
+  EventItem,
+  GiftAccount,
+  InvitationData,
+  RsvpEntry,
+} from '../types';
+
+type AdminTab = 'invitations' | 'guests' | 'rsvps' | 'brand';
+
+const PRESET_STOCK_PHOTOS = [
+  { label: 'Cover Floral', url: '/images/couple-floral-cover.jpg' },
+  { label: 'Kebaya 1', url: '/images/couple-kebaya-1.jpg' },
+  { label: 'Kebaya 2', url: '/images/couple-kebaya-2.jpg' },
+  { label: 'Monokrom 1', url: '/images/couple-bw-1.jpg' },
+  { label: 'Monokrom 2', url: '/images/couple-bw-2.jpg' },
+  { label: 'Dark Luxury', url: '/images/couple-dark-luxury.jpg' },
+  { label: 'Pastel Garden', url: '/images/couple-pastel-garden.jpg' },
+  { label: 'Cincin & Bunga', url: '/images/couple-rings-detail.jpg' },
+  { label: 'Birthday Blush', url: '/images/theme-birthday-blush.jpg' },
+  { label: 'Birthday Gold', url: '/images/theme-birthday-gold.jpg' },
+  { label: 'Khitan Sky', url: '/images/theme-khitan-sky.jpg' },
+];
+
+function createEmptyInvitationDraft(): Partial<InvitationData> {
+  return {
+    slug: '',
+    themeId: 'sage-classic',
+    eventType: 'wedding',
+    isDemo: false,
+    coverSubtitleTop: 'The Wedding Of',
+    coverSubtitleTagline: 'We invited you to celebrate our wedding',
+    coupleTitle: '',
+    eventDateDisplay: 'Sabtu, 28 November 2027',
+    eventIsoDate: '2027-11-28T10:00:00+07:00',
+    introHeading: 'Kedua Mempelai',
+    introQuote:
+      '"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan."',
+    person1: {
+      name: '',
+      roleLabel: 'Putri dari Keluarga',
+      parents: 'Bapak ...\n&\nIbu ...',
+      instagram: '',
+      photo: '/images/couple-kebaya-1.jpg',
+    },
+    person2: {
+      name: '',
+      roleLabel: 'Putra dari Keluarga',
+      parents: 'Bapak ...\n&\nIbu ...',
+      instagram: '',
+      photo: '/images/couple-kebaya-2.jpg',
+    },
+    eventIntroText:
+      'Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.',
+    events: [
+      {
+        title: 'Akad Nikah',
+        date: 'Sabtu, 28 November 2027',
+        time: 'Pukul 09.00 WIB - Selesai',
+        venueName: 'KEDIAMAN MEMPELAI WANITA',
+        address: 'Alamat lengkap lokasi acara',
+        mapsUrl: 'https://maps.google.com',
+      },
+      {
+        title: 'Acara Resepsi',
+        date: 'Sabtu, 28 November 2027',
+        time: 'Pukul 11.00 WIB - Selesai',
+        venueName: 'KEDIAMAN MEMPELAI WANITA',
+        address: 'Alamat lengkap lokasi acara',
+        mapsUrl: 'https://maps.google.com',
+      },
+    ],
+    coverSlides: [
+      '/images/couple-floral-cover.jpg',
+      '/images/couple-kebaya-1.jpg',
+      '/images/couple-kebaya-2.jpg',
+    ],
+    gallery: [
+      '/images/couple-kebaya-1.jpg',
+      '/images/couple-kebaya-2.jpg',
+      '/images/couple-bw-1.jpg',
+      '/images/couple-bw-2.jpg',
+      '/images/couple-floral-cover.jpg',
+      '/images/couple-rings-detail.jpg',
+    ],
+    verseText:
+      '"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir".',
+    verseRef: 'Q.S. Ar-Rum: 21',
+    closingBody:
+      'Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.',
+    closingSignOff: 'Sampai Jumpa di Hari Bahagia Kami,',
+    musicUrl: '',
+    musicPreset: 'romantic-piano',
+    enableGift: false,
+    gifts: [],
+  };
+}
+
+export const AdminPage: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<AdminTab>('invitations');
+  const [invitations, setInvitations] = useState<InvitationData[]>([]);
+  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const [rsvps, setRsvps] = useState<RsvpEntry[]>([]);
+  const [settings, setSettings] = useState<BrandSettings | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Filter states
+  const [invFilter, setInvFilter] = useState<'all' | 'client' | 'demo'>('all');
+  const [invSearch, setInvSearch] = useState('');
+  const [rsvpSlugFilter, setRsvpSlugFilter] = useState('all');
+  const [rsvpStatusFilter, setRsvpStatusFilter] = useState<'all' | 'Hadir' | 'Tidak Hadir'>('all');
+
+  // Guest Link Generator states
+  const [selectedGuestSlug, setSelectedGuestSlug] = useState('nadia-rafi');
+  const [guestNamesText, setGuestNamesText] = useState(
+    'Bapak Budi Santoso & Ibu\nKeluarga Besar H. Ahmad\nRina & Pasangan'
+  );
+  const [waTemplate, setWaTemplate] = useState('');
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Editor Modal states
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingOriginalSlug, setEditingOriginalSlug] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Partial<InvitationData>>(createEmptyInvitationDraft());
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [uploadingField, setUploadingField] = useState<string | null>(null);
+
+  // Settings form state
+  const [settingsDraft, setSettingsDraft] = useState<BrandSettings | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 2800);
+  };
+
+  const loadAll = async () => {
+    setLoading(true);
+    try {
+      const [invList, catData, allRsvps] = await Promise.all([
+        api.getInvitations(),
+        api.getCatalog(),
+        api.getAllRsvps(),
+      ]);
+      setInvitations(invList);
+      setCatalog(catData.items);
+      setSettings(catData.settings);
+      setSettingsDraft(catData.settings);
+      setWaTemplate(catData.settings.guestShareTemplate || '');
+      setRsvps(allRsvps);
+      if (invList.length > 0 && !invList.some((i) => i.slug === selectedGuestSlug)) {
+        setSelectedGuestSlug(invList[0].slug);
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('Gagal memuat data server');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    document.title = 'Admin Studio — Momenta Photobooth';
+    void loadAll();
+  }, []);
+
+  const stats = useMemo(() => {
+    const totalInv = invitations.length;
+    const clientInv = invitations.filter((i) => !i.isDemo).length;
+    const totalRsvp = rsvps.length;
+    const totalHadir = rsvps.filter((r) => r.attendance === 'Hadir').length;
+    return { totalInv, clientInv, totalRsvp, totalHadir };
+  }, [invitations, rsvps]);
+
+  const filteredInvitations = useMemo(() => {
+    return invitations.filter((inv) => {
+      if (invFilter === 'client' && inv.isDemo) return false;
+      if (invFilter === 'demo' && !inv.isDemo) return false;
+      if (invSearch.trim()) {
+        const q = invSearch.toLowerCase();
+        return (
+          inv.coupleTitle.toLowerCase().includes(q) ||
+          inv.slug.toLowerCase().includes(q) ||
+          inv.themeId.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [invitations, invFilter, invSearch]);
+
+  const filteredRsvps = useMemo(() => {
+    return rsvps.filter((r) => {
+      if (rsvpSlugFilter !== 'all' && r.invitationSlug !== rsvpSlugFilter) return false;
+      if (rsvpStatusFilter !== 'all' && r.attendance !== rsvpStatusFilter) return false;
+      return true;
+    });
+  }, [rsvps, rsvpSlugFilter, rsvpStatusFilter]);
+
+  const selectedGuestInvitation = useMemo(
+    () => invitations.find((i) => i.slug === selectedGuestSlug) || invitations[0] || null,
+    [invitations, selectedGuestSlug]
+  );
+
+  const parsedGuestLinks = useMemo(() => {
+    if (!selectedGuestInvitation) return [];
+    const lines = guestNamesText
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return lines.map((guestName) => {
+      const inviteUrl = buildInvitationUrl(selectedGuestInvitation.slug, guestName);
+      const waMessage = (waTemplate || settings?.guestShareTemplate || '')
+        .replace(/\{guestName\}/g, guestName)
+        .replace(/\{coupleTitle\}/g, selectedGuestInvitation.coupleTitle)
+        .replace(/\{eventDate\}/g, selectedGuestInvitation.eventDateDisplay)
+        .replace(/\{inviteUrl\}/g, inviteUrl);
+      return {
+        guestName,
+        inviteUrl,
+        waMessage,
+        waUrl: `https://wa.me/?text=${encodeURIComponent(waMessage)}`,
+      };
+    });
+  }, [selectedGuestInvitation, guestNamesText, waTemplate, settings]);
+
+  const copyText = (key: string, text: string) => {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey(null), 1800);
+  };
+
+  // Editor Handlers
+  const openCreateModal = () => {
+    setEditingOriginalSlug(null);
+    setDraft(createEmptyInvitationDraft());
+    setEditorOpen(true);
+  };
+
+  const openEditModal = (inv: InvitationData) => {
+    setEditingOriginalSlug(inv.slug);
+    setDraft(JSON.parse(JSON.stringify(inv)));
+    setEditorOpen(true);
+  };
+
+  const handleUploadAsset = async (
+    file: File,
+    fieldKey: string,
+    onDone: (url: string) => void
+  ) => {
+    setUploadingField(fieldKey);
+    try {
+      const res = await api.uploadFile(file);
+      onDone(res.url);
+      showToast(`Berhasil unggah ${res.originalName}`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal unggah file');
+    } finally {
+      setUploadingField(null);
+    }
+  };
+
+  const handleSaveInvitation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draft.coupleTitle?.trim()) {
+      showToast('Nama pasangan / judul acara wajib diisi');
+      return;
+    }
+    setSavingDraft(true);
+    try {
+      if (editingOriginalSlug) {
+        await api.updateInvitation(editingOriginalSlug, draft);
+        showToast('Perubahan undangan berhasil disimpan!');
+      } else {
+        await api.createInvitation(draft);
+        showToast('Undangan klien baru berhasil dibuat!');
+      }
+      setEditorOpen(false);
+      await loadAll();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal menyimpan undangan');
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
+  const handleDuplicate = async (inv: InvitationData) => {
+    try {
+      const copy = await api.duplicateInvitation(inv.slug);
+      showToast(`Undangan diduplikat ke /u/${copy.slug}`);
+      await loadAll();
+      openEditModal(copy);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal duplikat undangan');
+    }
+  };
+
+  const handleDeleteInvitation = async (inv: InvitationData) => {
+    if (!window.confirm(`Hapus undangan "${inv.coupleTitle}" (/u/${inv.slug}) beserta RSVP-nya?`)) {
+      return;
+    }
+    try {
+      await api.deleteInvitation(inv.slug);
+      showToast('Undangan berhasil dihapus');
+      await loadAll();
+    } catch {
+      showToast('Gagal menghapus undangan');
+    }
+  };
+
+  const handleDeleteRsvp = async (id: string) => {
+    try {
+      await api.deleteRsvp(id);
+      setRsvps((prev) => prev.filter((r) => r.id !== id));
+      showToast('Ucapan RSVP dihapus');
+    } catch {
+      showToast('Gagal menghapus RSVP');
+    }
+  };
+
+  const handleExportCsv = () => {
+    const headers = ['Slug Undangan', 'Nama Tamu', 'Status Kehadiran', 'Ucapan/Pesan', 'Waktu'];
+    const rows = filteredRsvps.map((r) => [
+      r.invitationSlug,
+      r.name,
+      r.attendance,
+      r.message.replace(/\r?\n/g, ' '),
+      new Date(r.createdAt).toLocaleString('id-ID'),
+    ]);
+    const csvContent = [headers, ...rows]
+      .map((cols) => cols.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rekap-rsvp-momenta-${rsvpSlugFilter}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSaveBrandSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settingsDraft) return;
+    setSavingSettings(true);
+    try {
+      const saved = await api.updateSettings(settingsDraft);
+      setSettings(saved);
+      setWaTemplate(saved.guestShareTemplate);
+      showToast('Pengaturan brand Momenta Photobooth tersimpan!');
+    } catch {
+      showToast('Gagal menyimpan pengaturan');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const handleToggleCatalogFlag = async (
+    item: CatalogItem,
+    field: 'isNew' | 'visible' | 'featured'
+  ) => {
+    try {
+      const updated = await api.updateCatalogItem(item.id, { [field]: !item[field] });
+      setCatalog((prev) => prev.map((c) => (c.id === item.id ? { ...c, ...updated } : c)));
+      showToast(`Item ${item.label} diperbarui`);
+    } catch {
+      showToast('Gagal memperbarui katalog');
+    }
+  };
+
+  const updateEventItem = (index: number, key: keyof EventItem, value: string) => {
+    setDraft((prev) => {
+      const next = [...(prev.events || [])];
+      next[index] = { ...next[index], [key]: value };
+      return { ...prev, events: next };
+    });
+  };
+
+  const updateGiftItem = (index: number, key: keyof GiftAccount, value: string) => {
+    setDraft((prev) => {
+      const next = [...(prev.gifts || [])];
+      next[index] = { ...next[index], [key]: value };
+      return { ...prev, gifts: next };
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F6F6F4] text-[#2D2D2D]">
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl bg-[#353535] px-4 py-3 text-sm font-medium text-white shadow-xl">
+          {toast}
+        </div>
+      )}
+
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <MomentaLogo variant="dark" className="h-10 w-auto sm:h-11" />
+            <div className="hidden border-l border-neutral-200 pl-3 sm:block">
+              <p className="font-fraunces text-[16px] font-semibold leading-tight text-[#353535]">
+                Admin Studio
+              </p>
+              <p className="text-[11px] text-neutral-500">
+                Kelola Katalog, Undangan Klien &amp; RSVP
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-[#353535] transition hover:bg-neutral-50 sm:text-sm"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Lihat Katalog
+            </Link>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#353535] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1f1f1f] sm:text-sm"
+            >
+              <Plus className="h-4 w-4" />
+              Buat Undangan
+            </button>
+          </div>
+        </div>
+
+        {/* Sub-Navigation Tabs */}
+        <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6">
+          {[
+            { id: 'invitations' as const, label: 'Daftar Undangan', icon: Layers },
+            { id: 'guests' as const, label: 'Generator Link Tamu WA', icon: Link2 },
+            { id: 'rsvps' as const, label: `Rekap RSVP (${rsvps.length})`, icon: MessageSquareHeart },
+            { id: 'brand' as const, label: 'Brand & Katalog', icon: Settings },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition ${
+                  active
+                    ? 'border-[#748274] text-[#353535]'
+                    : 'border-transparent text-neutral-500 hover:text-[#353535]'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
+        {/* KPI Strip */}
+        {IS_STATIC_MODE && (
+          <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
+            <strong>Mode GitHub Pages (Static):</strong> Katalog, 16 tema undangan, dan Generator Link Tamu WA aktif 24 jam online untuk semua pengunjung. Perubahan di Admin Studio tersimpan di browser ini (untuk menyimpan undangan klien permanen ke semua pengunjung di GitHub Pages, ubah file data atau deploy backend server).
+          </div>
+        )}
+        <div className="mb-7 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          <div className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-neutral-500">Total Undangan</p>
+            <p className="font-fraunces mt-1 text-2xl font-semibold text-[#353535]">
+              {stats.totalInv}
+            </p>
+            <p className="mt-0.5 text-[11px] text-neutral-400">
+              {stats.clientInv} klien • {stats.totalInv - stats.clientInv} demo tema
+            </p>
+          </div>
+          <div className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-neutral-500">Tema Katalog Aktif</p>
+            <p className="font-fraunces mt-1 text-2xl font-semibold text-[#353535]">
+              {catalog.filter((c) => c.visible).length}
+            </p>
+            <p className="mt-0.5 text-[11px] text-neutral-400">Wedding, Animasi &amp; Non Wedding</p>
+          </div>
+          <div className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-neutral-500">Total RSVP &amp; Ucapan</p>
+            <p className="font-fraunces mt-1 text-2xl font-semibold text-[#748274]">
+              {stats.totalRsvp}
+            </p>
+            <p className="mt-0.5 text-[11px] text-neutral-400">Tersimpan permanen di database</p>
+          </div>
+          <div className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-neutral-500">Konfirmasi Hadir</p>
+            <p className="font-fraunces mt-1 text-2xl font-semibold text-emerald-700">
+              {stats.totalHadir}
+            </p>
+            <p className="mt-0.5 text-[11px] text-neutral-400">
+              {stats.totalRsvp - stats.totalHadir} tidak hadir
+            </p>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center text-neutral-500">
+            Memuat data studio...
+          </div>
+        ) : activeTab === 'invitations' ? (
+          /* ==========================================
+             TAB 1: INVITATIONS LIST & QUICK ACTIONS
+             ========================================== */
+          <section className="rounded-2xl border border-neutral-200 bg-white shadow-xs">
+            <div className="flex flex-col gap-3 border-b border-neutral-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2">
+                {(['all', 'client', 'demo'] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setInvFilter(f)}
+                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                      invFilter === f
+                        ? 'bg-[#353535] text-white'
+                        : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                    }`}
+                  >
+                    {f === 'all' ? 'Semua' : f === 'client' ? 'Undangan Klien' : 'Demo Katalog'}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                value={invSearch}
+                onChange={(e) => setInvSearch(e.target.value)}
+                placeholder="Cari nama pasangan, slug, atau tema..."
+                className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274] sm:w-72"
+              />
+            </div>
+
+            <div className="divide-y divide-neutral-100">
+              {filteredInvitations.length === 0 ? (
+                <div className="p-10 text-center text-sm text-neutral-500">
+                  Belum ada undangan pada filter ini. Klik <strong>Buat Undangan</strong> atau duplikat dari salah satu tema demo.
+                </div>
+              ) : (
+                filteredInvitations.map((inv) => {
+                  const preset = getThemePreset(inv.themeId);
+                  return (
+                    <div
+                      key={inv.id}
+                      className="flex flex-col gap-4 p-4 transition hover:bg-neutral-50/70 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex items-center gap-3.5">
+                        <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-200 shadow-xs">
+                          <img
+                            src={assetUrl(inv.coverSlides?.[0] || '/images/couple-floral-cover.jpg')}
+                            alt={inv.coupleTitle}
+                            className="h-full w-full object-cover"
+                          />
+                          <span
+                            className="absolute bottom-1 right-1 h-3 w-3 rounded-full border border-white"
+                            style={{ backgroundColor: preset.primaryBg }}
+                            title={preset.name}
+                          />
+                        </div>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-fraunces text-base font-semibold text-[#353535]">
+                              {inv.coupleTitle}
+                            </h3>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                                inv.isDemo
+                                  ? 'bg-neutral-100 text-neutral-600'
+                                  : 'bg-[#748274]/15 text-[#4E5E4E]'
+                              }`}
+                            >
+                              {inv.isDemo ? 'Demo' : 'Klien'}
+                            </span>
+                            <span className="rounded-full bg-[#F3EDE1] px-2.5 py-0.5 text-[11px] font-medium text-[#5A5448]">
+                              {preset.name}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs text-neutral-500">
+                            /u/{inv.slug} • {inv.eventDateDisplay} •{' '}
+                            <strong className="text-[#353535]">{inv.rsvpStats?.total || 0}</strong> RSVP
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <a
+                          href={buildInvitationUrl(inv.slug)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#353535] hover:bg-neutral-100"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          Buka
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedGuestSlug(inv.slug);
+                            setActiveTab('guests');
+                          }}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#748274]/15 px-2.5 py-1.5 text-xs font-semibold text-[#4A5A4A] hover:bg-[#748274]/25"
+                        >
+                          <Link2 className="h-3.5 w-3.5" />
+                          Link Tamu
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(inv)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#353535] hover:bg-neutral-100"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDuplicate(inv)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#353535] hover:bg-neutral-100"
+                          title="Duplikat menjadi undangan klien baru"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          Duplikat
+                        </button>
+                        {!inv.isDemo && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteInvitation(inv)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
+        ) : activeTab === 'guests' ? (
+          /* ==========================================
+             TAB 2: BULK WHATSAPP GUEST LINK GENERATOR
+             ========================================== */
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="space-y-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs lg:col-span-5">
+              <div>
+                <h2 className="font-fraunces text-lg font-semibold text-[#353535]">
+                  Generator Link Tamu (?to=)
+                </h2>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Masukkan daftar nama tamu (satu per baris) untuk menghasilkan link undangan personal dan pesan broadcast WhatsApp.
+                </p>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                  Pilih Undangan
+                </label>
+                <select
+                  value={selectedGuestSlug}
+                  onChange={(e) => setSelectedGuestSlug(e.target.value)}
+                  className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#748274]"
+                >
+                  {invitations.map((inv) => (
+                    <option key={inv.slug} value={inv.slug}>
+                      {inv.coupleTitle} (/u/{inv.slug})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                  Daftar Nama Tamu (1 nama per baris)
+                </label>
+                <textarea
+                  rows={5}
+                  value={guestNamesText}
+                  onChange={(e) => setGuestNamesText(e.target.value)}
+                  placeholder={'Bapak Andi & Ibu\nKeluarga Besar H. Rahman\nSiti & Partner'}
+                  className="w-full rounded-lg border border-neutral-200 p-3 text-sm outline-none focus:border-[#748274]"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                  Template Pesan WhatsApp
+                </label>
+                <textarea
+                  rows={7}
+                  value={waTemplate}
+                  onChange={(e) => setWaTemplate(e.target.value)}
+                  className="w-full rounded-lg border border-neutral-200 p-3 text-xs leading-relaxed outline-none focus:border-[#748274]"
+                />
+                <p className="mt-1 text-[11px] text-neutral-400">
+                  Variabel otomatis: <code>{'{guestName}'}</code>, <code>{'{coupleTitle}'}</code>,{' '}
+                  <code>{'{eventDate}'}</code>, <code>{'{inviteUrl}'}</code>
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs lg:col-span-7">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="font-fraunces text-base font-semibold text-[#353535]">
+                  Hasil Link Personal ({parsedGuestLinks.length} Tamu)
+                </h3>
+                {selectedGuestInvitation && (
+                  <span className="rounded-full bg-[#F3EDE1] px-3 py-1 text-xs font-medium text-[#5A5448]">
+                    {selectedGuestInvitation.coupleTitle}
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                {parsedGuestLinks.map((item, idx) => (
+                  <div
+                    key={`${item.guestName}-${idx}`}
+                    className="rounded-xl border border-neutral-200/80 bg-[#FAFAFA] p-3.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#748274] text-xs font-bold text-white">
+                          {idx + 1}
+                        </span>
+                        <span className="text-sm font-semibold text-[#353535]">
+                          {item.guestName}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => copyText(`url-${idx}`, item.inviteUrl)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-[#353535] hover:bg-neutral-100"
+                        >
+                          {copiedKey === `url-${idx}` ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          Salin Link
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => copyText(`wa-${idx}`, item.waMessage)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-[#353535] hover:bg-neutral-100"
+                        >
+                          {copiedKey === `wa-${idx}` ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          Salin Pesan
+                        </button>
+                        <a
+                          href={item.waUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                        >
+                          <Send className="h-3 w-3" />
+                          Kirim WA
+                        </a>
+                        <a
+                          href={item.inviteUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#353535] px-2.5 py-1 text-xs font-medium text-white hover:bg-black"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    </div>
+                    <p className="mt-2 truncate text-[11px] text-neutral-500">{item.inviteUrl}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : activeTab === 'rsvps' ? (
+          /* ==========================================
+             TAB 3: RSVP & WISHES RECAP + CSV EXPORT
+             ========================================== */
+          <section className="rounded-2xl border border-neutral-200 bg-white shadow-xs">
+            <div className="flex flex-col gap-3 border-b border-neutral-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={rsvpSlugFilter}
+                  onChange={(e) => setRsvpSlugFilter(e.target.value)}
+                  className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#748274]"
+                >
+                  <option value="all">Semua Undangan</option>
+                  {invitations.map((inv) => (
+                    <option key={inv.slug} value={inv.slug}>
+                      {inv.coupleTitle} (/u/{inv.slug})
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={rsvpStatusFilter}
+                  onChange={(e) =>
+                    setRsvpStatusFilter(e.target.value as 'all' | 'Hadir' | 'Tidak Hadir')
+                  }
+                  className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#748274]"
+                >
+                  <option value="all">Semua Status</option>
+                  <option value="Hadir">Hadir</option>
+                  <option value="Tidak Hadir">Tidak Hadir</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#353535] px-3.5 py-2 text-xs font-semibold text-white hover:bg-black"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV ({filteredRsvps.length})
+              </button>
+            </div>
+
+            <div className="divide-y divide-neutral-100">
+              {filteredRsvps.length === 0 ? (
+                <div className="p-10 text-center text-sm text-neutral-500">
+                  Belum ada konfirmasi RSVP yang cocok dengan filter ini.
+                </div>
+              ) : (
+                filteredRsvps.map((r) => (
+                  <div
+                    key={r.id}
+                    className="flex items-start justify-between gap-4 p-4 hover:bg-neutral-50/70"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-[#353535]">{r.name}</span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            r.attendance === 'Hadir'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : 'bg-neutral-100 text-neutral-600'
+                          }`}
+                        >
+                          {r.attendance}
+                        </span>
+                        <span className="rounded bg-[#F3EDE1] px-2 py-0.5 text-[11px] text-[#5B5449]">
+                          /u/{r.invitationSlug}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm text-neutral-700">
+                        {r.message || <em className="text-neutral-400">(Tanpa ucapan)</em>}
+                      </p>
+                      <p className="mt-1 text-[11px] text-neutral-400">
+                        {new Date(r.createdAt).toLocaleString('id-ID')}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteRsvp(r.id)}
+                      className="cursor-pointer rounded-lg p-2 text-neutral-400 transition hover:bg-red-50 hover:text-red-600"
+                      title="Hapus ucapan"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        ) : (
+          /* ==========================================
+             TAB 4: BRAND SETTINGS & CATALOG MANAGER
+             ========================================== */
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {settingsDraft && (
+              <form
+                onSubmit={handleSaveBrandSettings}
+                className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs lg:col-span-5"
+              >
+                <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                  <div>
+                    <h2 className="font-fraunces text-lg font-semibold text-[#353535]">
+                      Pengaturan Brand
+                    </h2>
+                    <p className="text-xs text-neutral-500">
+                      Tampil di header katalog &amp; footer semua undangan
+                    </p>
+                  </div>
+                </div>
+
+                {/* Live Logo Preview on Light & Sage backgrounds */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white p-4">
+                    <MomentaLogo variant="dark" className="h-12 w-auto" />
+                    <span className="mt-2 text-[10px] text-neutral-400">Header Katalog</span>
+                  </div>
+                  <div className="flex flex-col items-center justify-center rounded-xl bg-[#748274] p-4">
+                    <MomentaLogo variant="cream" className="h-12 w-auto" />
+                    <span className="mt-2 text-[10px] text-[#F3EDE1]/80">Footer Undangan</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                    Nama Brand Lengkap (Footer Undangan)
+                  </label>
+                  <input
+                    type="text"
+                    value={settingsDraft.brandName}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, brandName: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                      Nomor WhatsApp (628...)
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.whatsappNumber}
+                      onChange={(e) =>
+                        setSettingsDraft({ ...settingsDraft, whatsappNumber: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                      Username Instagram
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.instagramHandle}
+                      onChange={(e) =>
+                        setSettingsDraft({ ...settingsDraft, instagramHandle: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                    Judul Halaman Katalog
+                  </label>
+                  <input
+                    type="text"
+                    value={settingsDraft.catalogHeading}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, catalogHeading: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                    Subjudul Katalog
+                  </label>
+                  <input
+                    type="text"
+                    value={settingsDraft.catalogSubtitle}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, catalogSubtitle: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                    Template Pesan Order WA dari Katalog
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={settingsDraft.whatsappOrderTemplate}
+                    onChange={(e) =>
+                      setSettingsDraft({
+                        ...settingsDraft,
+                        whatsappOrderTemplate: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-lg border border-neutral-200 p-2.5 text-xs outline-none focus:border-[#748274]"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingSettings}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#353535] py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-50"
+                >
+                  <Save className="h-4 w-4" />
+                  {savingSettings ? 'Menyimpan...' : 'Simpan Pengaturan Brand'}
+                </button>
+              </form>
+            )}
+
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs lg:col-span-7">
+              <h2 className="font-fraunces text-lg font-semibold text-[#353535]">
+                Kelola Katalog Tema ({catalog.length})
+              </h2>
+              <p className="mt-0.5 text-xs text-neutral-500">
+                Atur badge <strong>NEW !!!</strong> atau tampilkan/sembunyikan tema dari halaman katalog publik.
+              </p>
+
+              <div className="mt-4 divide-y divide-neutral-100">
+                {catalog.map((item) => {
+                  const preset = getThemePreset(item.themeId);
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="h-8 w-8 rounded-lg border border-black/10 shadow-xs"
+                          style={{ backgroundColor: preset.primaryBg }}
+                        />
+                        <div>
+                          <p className="text-sm font-semibold text-[#353535]">
+                            {item.label}{' '}
+                            <span className="font-normal text-neutral-500">— {item.subtitle}</span>
+                          </p>
+                          <p className="text-[11px] uppercase tracking-wider text-neutral-400">
+                            {item.category}
+                            {item.subcategory ? ` / ${item.subcategory}` : ''} • /u/{item.demoSlug}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleCatalogFlag(item, 'isNew')}
+                          className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                            item.isNew
+                              ? 'border-[#353535] bg-[#353535] text-white'
+                              : 'border-neutral-200 bg-white text-neutral-500'
+                          }`}
+                        >
+                          NEW !!!
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleCatalogFlag(item, 'visible')}
+                          className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                            item.visible
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                              : 'border-neutral-200 bg-neutral-100 text-neutral-400'
+                          }`}
+                        >
+                          {item.visible ? 'Tampil' : 'Tersembunyi'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+
+      {/* ==========================================
+          CREATE / EDIT INVITATION MODAL
+         ========================================== */}
+      {editorOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs sm:p-6">
+          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+              <div>
+                <h2 className="font-fraunces text-lg font-semibold text-[#353535]">
+                  {editingOriginalSlug
+                    ? `Edit Undangan: ${draft.coupleTitle}`
+                    : 'Buat Undangan Klien Baru'}
+                </h2>
+                <p className="text-xs text-neutral-500">
+                  Pilih tema, isi data mempelai/acara, dan unggah foto secara langsung
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditorOpen(false)}
+                className="cursor-pointer rounded-full p-2 text-neutral-500 hover:bg-neutral-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSaveInvitation}
+              className="flex-1 space-y-6 overflow-y-auto px-5 py-5"
+            >
+              {/* 1. Theme & Basic Slug */}
+              <div className="space-y-3 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-4">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-[#353535]">
+                  <Sparkles className="h-4 w-4 text-[#748274]" />
+                  1. Pilih Tema &amp; URL Undangan
+                </h3>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                      Nama Pasangan / Acara *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Contoh: Yuni & Sury"
+                      value={draft.coupleTitle || ''}
+                      onChange={(e) => {
+                        const title = e.target.value;
+                        setDraft((prev) => ({
+                          ...prev,
+                          coupleTitle: title,
+                          slug: editingOriginalSlug
+                            ? prev.slug
+                            : title
+                                .toLowerCase()
+                                .replace(/[^a-z0-9\s-]/g, '')
+                                .trim()
+                                .replace(/\s+/g, '-'),
+                        }));
+                      }}
+                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                      Link URL (/u/slug)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="yuni-sury"
+                      value={draft.slug || ''}
+                      onChange={(e) => setDraft({ ...draft, slug: e.target.value })}
+                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                      Jenis Acara
+                    </label>
+                    <select
+                      value={draft.eventType || 'wedding'}
+                      onChange={(e) => {
+                        const t = e.target.value as InvitationData['eventType'];
+                        setDraft((prev) => ({
+                          ...prev,
+                          eventType: t,
+                          person2:
+                            t === 'wedding'
+                              ? prev.person2 || {
+                                  name: '',
+                                  roleLabel: 'Putra dari Keluarga',
+                                  parents: 'Bapak ...\n&\nIbu ...',
+                                  instagram: '',
+                                  photo: '/images/couple-kebaya-2.jpg',
+                                }
+                              : null,
+                        }));
+                      }}
+                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                    >
+                      <option value="wedding">Wedding (Pernikahan)</option>
+                      <option value="birthday">Birthday (Ulang Tahun)</option>
+                      <option value="khitan">Walimatul Khitan</option>
+                      <option value="aqiqah">Tasyakuran Aqiqah</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-neutral-600">
+                    Pilih Tema Visual ({THEME_LIST.length} Pilihan)
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {THEME_LIST.map((t) => {
+                      const selected = draft.themeId === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setDraft({ ...draft, themeId: t.id })}
+                          className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition ${
+                            selected
+                              ? 'border-[#353535] bg-[#353535] font-semibold text-white'
+                              : 'border-neutral-200 bg-white text-[#353535] hover:border-neutral-400'
+                          }`}
+                        >
+                          <span
+                            className="h-4 w-4 shrink-0 rounded-full border border-white/60"
+                            style={{ backgroundColor: t.primaryBg }}
+                          />
+                          <span className="truncate">{t.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                      Teks Atas Cover
+                    </label>
+                    <input
+                      type="text"
+                      value={draft.coverSubtitleTop || ''}
+                      onChange={(e) => setDraft({ ...draft, coverSubtitleTop: e.target.value })}
+                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                      Tanggal Tampil (Teks)
+                    </label>
+                    <input
+                      type="text"
+                      value={draft.eventDateDisplay || ''}
+                      onChange={(e) => setDraft({ ...draft, eventDateDisplay: e.target.value })}
+                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                      Target Countdown (Tanggal &amp; Jam)
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={(draft.eventIsoDate || '2027-06-19T10:00').slice(0, 16)}
+                      onChange={(e) =>
+                        setDraft({ ...draft, eventIsoDate: `${e.target.value}:00+07:00` })
+                      }
+                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Profiles */}
+              <div className="space-y-4 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-4">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-[#353535]">
+                  <Users className="h-4 w-4 text-[#748274]" />
+                  2. Profil Mempelai / Yang Berbahagia
+                </h3>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {/* Person 1 */}
+                  <div className="space-y-2.5 rounded-lg border border-neutral-200 bg-white p-3.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#748274]">
+                      {draft.eventType === 'wedding' ? 'Mempelai Wanita' : 'Profil Utama'}
+                    </p>
+                    <input
+                      type="text"
+                      placeholder="Nama Lengkap"
+                      value={draft.person1?.name || ''}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          person1: { ...draft.person1!, name: e.target.value },
+                        })
+                      }
+                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Putri dari Keluarga"
+                      value={draft.person1?.roleLabel || ''}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          person1: { ...draft.person1!, roleLabel: e.target.value },
+                        })
+                      }
+                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                    />
+                    <textarea
+                      rows={3}
+                      placeholder={'Bapak ...\n&\nIbu ...'}
+                      value={draft.person1?.parents || ''}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          person1: { ...draft.person1!, parents: e.target.value },
+                        })
+                      }
+                      className="w-full rounded-lg border border-neutral-200 p-2.5 text-sm"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Instagram (opsional, tanpa @)"
+                      value={draft.person1?.instagram || ''}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          person1: { ...draft.person1!, instagram: e.target.value },
+                        })
+                      }
+                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                    />
+                    <div className="flex items-center gap-2 pt-1">
+                      <img
+                        src={assetUrl(draft.person1?.photo || '/images/couple-kebaya-1.jpg')}
+                        alt=""
+                        className="h-12 w-12 rounded-full object-cover"
+                      />
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50">
+                        <Upload className="h-3.5 w-3.5" />
+                        {uploadingField === 'p1' ? 'Mengunggah...' : 'Unggah Foto'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) {
+                              void handleUploadAsset(f, 'p1', (url) =>
+                                setDraft((p) => ({
+                                  ...p,
+                                  person1: { ...p.person1!, photo: url },
+                                }))
+                              );
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Person 2 (Wedding only) */}
+                  {draft.person2 && (
+                    <div className="space-y-2.5 rounded-lg border border-neutral-200 bg-white p-3.5">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#748274]">
+                        Mempelai Pria
+                      </p>
+                      <input
+                        type="text"
+                        placeholder="Nama Lengkap"
+                        value={draft.person2.name || ''}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            person2: { ...draft.person2!, name: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Putra dari Keluarga"
+                        value={draft.person2.roleLabel || ''}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            person2: { ...draft.person2!, roleLabel: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                      />
+                      <textarea
+                        rows={3}
+                        placeholder={'Bapak ...\n&\nIbu ...'}
+                        value={draft.person2.parents || ''}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            person2: { ...draft.person2!, parents: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border border-neutral-200 p-2.5 text-sm"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Instagram (opsional, tanpa @)"
+                        value={draft.person2.instagram || ''}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            person2: { ...draft.person2!, instagram: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                      />
+                      <div className="flex items-center gap-2 pt-1">
+                        <img
+                          src={assetUrl(draft.person2.photo || '/images/couple-kebaya-2.jpg')}
+                          alt=""
+                          className="h-12 w-12 rounded-full object-cover"
+                        />
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50">
+                          <Upload className="h-3.5 w-3.5" />
+                          {uploadingField === 'p2' ? 'Mengunggah...' : 'Unggah Foto'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) {
+                                void handleUploadAsset(f, 'p2', (url) =>
+                                  setDraft((p) => ({
+                                    ...p,
+                                    person2: { ...p.person2!, photo: url },
+                                  }))
+                                );
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* 3. Events */}
+              <div className="space-y-3 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-[#353535]">3. Jadwal &amp; Lokasi Acara</h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        events: [
+                          ...(prev.events || []),
+                          {
+                            title: 'Acara Tambahan',
+                            date: prev.eventDateDisplay || '',
+                            time: 'Pukul 13.00 WIB - Selesai',
+                            venueName: 'NAMA TEMPAT',
+                            address: 'Alamat lengkap',
+                            mapsUrl: 'https://maps.google.com',
+                          },
+                        ],
+                      }))
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium hover:bg-neutral-100"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Tambah Sesi
+                  </button>
+                </div>
+
+                {(draft.events || []).map((ev, idx) => (
+                  <div
+                    key={idx}
+                    className="space-y-2 rounded-lg border border-neutral-200 bg-white p-3.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#748274]">Sesi #{idx + 1}</span>
+                      {(draft.events || []).length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraft((prev) => ({
+                              ...prev,
+                              events: (prev.events || []).filter((_, i) => i !== idx),
+                            }))
+                          }
+                          className="cursor-pointer text-xs text-red-600 hover:underline"
+                        >
+                          Hapus
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                      <input
+                        type="text"
+                        placeholder="Judul (mis. Akad Nikah)"
+                        value={ev.title}
+                        onChange={(e) => updateEventItem(idx, 'title', e.target.value)}
+                        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Tanggal"
+                        value={ev.date}
+                        onChange={(e) => updateEventItem(idx, 'date', e.target.value)}
+                        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Jam (mis. Pukul 10.00 WIB - Selesai)"
+                        value={ev.time}
+                        onChange={(e) => updateEventItem(idx, 'time', e.target.value)}
+                        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        placeholder="Nama Tempat / Gedung"
+                        value={ev.venueName}
+                        onChange={(e) => updateEventItem(idx, 'venueName', e.target.value)}
+                        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                      />
+                      <input
+                        type="url"
+                        placeholder="Link Google Maps"
+                        value={ev.mapsUrl}
+                        onChange={(e) => updateEventItem(idx, 'mapsUrl', e.target.value)}
+                        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Alamat Lengkap"
+                      value={ev.address}
+                      onChange={(e) => updateEventItem(idx, 'address', e.target.value)}
+                      className="w-full rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* 4. Cover, Gallery & Music */}
+              <div className="space-y-4 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-4">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-[#353535]">
+                  <ImagePlus className="h-4 w-4 text-[#748274]" />
+                  4. Foto Cover, Galeri &amp; Musik Latar
+                </h3>
+
+                {/* Gallery list */}
+                <div>
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-neutral-600">
+                      Foto Galeri ({(draft.gallery || []).length} foto)
+                    </span>
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#353535] px-3 py-1.5 text-xs font-medium text-white hover:bg-black">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingField === 'gallery' ? 'Mengunggah...' : 'Unggah Foto ke Galeri'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) {
+                            void handleUploadAsset(f, 'gallery', (url) =>
+                              setDraft((p) => ({
+                                ...p,
+                                gallery: [...(p.gallery || []), url],
+                                coverSlides:
+                                  (p.coverSlides || []).length < 6
+                                    ? [url, ...(p.coverSlides || [])]
+                                    : p.coverSlides,
+                              }))
+                            );
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                    {(draft.gallery || []).map((url, idx) => (
+                      <div
+                        key={`${url}-${idx}`}
+                        className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100"
+                      >
+                        <img src={assetUrl(url)} alt="" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraft((p) => ({
+                              ...p,
+                              gallery: (p.gallery || []).filter((_, i) => i !== idx),
+                            }))
+                          }
+                          className="absolute right-1 top-1 cursor-pointer rounded-full bg-black/70 p-1 text-white opacity-0 transition group-hover:opacity-100"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <span className="text-[11px] text-neutral-500">Tambah cepat stok:</span>
+                    {PRESET_STOCK_PHOTOS.slice(0, 6).map((st) => (
+                      <button
+                        key={st.url}
+                        type="button"
+                        onClick={() =>
+                          setDraft((p) => ({
+                            ...p,
+                            coverSlides: [st.url, ...(p.coverSlides || []).slice(0, 4)],
+                            gallery: [...(p.gallery || []), st.url],
+                          }))
+                        }
+                        className="cursor-pointer rounded bg-white px-2 py-0.5 text-[11px] text-neutral-600 ring-1 ring-neutral-200 hover:bg-neutral-100"
+                      >
+                        + {st.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Music */}
+                <div className="grid grid-cols-1 gap-3 border-t border-neutral-200 pt-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-neutral-600">
+                      <Music className="h-3.5 w-3.5" />
+                      Instrumen Bawaan (Offline Ready)
+                    </label>
+                    <select
+                      value={draft.musicPreset || 'romantic-piano'}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          musicPreset: e.target.value as InvitationData['musicPreset'],
+                        })
+                      }
+                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm"
+                    >
+                      <option value="romantic-piano">Romantic Piano (Wedding)</option>
+                      <option value="soft-serenade">Soft Serenade (Islami/Hangat)</option>
+                      <option value="music-box">Music Box (Birthday/Sweet)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                      Atau Unggah / URL MP3 Kustom (Opsional)
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="/uploads/lagu.mp3 atau https://..."
+                        value={draft.musicUrl || ''}
+                        onChange={(e) => setDraft({ ...draft, musicUrl: e.target.value })}
+                        className="flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs"
+                      />
+                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 text-xs font-medium hover:bg-neutral-100">
+                        <Upload className="h-3.5 w-3.5" />
+                        MP3
+                        <input
+                          type="file"
+                          accept="audio/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) {
+                              void handleUploadAsset(f, 'music', (url) =>
+                                setDraft((p) => ({ ...p, musicUrl: url }))
+                              );
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 5. Optional Digital Gift + Quote */}
+              <div className="space-y-3 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-4">
+                <div className="flex items-center justify-between">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-[#353535]">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(draft.enableGift)}
+                      onChange={(e) => setDraft({ ...draft, enableGift: e.target.checked })}
+                      className="h-4 w-4 rounded accent-[#748274]"
+                    />
+                    Aktifkan Amplop Digital / Wedding Gift
+                  </label>
+                  {draft.enableGift && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft((p) => ({
+                          ...p,
+                          gifts: [
+                            ...(p.gifts || []),
+                            { bank: 'Bank BCA', accountNumber: '', accountHolder: '' },
+                          ],
+                        }))
+                      }
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium"
+                    >
+                      <Plus className="h-3 w-3" /> Rekening
+                    </button>
+                  )}
+                </div>
+
+                {draft.enableGift &&
+                  (draft.gifts || []).map((g, idx) => (
+                    <div key={idx} className="grid grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Bank / E-Wallet"
+                        value={g.bank}
+                        onChange={(e) => updateGiftItem(idx, 'bank', e.target.value)}
+                        className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="No. Rekening"
+                        value={g.accountNumber}
+                        onChange={(e) => updateGiftItem(idx, 'accountNumber', e.target.value)}
+                        className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs"
+                      />
+                      <div className="flex gap-1">
+                        <input
+                          type="text"
+                          placeholder="Atas Nama"
+                          value={g.accountHolder}
+                          onChange={(e) => updateGiftItem(idx, 'accountHolder', e.target.value)}
+                          className="flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraft((p) => ({
+                              ...p,
+                              gifts: (p.gifts || []).filter((_, i) => i !== idx),
+                            }))
+                          }
+                          className="cursor-pointer rounded-lg px-2 text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+                <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-3">
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                      Ayat / Kutipan Doa
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={draft.verseText || ''}
+                      onChange={(e) => setDraft({ ...draft, verseText: e.target.value })}
+                      className="w-full rounded-lg border border-neutral-200 bg-white p-2 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                      Sumber Ayat / Kutipan
+                    </label>
+                    <input
+                      type="text"
+                      value={draft.verseRef || ''}
+                      onChange={(e) => setDraft({ ...draft, verseRef: e.target.value })}
+                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 border-t border-neutral-200 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setEditorOpen(false)}
+                  className="cursor-pointer rounded-xl border border-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingDraft}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#353535] px-6 py-2.5 text-sm font-semibold text-white shadow hover:bg-black disabled:opacity-50"
+                >
+                  <Save className="h-4 w-4" />
+                  {savingDraft ? 'Menyimpan...' : 'Simpan Undangan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
