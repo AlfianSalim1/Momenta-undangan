@@ -37,6 +37,13 @@ create table if not exists public.momenta_rsvps (
 create index if not exists idx_momenta_rsvps_slug
   on public.momenta_rsvps (invitation_slug, created_at desc);
 
+-- Grant API access for anon & authenticated roles
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.momenta_settings to anon, authenticated;
+grant select, insert, update, delete on public.momenta_invitations to anon, authenticated;
+grant select, insert, update, delete on public.momenta_orders to anon, authenticated;
+grant select, insert, update, delete on public.momenta_rsvps to anon, authenticated;
+
 -- Enable Row Level Security with public access policies for static frontend
 alter table public.momenta_settings enable row level security;
 alter table public.momenta_invitations enable row level security;

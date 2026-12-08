@@ -95,9 +95,12 @@ async function sbFetch<T>(
 ): Promise<T> {
   const headers: Record<string, string> = {
     apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     'Content-Type': 'application/json',
   };
+  // Legacy JWT anon keys (eyJ...) support Authorization Bearer; newer sb_publishable_ keys must only use apikey.
+  if (SUPABASE_ANON_KEY.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+  }
   if (options?.prefer) {
     headers.Prefer = options.prefer;
   }
