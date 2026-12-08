@@ -244,6 +244,7 @@ function mapRsvpRow(r: CloudRsvpRow): RsvpEntry {
 
 export const cloudApi = {
   getCatalog: async () => {
+    await ensureCloudSeeded();
     const [{ settings, catalog }, invRows] = await Promise.all([
       getCloudConfig(),
       sbFetch<CloudInvitationRow[]>('momenta_invitations?select=slug,data'),
@@ -424,6 +425,12 @@ export const cloudApi = {
     };
 
     if (nextSlug !== existing.slug) {
+      const clash = await sbFetch<{ slug: string }[]>(
+        `momenta_invitations?slug=eq.${encodeURIComponent(nextSlug)}&select=slug`
+      );
+      if (clash && clash.length > 0) {
+        throw new Error(`Slug "${nextSlug}" sudah digunakan.`);
+      }
       await sbFetch('momenta_invitations', {
         method: 'POST',
         body: JSON.stringify([{ slug: nextSlug, data: updated, updated_at: now }]),
