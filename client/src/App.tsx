@@ -19,6 +19,12 @@ export const App: React.FC = () => {
         <Route path="/pesan" element={<OrderPage />} />
         <Route path="/pesan/:themeId" element={<OrderPage />} />
         <Route path="/u/:slug" element={<InvitationPage />} />
+        {/* Exact einve-style client portal URLs (?id=<slug>&akses=<token>) */}
+        <Route path="/kirim-undangan" element={<ClientGuestPortalPage />} />
+        <Route path="/kirim-undangan/" element={<ClientGuestPortalPage />} />
+        <Route path="/rsvp" element={<ClientRsvpPortalPage />} />
+        <Route path="/rsvp/" element={<ClientRsvpPortalPage />} />
+        {/* Legacy aliases kept working */}
         <Route path="/klien/:slug/tamu" element={<ClientGuestPortalPage />} />
         <Route path="/klien/:slug/rsvp" element={<ClientRsvpPortalPage />} />
         <Route path="/admin" element={<AdminPage />} />

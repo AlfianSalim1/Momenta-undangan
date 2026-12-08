@@ -22,11 +22,15 @@ export const IS_STATIC_MODE = import.meta.env.VITE_STATIC_MODE === 'true';
 /**
  * Generates a shareable invitation URL matching either HashRouter (GitHub Pages) or BrowserRouter (server).
  */
-export function buildInvitationUrl(slug: string, guestName?: string): string {
+export function buildInvitationUrl(
+  slug: string,
+  guestName?: string,
+  paramKey: 'to' | 'dear' | 'kepada' = 'to'
+): string {
   const origin = window.location.origin;
   const base = import.meta.env.BASE_URL || '/';
   const cleanBase = base.endsWith('/') ? base : `${base}/`;
-  const query = guestName ? `?to=${encodeURIComponent(guestName)}` : '';
+  const query = guestName ? `?${paramKey}=${encodeURIComponent(guestName)}` : '';
   if (IS_STATIC_MODE) {
     return `${origin}${cleanBase}#/u/${slug}${query}`;
   }

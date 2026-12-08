@@ -4,6 +4,9 @@ import { IS_STATIC_MODE } from './assets';
 export const SAMPLE_VIDEO_LOVESTORY_URL =
   'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk';
 
+export const DEFAULT_TUTORIAL_YOUTUBE_URL =
+  'https://youtube.com/shorts/X-0VAbE44tI?feature=share';
+
 export function formatRupiah(amount: number): string {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -83,13 +86,17 @@ export function buildClientPortalUrl(
   const origin = window.location.origin;
   const base = import.meta.env.BASE_URL || '/';
   const cleanBase = base.endsWith('/') ? base : `${base}/`;
-  const tokenQuery = includeLunasToken
-    ? `?akses=${encodeURIComponent(generateClientLunasToken(slug))}`
-    : '';
-  if (IS_STATIC_MODE) {
-    return `${origin}${cleanBase}#/klien/${slug}/${portal}${tokenQuery}`;
+  const routeSegment = portal === 'tamu' ? 'kirim-undangan' : 'rsvp';
+  const params = new URLSearchParams();
+  params.set('id', slug);
+  if (includeLunasToken) {
+    params.set('akses', generateClientLunasToken(slug));
   }
-  return `${origin}${cleanBase}klien/${slug}/${portal}${tokenQuery}`;
+  const qs = `?${params.toString()}`;
+  if (IS_STATIC_MODE) {
+    return `${origin}${cleanBase}#/${routeSegment}/${qs}`;
+  }
+  return `${origin}${cleanBase}${routeSegment}/${qs}`;
 }
 
 export function encodeOrderSyncPayload(order: OrderRecord): string {

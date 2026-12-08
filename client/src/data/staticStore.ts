@@ -43,7 +43,7 @@ export const DEFAULT_PAYMENT_ACCOUNTS = [
   { bank: 'DANA / E-Wallet', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
 ];
 
-const STORAGE_KEY = 'momenta_invitation_static_store_v3';
+const STORAGE_KEY = 'momenta_invitation_static_store_v4';
 
 function createSeedStore(): StaticStoreData {
   const now = Date.now();
@@ -64,7 +64,7 @@ function createSeedStore(): StaticStoreData {
     basePrice: DEFAULT_BASE_PRICE,
     addons: DEFAULT_ADDONS,
     paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS,
-    guestTutorialVideoUrl: '',
+    guestTutorialVideoUrl: 'https://youtube.com/shorts/X-0VAbE44tI?feature=share',
   };
 
   const defaultGallery = [
@@ -755,8 +755,11 @@ export function readStaticStore(): StaticStoreData {
         ) {
           parsed.settings = { ...parsed.settings, paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS };
         }
-        if (typeof parsed.settings?.guestTutorialVideoUrl !== 'string') {
-          parsed.settings = { ...parsed.settings, guestTutorialVideoUrl: '' };
+        if (!parsed.settings?.guestTutorialVideoUrl) {
+          parsed.settings = {
+            ...parsed.settings,
+            guestTutorialVideoUrl: 'https://youtube.com/shorts/X-0VAbE44tI?feature=share',
+          };
         }
         return parsed;
       }

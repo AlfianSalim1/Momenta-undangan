@@ -39,6 +39,7 @@ import { assetUrl, buildInvitationUrl, IS_STATIC_MODE } from '../utils/assets';
 import {
   buildClientPortalUrl,
   decodeOrderSyncPayload,
+  DEFAULT_TUTORIAL_YOUTUBE_URL,
   formatRupiah,
   SAMPLE_VIDEO_LOVESTORY_URL,
 } from '../utils/orderSync';
@@ -601,30 +602,35 @@ export const AdminPage: React.FC = () => {
     });
   };
 
-  const buildLunasClientWaLink = (
-    coupleTitle: string,
-    slug: string,
-    customerWhatsapp?: string
-  ) => {
-    const inviteUrl = buildInvitationUrl(slug);
+  const buildLunasClientMessage = (slug: string) => {
     const guestPortalUrl = buildClientPortalUrl(slug, 'tamu', true);
     const rsvpPortalUrl = buildClientPortalUrl(slug, 'rsvp', true);
-    const msg = [
-      `Halo Kak! Pembayaran undangan digital *${coupleTitle}* telah dikonfirmasi *LUNAS* oleh Admin ${settings?.shortName || 'Momenta Photobooth'} ✅`,
+    const tutorialUrl =
+      settings?.guestTutorialVideoUrl || DEFAULT_TUTORIAL_YOUTUBE_URL;
+    return [
+      `Hallo kak, untuk undangannya sudah selesai ya 😊🙏`,
       ``,
-      `Berikut tautan lengkap untuk acara Kakak:`,
-      ``,
-      `1. *Link Undangan Digital:*`,
-      inviteUrl,
-      ``,
-      `2. *Link Generator Nama Tamu (+ Video Tutorial):*`,
+      `📌 Penambahan Nama Tamu Undangan`,
       guestPortalUrl,
       ``,
-      `3. *Link Rekap RSVP & Buku Ucapan Tamu:*`,
+      `🎥 Tutorial Pengisian Nama Tamu`,
+      tutorialUrl,
+      ``,
+      `Mohon diperhatikan ya kak:`,
+      ``,
+      `* Pilih opsi "To" agar nama tamu muncul di luar dan dalam undangan.`,
+      `* Simbol "&" belum support, jadi mohon ditulis manual.`,
+      ``,
+      `📊 Cek Jumlah Kehadiran Tamu`,
       rsvpPortalUrl,
       ``,
-      `Jika ada revisi teks/foto silakan kabari kami ya Kak. Terima kasih!`,
+      `⚠️ Informasi Penting`,
+      `Untuk Next order format / revisi mohon untuk dikirim maksimal H-2 minggu sebelum acara, agar dapat diproses dengan baik dan menghindari kendala saat hari-H.`,
     ].join('\n');
+  };
+
+  const buildLunasClientWaLink = (slug: string, customerWhatsapp?: string) => {
+    const msg = buildLunasClientMessage(slug);
     const waClean = String(customerWhatsapp || '').replace(/[^0-9]/g, '');
     const waNormalized = waClean.startsWith('0') ? `62${waClean.slice(1)}` : waClean;
     return waNormalized
@@ -1005,9 +1011,25 @@ export const AdminPage: React.FC = () => {
                               )}
                               Salin Link RSVP
                             </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                copyText(
+                                  `ord-msg-${order.id}`,
+                                  buildLunasClientMessage(order.invitationSlug)
+                                )
+                              }
+                              className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                            >
+                              {copiedKey === `ord-msg-${order.id}` ? (
+                                <Check className="h-3 w-3" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                              Salin Pesan Selesai
+                            </button>
                             <a
                               href={buildLunasClientWaLink(
-                                coupleTitle,
                                 order.invitationSlug,
                                 order.customerWhatsapp
                               )}
@@ -1016,7 +1038,7 @@ export const AdminPage: React.FC = () => {
                               className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
                             >
                               <MessageCircle className="h-3.5 w-3.5" />
-                              Kirim Semua Link ke WA Klien
+                              Kirim WA Klien
                             </a>
                           </div>
                         </div>
@@ -1142,21 +1164,36 @@ export const AdminPage: React.FC = () => {
                               target="_blank"
                               rel="noreferrer"
                               className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"
-                              title="Portal Generator Tamu + Tutorial Klien"
+                              title="Buka Kirim Undangan (?id=)"
                             >
                               <Link2 className="h-3.5 w-3.5" />
-                              Portal Tamu
+                              Kirim Undangan
                             </a>
                             <a
                               href={buildClientPortalUrl(inv.slug, 'rsvp', true)}
                               target="_blank"
                               rel="noreferrer"
-                              className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"
-                              title="Portal Rekap RSVP Klien"
+                              className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-800 ring-1 ring-indigo-200 hover:bg-indigo-100"
+                              title="Buka Event RSVP Dashboard (?id=)"
                             >
                               <MessageSquareHeart className="h-3.5 w-3.5" />
-                              Portal RSVP
+                              Cek RSVP
                             </a>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                copyText(`inv-wa-${inv.slug}`, buildLunasClientMessage(inv.slug))
+                              }
+                              className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#1E2421] px-2.5 py-1.5 text-xs font-semibold text-[#DFC38D] hover:bg-[#2F3934]"
+                              title="Salin format pesan WA Selesai untuk dikirim ke klien"
+                            >
+                              {copiedKey === `inv-wa-${inv.slug}` ? (
+                                <Check className="h-3.5 w-3.5" />
+                              ) : (
+                                <Copy className="h-3.5 w-3.5" />
+                              )}
+                              Salin Pesan WA
+                            </button>
                           </>
                         )}
                         <button

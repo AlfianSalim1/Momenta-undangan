@@ -82,7 +82,7 @@ function createSeedData() {
     basePrice: DEFAULT_BASE_PRICE,
     addons: DEFAULT_ADDONS,
     paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS,
-    guestTutorialVideoUrl: '',
+    guestTutorialVideoUrl: 'https://youtube.com/shorts/X-0VAbE44tI?feature=share',
   };
 
   const defaultGallery = [
@@ -986,8 +986,8 @@ function ensureStore() {
       parsed.settings.addons = DEFAULT_ADDONS;
       dirty = true;
     }
-    if (typeof parsed.settings?.guestTutorialVideoUrl !== 'string') {
-      parsed.settings.guestTutorialVideoUrl = '';
+    if (!parsed.settings?.guestTutorialVideoUrl) {
+      parsed.settings.guestTutorialVideoUrl = 'https://youtube.com/shorts/X-0VAbE44tI?feature=share';
       dirty = true;
     }
     const flagship = parsed.invitations?.find((i) => i.slug === 'nadia-rafi');

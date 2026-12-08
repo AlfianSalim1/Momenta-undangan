@@ -2,98 +2,200 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   Check,
-  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Copy,
   ExternalLink,
-  Link2,
+  Facebook,
   Lock,
   MessageCircle,
-  MessageSquareHeart,
-  Pause,
   Play,
-  Send,
-  Video,
+  Share2,
+  Trash2,
+  X,
 } from 'lucide-react';
 import { api } from '../utils/api';
 import { buildInvitationUrl } from '../utils/assets';
 import {
-  buildClientPortalUrl,
+  DEFAULT_TUTORIAL_YOUTUBE_URL,
   isValidClientLunasToken,
   toEmbedVideoUrl,
 } from '../utils/orderSync';
 import { MomentaLogo } from '../components/MomentaLogo';
 import type { BrandSettings, InvitationData } from '../types';
 
-const INTERACTIVE_TUTORIAL_STEPS = [
+type PresetKey = 'Formal' | 'Muslim' | 'Nasrani' | 'Hindu' | 'English';
+
+const MESSAGE_PRESETS: Record<PresetKey, string> = {
+  Formal: `Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *[nama]* untuk menghadiri acara kami.
+
+*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi :
+
+[link-undangan]
+
+Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.
+
+Terima kasih banyak atas perhatiannya.
+
+Note : Untuk melihat tampilan terbaik dan warna desain asli, buka link undangan di browser atau chrome, dan Atur dengan mode terang / mode asli, jangan gunakan browser atau chrome dengan mode gelap / Dark Mode`,
+
+  Muslim: `Assalamualaikum Warahmatullahi Wabarakatuh
+
+Yth *[nama]*
+
+Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i, teman sekaligus sahabat, untuk menghadiri acara pernikahan kami.
+
+*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi :
+
+[link-undangan]
+
+Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.
+
+Terima kasih banyak atas perhatiannya.
+
+Wassalamualaikum Warahmatullahi Wabarakatuh`,
+
+  Nasrani: `Kepada Yth.
+*[nama]*
+
+Salam Sejahtera Bagi Kita Semua. Tuhan membuat segala sesuatu indah pada waktunya dan mempersatukan kami dalam suatu ikatan pernikahan kudus, semoga Tuhan memberkati dalam mengiringi pernikahan kami.
+
+Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara kami.
+
+Berikut link undangan kami:
+
+[link-undangan]
+
+Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.
+
+Terima kasih.`,
+
+  Hindu: `Kepada Yth.
+*[nama]*
+
+Om Swastiastu
+
+Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i, teman sekaligus sahabat, untuk menghadiri acara pernikahan kami :
+
+Berikut link undangan kami untuk info lengkap dari acara bisa kunjungi :
+
+[link-undangan]
+
+Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.
+
+Terima kasih banyak atas perhatiannya.
+
+Om Shanti, Shanti, Shanti, Om.
+
+Note : Untuk melihat tampilan terbaik dan warna desain asli, buka link undangan di browser atau chrome, dan Atur dengan mode terang / mode asli, jangan gunakan browser atau chrome dengan mode gelap / Dark Mode`,
+
+  English: `To Dear.
+*[nama]*
+
+Best wishes to us all. God makes everything beautiful in its time and unites us in a holy marriage bond, may God make it happen in accompanying our marriage.
+
+Without reducing respect, please allow us to invite you to attend our event.
+
+Here is our invitation link:
+
+[link-undangan]
+
+It would be a pleasure for us if you would like to attend and give your blessing.
+
+Thank you.
+
+Note: To see the best appearance and original design colors, open the invitation link in a browser or chrome, and set it to light mode / original mode, do not use a browser or chrome with dark mode / Dark Mode`,
+};
+
+const SIDEBAR_ACCORDIONS = [
   {
-    step: '01',
-    title: 'Tulis Daftar Nama Tamu',
-    desc: 'Ketik atau tempel daftar nama tamu di kolom kiri — pisahkan setiap nama tamu dengan Enter (1 nama per baris), contoh: "Bapak Budi & Ibu".',
-    previewText: 'Bapak Budi Santoso & Ibu\nKeluarga Besar H. Ahmad\nRina & Pasangan',
+    title: 'Cara Membuat Nama Tamu di Website',
+    points: [
+      'Masukkan nama tamu undangan kamu pada kolom nama tamu.',
+      'Pisahkan dengan baris baru (enter) untuk memisahkan nama yang akan diundang.',
+      'Masukkan nama tamu, nama tamu support simbol koma (,) dan titik (.).',
+      'Pilih opsi "to" agar nama tamu muncul di luar dan dalam undangan.',
+    ],
   },
   {
-    step: '02',
-    title: 'Sesuaikan Template Pesan WA',
-    desc: 'Ubah kata pengantar undangan jika diperlukan. Kode {guestName} dan {inviteUrl} otomatis diganti dengan nama & link masing-masing tamu.',
-    previewText: 'Kepada Yth. Bapak Budi Santoso & Ibu...\nLink Undangan: https://.../u/pasangan?to=Bapak+Budi',
+    title: 'Merubah Kata Pengantar',
+    points: [
+      'Masukkan teks pengantar sesuai dengan kebutuhan, Anda pun bisa menyisipkan link undangan dan custom nama tamu pada bagian teks pengantar yang akan dikirimkan.',
+      'Tambahan shortcode [link-undangan] untuk menyisipkan link undangan ke dalam teks pengantar.',
+      'Tambahan shortcode [nama] untuk menyisipkan nama tamu yang akan diundang ke dalam teks pengantar.',
+      'Klik Buat Daftar Nama Tamu jika sudah melakukan pengisian untuk mendapatkan link undangan yang akan dikirimkan.',
+    ],
   },
   {
-    step: '03',
-    title: 'Klik Kirim WA atau Salin Pesan',
-    desc: 'Di kolom kanan otomatis muncul tombol hijau "Kirim WA" untuk tiap tamu. Cukup klik untuk langsung mengirim lewat WhatsApp Anda.',
-    previewText: '[Salin Link]  [Salin Pesan]  [Kirim WA →]',
+    title: 'Cara Sebar Link Ke Tamu Undangan',
+    points: [
+      'Klik tombol Kirim (WhatsApp) untuk mengirimkan undangan ke kontak WhatsApp tamu yang akan diundang.',
+      'Klik tombol Link untuk menyalin link undangan, lalu paste di WA / media sosial.',
+      'Klik tombol Text untuk menyalin kata pengantar lengkap beserta link undangan.',
+      'Anda bisa menghapus baris tamu yang sudah di-generate dengan menekan tombol Delete.',
+      'Sebaiknya test dulu kirim ke pasangan jika baru pertama kali menggunakan fitur ini.',
+    ],
   },
   {
-    step: '04',
-    title: 'Nama Tamu Muncul Otomatis di Cover',
-    desc: 'Saat tamu membuka link tersebut, nama mereka langsung tampil rapi di bawah "Kepada Yth." pada sampul depan undangan digital Anda!',
-    previewText: 'Kepada Yth.\nBapak Budi Santoso & Ibu\n[ BUKA UNDANGAN ]',
+    title: 'CATATAN PENTING!',
+    points: [
+      'Disarankan menggunakan smartphone / HP dan pakai BROWSER CHROME untuk menggunakan generator tamu undangan ini.',
+      'Simbol "&" disarankan ditulis "dan" atau diedit manual di pesan WA agar lebih aman di semua browser.',
+      'Untuk menampilkan gambar (thumbnail) saat sebar undangan di WA, tunggu beberapa detik setelah klik kirim agar WA memuat pratinjau sebelum ditekan kirim.',
+      'Bagikan undangan secara personal melalui pesan WhatsApp para tamu undangan Anda.',
+    ],
   },
 ];
 
+interface GeneratedGuestRow {
+  id: string;
+  name: string;
+  url: string;
+  fullText: string;
+  waHref: string;
+  fbHref: string;
+}
+
 export const ClientGuestPortalPage: React.FC = () => {
-  const { slug = '' } = useParams<{ slug: string }>();
+  const { slug: routeSlug } = useParams<{ slug?: string }>();
   const [searchParams] = useSearchParams();
+  const winSearch = new URLSearchParams(window.location.search);
+
+  const slug =
+    searchParams.get('id')?.trim() ||
+    winSearch.get('id')?.trim() ||
+    routeSlug ||
+    'nadia-rafi';
   const aksesToken =
-    searchParams.get('akses') || new URLSearchParams(window.location.search).get('akses') || '';
+    searchParams.get('akses')?.trim() || winSearch.get('akses')?.trim() || '';
 
   const [invitation, setInvitation] = useState<InvitationData | null>(null);
   const [settings, setSettings] = useState<BrandSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
-  const [guestNamesText, setGuestNamesText] = useState(
-    'Bapak Budi Santoso & Ibu\nKeluarga Besar H. Ahmad\nRina & Pasangan'
-  );
-  const [waTemplate, setWaTemplate] = useState('');
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-
-  // Built-in interactive visual tutorial player state (used when no external tutorial video URL is set)
-  const [tutorialIdx, setTutorialIdx] = useState(0);
-  const [tutorialPlaying, setTutorialPlaying] = useState(true);
+  const [openAccordion, setOpenAccordion] = useState<number | null>(null);
+  const [paramKey, setParamKey] = useState<'to' | 'dear' | 'kepada'>('to');
+  const [guestInput, setGuestInput] = useState('');
+  const [activePreset, setActivePreset] = useState<PresetKey>('Formal');
+  const [messageTemplate, setMessageTemplate] = useState<string>(MESSAGE_PRESETS.Formal);
+  const [generatedRows, setGeneratedRows] = useState<GeneratedGuestRow[]>([]);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showTutorialModal, setShowTutorialModal] = useState(false);
 
   useEffect(() => {
-    if (!slug) return;
     setLoading(true);
+    setNotFound(false);
     api
       .getInvitation(slug)
       .then((res) => {
         setInvitation(res.invitation);
         setSettings(res.settings);
-        setWaTemplate(res.settings.guestShareTemplate || '');
-        document.title = `Generator Link Tamu — ${res.invitation.coupleTitle}`;
+        document.title = `Kirim Undangan — ${res.invitation.coupleTitle} | ${res.settings.shortName}`;
       })
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
   }, [slug]);
-
-  useEffect(() => {
-    if (!tutorialPlaying || settings?.guestTutorialVideoUrl) return;
-    const id = window.setInterval(() => {
-      setTutorialIdx((prev) => (prev + 1) % INTERACTIVE_TUTORIAL_STEPS.length);
-    }, 4500);
-    return () => window.clearInterval(id);
-  }, [tutorialPlaying, settings?.guestTutorialVideoUrl]);
 
   const isLunasAuthorized = useMemo(() => {
     if (!invitation) return false;
@@ -101,53 +203,68 @@ export const ClientGuestPortalPage: React.FC = () => {
     return invitation.paymentStatus === 'Lunas' || invitation.paymentStatus === 'Selesai';
   }, [invitation, aksesToken]);
 
-  const parsedGuestLinks = useMemo(() => {
-    if (!invitation) return [];
-    const lines = guestNamesText
+  const handleSelectPreset = (key: PresetKey) => {
+    setActivePreset(key);
+    setMessageTemplate(MESSAGE_PRESETS[key]);
+  };
+
+  const handleGenerateList = () => {
+    if (!invitation) return;
+    const names = guestInput
       .split('\n')
-      .map((s) => s.trim())
+      .map((line) => line.trim())
       .filter(Boolean);
-    return lines.map((guestName) => {
-      const inviteUrl = buildInvitationUrl(invitation.slug, guestName);
-      const waMessage = (waTemplate || settings?.guestShareTemplate || '')
-        .replace(/\{guestName\}/g, guestName)
-        .replace(/\{coupleTitle\}/g, invitation.coupleTitle)
-        .replace(/\{eventDate\}/g, invitation.eventDateDisplay)
-        .replace(/\{inviteUrl\}/g, inviteUrl);
+    if (names.length === 0) return;
+
+    const rows: GeneratedGuestRow[] = names.map((name, idx) => {
+      const url = buildInvitationUrl(invitation.slug, name, paramKey);
+      const fullText = messageTemplate
+        .replace(/\[nama\]/gi, name)
+        .replace(/\[link-undangan\]/gi, url);
       return {
-        guestName,
-        inviteUrl,
-        waMessage,
-        waUrl: `https://wa.me/?text=${encodeURIComponent(waMessage)}`,
+        id: `${Date.now()}-${idx}`,
+        name,
+        url,
+        fullText,
+        waHref: `https://api.whatsapp.com/send?phone=&text=${encodeURIComponent(fullText)}`,
+        fbHref: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
       };
     });
-  }, [invitation, guestNamesText, waTemplate, settings]);
 
-  const copyText = (key: string, text: string) => {
+    setGeneratedRows((prev) => [...rows, ...prev]);
+    setGuestInput('');
+  };
+
+  const handleCopy = (key: string, text: string) => {
     navigator.clipboard?.writeText(text).catch(() => {});
-    setCopiedKey(key);
-    window.setTimeout(() => setCopiedKey(null), 1800);
+    setCopiedId(key);
+    window.setTimeout(() => setCopiedId(null), 1600);
+  };
+
+  const handleDeleteRow = (id: string) => {
+    setGeneratedRows((prev) => prev.filter((r) => r.id !== id));
   };
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F6F1] text-[#1E2421]">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-white text-[#423F3F]">
         <MomentaLogo variant="dark" className="h-16 w-auto animate-pulse" />
-        <p className="font-jakarta mt-3 text-sm text-[#636965]">Memuat Portal Klien...</p>
+        <p className="mt-3 text-sm text-neutral-500">Memuat halaman Kirim Undangan...</p>
       </div>
     );
   }
 
   if (notFound || !invitation) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F6F1] px-6 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center text-[#423F3F]">
         <MomentaLogo variant="dark" className="h-16 w-auto" />
-        <h1 className="font-cormorant mt-5 text-3xl font-bold text-[#1E2421]">
-          Undangan Tidak Ditemukan
-        </h1>
+        <h1 className="mt-5 text-2xl font-bold text-[#6D2956]">Undangan Tidak Ditemukan</h1>
+        <p className="mt-2 text-sm text-neutral-500">
+          Pastikan parameter <code>?id=nama-undangan</code> pada link Anda sudah benar.
+        </p>
         <Link
           to="/"
-          className="font-jakarta mt-5 rounded-full bg-[#1E2421] px-6 py-2.5 text-xs font-semibold text-[#F6EFE2]"
+          className="mt-5 rounded-lg bg-[#6D2956] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#EE629B]"
         >
           Kembali ke Katalog
         </Link>
@@ -174,26 +291,26 @@ export const ClientGuestPortalPage: React.FC = () => {
           </div>
           <div className="space-y-4 p-6">
             <p className="font-jakarta text-sm leading-relaxed text-[#5C625E]">
-              Fitur <strong>Generator Link Tamu</strong> untuk undangan{' '}
-              <strong>{invitation.coupleTitle}</strong> hanya aktif setelah pembayaran dikonfirmasi{' '}
-              <strong>Lunas</strong> oleh Admin Momenta Photobooth.
+              Halaman <strong>Kirim Undangan (Penambahan Nama Tamu)</strong> untuk{' '}
+              <strong>{invitation.coupleTitle}</strong> aktif setelah pembayaran Anda dikonfirmasi{' '}
+              <strong>Lunas</strong> oleh Admin {settings?.shortName || 'Momenta Photobooth'}.
             </p>
             <a
               href={`https://wa.me/${adminWa}?text=${encodeURIComponent(
-                `Halo Admin Momenta, mohon bantu konfirmasi Lunas untuk undangan ${invitation.coupleTitle} (/u/${invitation.slug}) agar saya bisa akses Generator Link Tamu.`
+                `Halo Admin Momenta, mohon konfirmasi Lunas untuk undangan ${invitation.coupleTitle} (?id=${invitation.slug}) agar saya bisa akses halaman Kirim Undangan.`
               )}`}
               target="_blank"
               rel="noreferrer"
               className="font-jakarta inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
             >
               <MessageCircle className="h-4 w-4" />
-              Hubungi Admin via WhatsApp
+              Konfirmasi ke WA Admin
             </a>
             <Link
               to="/"
               className="font-jakarta inline-block text-xs font-medium text-[#7A7E7B] hover:text-[#1E2421]"
             >
-              Kembali ke Katalog Momenta
+              Kembali ke Katalog
             </Link>
           </div>
         </div>
@@ -201,275 +318,408 @@ export const ClientGuestPortalPage: React.FC = () => {
     );
   }
 
-  const externalTutorial = settings?.guestTutorialVideoUrl
-    ? toEmbedVideoUrl(settings.guestTutorialVideoUrl)
-    : null;
-  const activeSlide = INTERACTIVE_TUTORIAL_STEPS[tutorialIdx];
+  const tutorialYoutubeUrl =
+    settings?.guestTutorialVideoUrl || DEFAULT_TUTORIAL_YOUTUBE_URL;
+  const tutorialEmbed = toEmbedVideoUrl(tutorialYoutubeUrl);
 
   return (
-    <div className="min-h-screen bg-[#F8F6F1] text-[#1E2421]">
-      {/* Formal Client Portal Header */}
-      <header className="border-b-2 border-[#C9A96E]/60 bg-[#1E2421] text-[#F6EFE2]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <MomentaLogo variant="cream" className="h-10 w-auto" />
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-cormorant text-[22px] font-bold leading-none text-[#FAF6EE]">
-                  {invitation.coupleTitle}
-                </h1>
-                <span className="font-jakarta inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                  <CheckCircle2 className="h-3 w-3" /> Lunas
-                </span>
-              </div>
-              <p className="font-jakarta mt-0.5 text-[11px] text-[#D9BC84]">
-                Portal Generator Link Nama Tamu &amp; Panduan Video
-              </p>
-            </div>
-          </div>
+    <div
+      className="flex min-h-screen flex-col bg-white text-[#423F3F]"
+      style={{ fontFamily: "'Inria Sans', system-ui, sans-serif" }}
+    >
+      {/* Top Header matching einve.net/kirim-undangan */}
+      <header className="mx-auto w-full max-w-[1120px] px-4 pb-6 pt-10 text-center">
+        <div className="mb-3 flex justify-center">
+          <MomentaLogo variant="dark" className="h-12 w-auto sm:h-14" />
+        </div>
+        <h1
+          className="text-[20px] font-bold uppercase tracking-[0.22em] text-[#6D2956] sm:text-[26px]"
+          style={{ fontFamily: "'Inria Serif', Georgia, serif" }}
+        >
+          KIRIM UNDANGAN UNTUK PARA TAMU
+        </h1>
+        <p
+          className="mt-1 text-[44px] leading-tight text-[#C73866] sm:text-[58px]"
+          style={{ fontFamily: "'Great Vibes', cursive" }}
+        >
+          Website Undangan
+        </p>
+        <p className="mt-1 text-sm font-semibold text-[#6D2956]">
+          {invitation.coupleTitle}
+        </p>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={buildInvitationUrl(invitation.slug)}
-              target="_blank"
-              rel="noreferrer"
-              className="font-jakarta inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-medium text-white transition hover:border-[#C9A96E]"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Lihat Undangan
-            </a>
-            <a
-              href={buildClientPortalUrl(invitation.slug, 'rsvp', true)}
-              className="font-jakarta inline-flex items-center gap-1.5 rounded-full bg-[#C9A96E] px-3.5 py-1.5 text-xs font-bold text-[#1E2421] transition hover:bg-[#DEC087]"
-            >
-              <MessageSquareHeart className="h-3.5 w-3.5" />
-              Buka Rekap RSVP
-            </a>
-          </div>
+        {/* Pink squared decorative divider matching screenshot */}
+        <div className="mx-auto my-5 h-[5px] w-full max-w-[440px] border-y-2 border-dashed border-[#FF98B7]" />
+
+        {/* YouTube Tutorial Quick Bar */}
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setShowTutorialModal(true)}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#FFDFDF] px-4 py-2 text-xs font-bold text-[#6D2956] transition hover:bg-[#EE629B] hover:text-white sm:text-sm"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            Tonton Video Tutorial Pengisian Nama Tamu
+          </button>
+          <a
+            href={tutorialYoutubeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5D5DF] px-3.5 py-2 text-xs font-medium text-[#6D2956] hover:bg-[#FFF5F7]"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            Buka di YouTube
+          </a>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6">
-        {/* ============================================================
-            SECTION 1: VIDEO TUTORIAL CARA PENGGUNAAN
-           ============================================================ */}
-        <section className="overflow-hidden rounded-2xl border border-[#DFD7C8] bg-white shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE9DD] bg-[#FAF8F4] px-5 py-3.5">
-            <div className="flex items-center gap-2">
-              <Video className="h-4 w-4 text-[#9A7B48]" />
-              <h2 className="font-cormorant text-[22px] font-bold text-[#1E2421]">
-                Video Tutorial Cara Kirim Undangan ke Nama Tamu
-              </h2>
-            </div>
-            {!externalTutorial && (
-              <button
-                type="button"
-                onClick={() => setTutorialPlaying((p) => !p)}
-                className="font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D8CCB7] bg-white px-3 py-1 text-xs font-semibold text-[#1E2421]"
-              >
-                {tutorialPlaying ? (
-                  <>
-                    <Pause className="h-3 w-3" /> Jeda Panduan
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-3 w-3 fill-current" /> Putar Panduan
-                  </>
-                )}
-              </button>
-            )}
-          </div>
+      {/* Main 2-Column Container (25% Left Sidebar Accordions + 75% Right Generator) */}
+      <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-12 pt-2">
+        <div className="flex flex-col gap-6 md:flex-row md:items-start">
+          {/* LEFT COLUMN (25%): Heading + 4 Collapsible Accordions */}
+          <aside className="w-full rounded-[10px] bg-white px-2 py-2 md:w-[27%]">
+            <h2
+              className="mb-4 text-[18px] font-bold leading-snug text-[#6D2956]"
+              style={{ fontFamily: "'Inria Serif', Georgia, serif" }}
+            >
+              Kirim Undangan Untuk Para Tamu Spesial.
+            </h2>
 
-          {externalTutorial && externalTutorial.type !== 'none' ? (
-            <div className="aspect-video max-h-[420px] w-full bg-black">
-              {externalTutorial.type === 'video' ? (
-                <video src={externalTutorial.src} controls className="h-full w-full" />
-              ) : (
-                <iframe
-                  src={externalTutorial.src}
-                  title="Video Tutorial Generator Link Tamu"
-                  allow="autoplay; fullscreen"
-                  className="h-full w-full border-0"
-                />
-              )}
-            </div>
-          ) : (
-            /* Interactive 4-Step Animated Video-Style Walkthrough */
-            <div className="grid grid-cols-1 items-center gap-6 bg-[#1E2421] p-6 text-[#F6EFE2] md:grid-cols-12 sm:p-8">
-              <div className="md:col-span-7">
-                <span className="font-jakarta inline-block rounded-full bg-[#C9A96E] px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#1E2421]">
-                  Langkah {activeSlide.step} dari 04
-                </span>
-                <h3 className="font-cormorant mt-3 text-[30px] font-bold leading-tight text-[#FAF6EE]">
-                  {activeSlide.title}
-                </h3>
-                <p className="font-jakarta mt-2 text-sm leading-relaxed text-[#D9D3C7]">
-                  {activeSlide.desc}
-                </p>
-
-                {/* Step selector pills */}
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {INTERACTIVE_TUTORIAL_STEPS.map((st, idx) => (
+            <div className="space-y-4">
+              {SIDEBAR_ACCORDIONS.map((acc, idx) => {
+                const isOpen = openAccordion === idx;
+                return (
+                  <div key={acc.title} className="overflow-hidden rounded-[6px]">
                     <button
-                      key={st.step}
                       type="button"
-                      onClick={() => {
-                        setTutorialIdx(idx);
-                        setTutorialPlaying(false);
-                      }}
-                      className={`font-jakarta cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                        idx === tutorialIdx
-                          ? 'bg-[#C9A96E] text-[#1E2421]'
-                          : 'bg-white/10 text-white/75 hover:bg-white/20'
+                      onClick={() => setOpenAccordion(isOpen ? null : idx)}
+                      className={`flex w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-3 text-left text-[14px] font-medium leading-[20px] transition ${
+                        isOpen
+                          ? 'bg-[#F1F1F1] text-[#F82767]'
+                          : 'bg-[#F1F1F1] text-[#292828] hover:text-[#6D2956]'
                       }`}
                     >
-                      {st.step}. {st.title.split(' ')[0]} {st.title.split(' ')[1]}
+                      <span>{acc.title}</span>
+                      {isOpen ? (
+                        <ChevronDown className="h-4 w-4 shrink-0" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4 shrink-0" />
+                      )}
                     </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="md:col-span-5">
-                <div className="rounded-2xl border border-[#C9A96E]/40 bg-black/35 p-5 font-mono text-xs leading-relaxed text-[#F3E4C6] shadow-inner">
-                  <div className="mb-3 flex items-center gap-1.5 border-b border-white/10 pb-2 text-[10px] uppercase tracking-widest text-white/50">
-                    <span className="h-2 w-2 rounded-full bg-red-400" />
-                    <span className="h-2 w-2 rounded-full bg-amber-300" />
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    <span className="ml-2">Simulasi Langkah {activeSlide.step}</span>
+                    {isOpen && (
+                      <div className="bg-[#E3E3E3] px-3.5 py-3 text-[13px] leading-relaxed text-[#292828]/80">
+                        <ul className="list-disc space-y-1.5 pl-4">
+                          {acc.points.map((pt, i) => (
+                            <li key={i}>{pt}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                  <pre className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed">
-                    {activeSlide.previewText}
-                  </pre>
-                </div>
-              </div>
+                );
+              })}
             </div>
-          )}
-        </section>
+          </aside>
 
-        {/* ============================================================
-            SECTION 2: GENERATOR LINK TAMU MASSAL (?to=)
-           ============================================================ */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-5 rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-xs lg:col-span-5">
-            <div>
-              <h2 className="font-cormorant flex items-center gap-2 text-[24px] font-bold text-[#1E2421]">
-                <Link2 className="h-5 w-5 text-[#B08D57]" />
-                Buat Link Tamu Personal
-              </h2>
-              <p className="font-jakarta mt-1 text-xs text-[#636965]">
-                Ketik atau tempel nama tamu (1 nama per baris) untuk langsung mendapatkan tombol kirim WhatsApp otomatis.
-              </p>
-            </div>
+          {/* RIGHT COLUMN (75%): Form Card + Output Table Card */}
+          <div className="w-full space-y-6 md:w-[73%]">
+            <p className="text-center text-[14px] font-semibold leading-relaxed text-[#423F3F] sm:text-[16px]">
+              Buat undangan jadi lebih ekslusif dan personal di setiap undangan yang akan dikirimkan.
+              <br />
+              Silahkan Generate Link nya di bawah ini:
+            </p>
 
-            <div>
-              <label className="font-jakarta mb-1.5 block text-xs font-semibold text-[#4E5450]">
-                Daftar Nama Tamu (1 nama per baris)
-              </label>
-              <textarea
-                rows={6}
-                value={guestNamesText}
-                onChange={(e) => setGuestNamesText(e.target.value)}
-                placeholder={'Bapak Budi & Ibu\nKeluarga Besar H. Ahmad\nSiti & Partner'}
-                className="font-jakarta w-full rounded-xl border border-[#DED6C7] bg-[#FCFBF9] p-3 text-sm outline-none focus:border-[#1E2421]"
-              />
-            </div>
-
-            <div>
-              <label className="font-jakarta mb-1.5 block text-xs font-semibold text-[#4E5450]">
-                Template Pesan WhatsApp
-              </label>
-              <textarea
-                rows={7}
-                value={waTemplate}
-                onChange={(e) => setWaTemplate(e.target.value)}
-                className="font-jakarta w-full rounded-xl border border-[#DED6C7] bg-[#FCFBF9] p-3 text-xs leading-relaxed outline-none focus:border-[#1E2421]"
-              />
-              <p className="font-jakarta mt-1 text-[11px] text-[#7A7E7B]">
-                Variabel otomatis: <code>{'{guestName}'}</code>, <code>{'{coupleTitle}'}</code>,{' '}
-                <code>{'{eventDate}'}</code>, <code>{'{inviteUrl}'}</code>
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-xs lg:col-span-7">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-cormorant text-[24px] font-bold text-[#1E2421]">
-                Daftar Link Siap Kirim ({parsedGuestLinks.length} Tamu)
-              </h3>
-              <span className="font-jakarta rounded-full bg-[#FAF6EE] px-3 py-1 text-xs font-semibold text-[#8E6F3A]">
-                {invitation.coupleTitle}
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              {parsedGuestLinks.map((item, idx) => (
-                <div
-                  key={`${item.guestName}-${idx}`}
-                  className="rounded-xl border border-[#E7E0D3] bg-[#FAF8F4] p-3.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1E2421] text-xs font-bold text-[#DFC38D]">
-                        {idx + 1}
-                      </span>
-                      <span className="font-jakarta text-sm font-semibold text-[#1E2421]">
-                        {item.guestName}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => copyText(`url-${idx}`, item.inviteUrl)}
-                        className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DFD7C8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1E2421] hover:bg-neutral-50"
-                      >
-                        {copiedKey === `url-${idx}` ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                        Salin Link
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => copyText(`wa-${idx}`, item.waMessage)}
-                        className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DFD7C8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1E2421] hover:bg-neutral-50"
-                      >
-                        {copiedKey === `wa-${idx}` ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                        Salin Pesan
-                      </button>
-                      <a
-                        href={item.waUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
-                      >
-                        <Send className="h-3 w-3" />
-                        Kirim WA
-                      </a>
-                      <a
-                        href={item.inviteUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center rounded-lg bg-[#1E2421] px-2.5 py-1.5 text-xs text-white hover:bg-black"
-                        title="Lihat Tampilan Undangan"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    </div>
-                  </div>
-                  <p className="font-jakarta mt-2 truncate text-[11px] text-[#7A7E7B]">
-                    {item.inviteUrl}
+            {/* Main Generator Card */}
+            <div className="rounded-[10px] border border-[#DEE2E6] bg-white p-5 shadow-xs sm:p-6">
+              {/* Row 1: Guest Name Header + Query Param Dropdown ("Pilih: to / dear / kepada") */}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <label
+                    htmlFor="contact-textarea"
+                    className="block text-[15px] font-semibold text-[#212529]"
+                  >
+                    Silahkan Masukan Nama Tamu
+                  </label>
+                  <p className="mt-1 text-[13px] text-[#555]">
+                    * Gunakan baris baru (
+                    <kbd className="rounded bg-[#212529] px-1.5 py-0.5 text-[11px] text-white">
+                      ↵
+                    </kbd>
+                    ) untuk memisahkan nama yang akan Anda undang.
                   </p>
                 </div>
-              ))}
+
+                <div className="w-full sm:w-[115px]">
+                  <label
+                    htmlFor="param-select"
+                    className="mb-1 block text-[13px] font-medium text-[#212529]"
+                  >
+                    Pilih
+                  </label>
+                  <select
+                    id="param-select"
+                    value={paramKey}
+                    onChange={(e) =>
+                      setParamKey(e.target.value as 'to' | 'dear' | 'kepada')
+                    }
+                    className="w-full cursor-pointer rounded-[6px] border border-[#CED4DA] bg-white px-3 py-2 text-[14px] text-[#212529] outline-none focus:border-[#6D2956]"
+                  >
+                    <option value="to">to</option>
+                    <option value="dear">dear</option>
+                    <option value="kepada">kepada</option>
+                  </select>
+                </div>
+              </div>
+
+              <textarea
+                id="contact-textarea"
+                rows={5}
+                value={guestInput}
+                onChange={(e) => setGuestInput(e.target.value)}
+                placeholder="Nama Tamu"
+                className="mt-3 w-full rounded-[6px] border border-[#CED4DA] p-3 text-[14px] text-[#212529] outline-none focus:border-[#6D2956]"
+              />
+
+              {/* Message Template Header */}
+              <div className="mt-5">
+                <label
+                  htmlFor="message-textarea"
+                  className="block text-[15px] font-semibold text-[#212529]"
+                >
+                  Silahkan Masukan Text Pengantar
+                </label>
+                <p className="mt-1 text-[13px] text-[#555]">
+                  * Isikan text ini <strong>[link-undangan]</strong> pada text pengantar agar otomatis tercantumkan link ke halaman undangan.
+                </p>
+                <p className="mt-0.5 text-[13px] text-[#555]">
+                  * Anda juga bisa menggunakan <strong>[nama]</strong> untuk menyertakan nama yang Anda undang.
+                </p>
+              </div>
+
+              {/* 5 Exact Preset Buttons: Formal | Muslim | Nasrani | Hindu | English */}
+              <div className="mt-4">
+                <p className="mb-2 text-[14px] font-semibold text-[#212529]">
+                  Pilih Ucapan Text Pengantar
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                  {(['Formal', 'Muslim', 'Nasrani', 'Hindu', 'English'] as PresetKey[]).map(
+                    (preset) => {
+                      const isActive = activePreset === preset;
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => handleSelectPreset(preset)}
+                          className={`cursor-pointer rounded-[6px] px-3 py-2 text-[14px] font-medium transition sm:px-4 sm:text-[15px] ${
+                            isActive
+                              ? 'bg-[#EE629B] text-white shadow-xs'
+                              : 'bg-[#FFDFDF] text-[#6D2956] hover:bg-[#EE629B] hover:text-white'
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      );
+                    }
+                  )}
+                </div>
+              </div>
+
+              <textarea
+                id="message-textarea"
+                rows={13}
+                value={messageTemplate}
+                onChange={(e) => setMessageTemplate(e.target.value)}
+                placeholder="Masukan kata pengantar"
+                className="mt-4 w-full rounded-[6px] border border-[#CED4DA] p-3 text-[14px] leading-relaxed text-[#212529] outline-none focus:border-[#6D2956]"
+              />
+
+              {/* Centered Generate Button */}
+              <div className="mt-5 flex justify-center">
+                <button
+                  type="button"
+                  onClick={handleGenerateList}
+                  className="cursor-pointer rounded-[6px] bg-[#6D2956] px-6 py-2.5 text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#EE629B]"
+                >
+                  Buat Daftar Nama Tamu
+                </button>
+              </div>
+            </div>
+
+            {/* Output Card: Daftar Nama Tamu Table */}
+            <div className="rounded-[10px] border border-[#DEE2E6] bg-white p-5 shadow-xs sm:p-6">
+              <h3 className="mb-4 text-[22px] font-bold text-[#212529]">
+                Daftar Nama Tamu
+              </h3>
+
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse border border-[#DEE2E6] text-left text-[14px]">
+                  <thead className="bg-[#212529] text-white">
+                    <tr>
+                      <th className="w-12 border border-[#32383E] px-3 py-2.5 font-semibold">
+                        No
+                      </th>
+                      <th className="border border-[#32383E] px-3 py-2.5 font-semibold">
+                        Tamu
+                      </th>
+                      <th className="w-[290px] border border-[#32383E] px-3 py-2.5 font-semibold">
+                        Opsi
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {generatedRows.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={3}
+                          className="px-4 py-6 text-center text-[13px] text-neutral-400"
+                        >
+                          Belum ada daftar tamu. Masukkan nama tamu di atas lalu klik{' '}
+                          <strong>Buat Daftar Nama Tamu</strong>.
+                        </td>
+                      </tr>
+                    ) : (
+                      generatedRows.map((row, idx) => (
+                        <tr
+                          key={row.id}
+                          className="border-b border-[#DEE2E6] odd:bg-white even:bg-[#F8F9FA]"
+                        >
+                          <td className="border border-[#DEE2E6] px-3 py-2.5 font-medium">
+                            {idx + 1}
+                          </td>
+                          <td className="border border-[#DEE2E6] px-3 py-2.5 font-semibold text-[#212529]">
+                            {row.name}
+                          </td>
+                          <td className="border border-[#DEE2E6] px-2.5 py-2">
+                            <div className="flex flex-wrap items-center gap-1">
+                              <a
+                                href={row.waHref}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 rounded-[4px] bg-[#198754] px-2 py-1 text-[11px] font-semibold text-white transition hover:opacity-80"
+                              >
+                                <MessageCircle className="h-3 w-3" />
+                                Kirim
+                              </a>
+                              <a
+                                href={row.fbHref}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 rounded-[4px] bg-[#0d6efd] px-2 py-1 text-[11px] font-semibold text-white transition hover:opacity-80"
+                              >
+                                <Facebook className="h-3 w-3" />
+                                Kirim
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(`link-${row.id}`, row.url)}
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] bg-black px-2 py-1 text-[11px] font-semibold text-white transition hover:opacity-80"
+                              >
+                                {copiedId === `link-${row.id}` ? (
+                                  <Check className="h-3 w-3" />
+                                ) : (
+                                  <Copy className="h-3 w-3" />
+                                )}
+                                {copiedId === `link-${row.id}` ? 'Copied' : 'Link'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(`text-${row.id}`, row.fullText)}
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] bg-[#ffc107] px-2 py-1 text-[11px] font-semibold text-white transition hover:opacity-80"
+                              >
+                                {copiedId === `text-${row.id}` ? (
+                                  <Check className="h-3 w-3" />
+                                ) : (
+                                  <Share2 className="h-3 w-3" />
+                                )}
+                                {copiedId === `text-${row.id}` ? 'Copied' : 'Text'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteRow(row.id)}
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] bg-[#dc3545] px-2 py-1 text-[11px] font-semibold text-white transition hover:opacity-80"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Bottom Pink Divider + Closing Blessing */}
+            <div className="pt-4 text-center">
+              <div className="mx-auto mb-5 h-[5px] w-full max-w-[360px] border-y-2 border-dashed border-[#FF98B7]" />
+              <p className="text-[15px] font-semibold text-[#423F3F]">
+                Terima kasih telah memilih produk kami.
+              </p>
+              <p className="mt-1 text-[14px] text-[#423F3F]">
+                Semoga pernikahan Anda Barakah dan menjadi keluarga yang Sakinah, Mawaddah, Warahmah. Aamiin
+              </p>
             </div>
           </div>
-        </section>
+        </div>
       </main>
+
+      {/* Bottom Plum Footer Bar branded Momenta Photobooth */}
+      <footer className="mt-auto bg-[#6D2956] px-4 py-4 text-center text-[13px] text-white">
+        Copyright {settings?.brandName || 'Momenta Photobooth & Videobooth'} © {new Date().getFullYear()} — All Rights Reserved
+      </footer>
+
+      {/* YouTube Shorts Tutorial Modal */}
+      {showTutorialModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+          onClick={() => setShowTutorialModal(false)}
+        >
+          <div
+            className="w-full max-w-md overflow-hidden rounded-2xl bg-[#1E2421] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-white">
+              <span className="text-sm font-bold">
+                🎥 Tutorial Pengisian Nama Tamu
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowTutorialModal(false)}
+                className="cursor-pointer rounded-full p-1 text-white/80 hover:bg-white/15"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="aspect-[9/16] max-h-[75vh] w-full bg-black">
+              <iframe
+                src={tutorialEmbed.src}
+                title="Tutorial Pengisian Nama Tamu"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                className="h-full w-full border-0"
+              />
+            </div>
+            <div className="flex items-center justify-between px-4 py-2.5 text-xs text-white/75">
+              <a
+                href={tutorialYoutubeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-white"
+              >
+                Buka langsung di YouTube
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowTutorialModal(false)}
+                className="cursor-pointer rounded-lg bg-[#EE629B] px-3 py-1 font-semibold text-white"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

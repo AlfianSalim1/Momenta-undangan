@@ -94,9 +94,14 @@ function buildGoogleCalendarUrl(inv: InvitationData) {
 export const InvitationPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
+  const windowSearch = new URLSearchParams(window.location.search);
   const guestParam =
     searchParams.get('to')?.trim() ||
-    new URLSearchParams(window.location.search).get('to')?.trim() ||
+    searchParams.get('dear')?.trim() ||
+    searchParams.get('kepada')?.trim() ||
+    windowSearch.get('to')?.trim() ||
+    windowSearch.get('dear')?.trim() ||
+    windowSearch.get('kepada')?.trim() ||
     '';
   const guestDisplay = guestParam || 'Tamu Undangan';
 
