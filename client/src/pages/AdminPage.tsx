@@ -1,21 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Building2,
   Check,
   Copy,
   Download,
   Edit3,
   ExternalLink,
+  Eye,
+  EyeOff,
   ImagePlus,
   Layers,
   Link2,
+  Lock,
+  LogOut,
+  MessageCircle,
   MessageSquareHeart,
   Music,
   Plus,
   Save,
   Send,
   Settings,
+  ShoppingBag,
   Sparkles,
   Trash2,
   Upload,
@@ -24,6 +31,7 @@ import {
 } from 'lucide-react';
 import { api } from '../utils/api';
 import { assetUrl, buildInvitationUrl, IS_STATIC_MODE } from '../utils/assets';
+import { decodeOrderSyncPayload, formatRupiah } from '../utils/orderSync';
 import { THEME_LIST, getThemePreset } from '../data/themePresets';
 import { MomentaLogo } from '../components/MomentaLogo';
 import type {
@@ -32,10 +40,14 @@ import type {
   EventItem,
   GiftAccount,
   InvitationData,
+  OrderRecord,
   RsvpEntry,
 } from '../types';
 
-type AdminTab = 'invitations' | 'guests' | 'rsvps' | 'brand';
+type AdminTab = 'orders' | 'invitations' | 'guests' | 'rsvps' | 'brand';
+
+const ADMIN_PASSCODE = '054163598';
+const AUTH_SESSION_KEY = 'momenta_admin_auth_v1';
 
 const PRESET_STOCK_PHOTOS = [
   { label: 'Cover Floral', url: '/images/couple-floral-cover.jpg' },
@@ -126,7 +138,22 @@ function createEmptyInvitationDraft(): Partial<InvitationData> {
 }
 
 export const AdminPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<AdminTab>('invitations');
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Password Gate State (Sandi: 054163598)
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(AUTH_SESSION_KEY) === 'granted';
+    } catch {
+      return false;
+    }
+  });
+  const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const [activeTab, setActiveTab] = useState<AdminTab>('orders');
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [invitations, setInvitations] = useState<InvitationData[]>([]);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [rsvps, setRsvps] = useState<RsvpEntry[]>([]);
@@ -161,29 +188,58 @@ export const AdminPage: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(null), 2800);
+    window.setTimeout(() => setToast(null), 3200);
+  };
+
+  const handleLoginSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (passwordInput.trim() === ADMIN_PASSCODE) {
+      try {
+        window.sessionStorage.setItem(AUTH_SESSION_KEY, 'granted');
+      } catch {
+        // ignore storage errors
+      }
+      setIsAuthenticated(true);
+      setAuthError(null);
+      setPasswordInput('');
+    } else {
+      setAuthError('Sandi admin tidak valid. Silakan periksa kembali.');
+    }
+  };
+
+  const handleLogout = () => {
+    try {
+      window.sessionStorage.removeItem(AUTH_SESSION_KEY);
+    } catch {
+      // ignore
+    }
+    setIsAuthenticated(false);
   };
 
   const loadAll = async () => {
     setLoading(true);
     try {
-      const [invList, catData, allRsvps] = await Promise.all([
+      const [invList, catData, allRsvps, orderList] = await Promise.all([
         api.getInvitations(),
         api.getCatalog(),
         api.getAllRsvps(),
+        api.getOrders(),
       ]);
       setInvitations(invList);
       setCatalog(catData.items);
       setSettings(catData.settings);
-      setSettingsDraft(catData.settings);
+      setSettingsDraft(JSON.parse(JSON.stringify(catData.settings)));
       setWaTemplate(catData.settings.guestShareTemplate || '');
       setRsvps(allRsvps);
+      setOrders(orderList);
       if (invList.length > 0 && !invList.some((i) => i.slug === selectedGuestSlug)) {
         setSelectedGuestSlug(invList[0].slug);
       }
+      return { invList, orderList };
     } catch (err) {
       console.error(err);
-      showToast('Gagal memuat data server');
+      showToast('Gagal memuat data studio');
+      return null;
     } finally {
       setLoading(false);
     }
@@ -191,16 +247,55 @@ export const AdminPage: React.FC = () => {
 
   useEffect(() => {
     document.title = 'Admin Studio — Momenta Photobooth';
-    void loadAll();
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    void loadAll().then((loaded) => {
+      // Auto-sync incoming order from WhatsApp Link (?importOrder=...) straight into "Buat Undangan Klien Baru"
+      const importToken =
+        searchParams.get('importOrder') ||
+        new URLSearchParams(window.location.search).get('importOrder');
+      if (importToken) {
+        const decoded = decodeOrderSyncPayload(importToken);
+        if (decoded && decoded.invitationDraft) {
+          const existingInv = loaded?.invList.find(
+            (i) => i.slug === decoded.invitationDraft?.slug
+          );
+          if (existingInv) {
+            setEditingOriginalSlug(existingInv.slug);
+            setDraft(JSON.parse(JSON.stringify(existingInv)));
+          } else {
+            setEditingOriginalSlug(null);
+            setDraft({
+              ...createEmptyInvitationDraft(),
+              ...decoded.invitationDraft,
+              isDemo: false,
+            });
+          }
+          setActiveTab('invitations');
+          setEditorOpen(true);
+          showToast(
+            `Pesanan ${decoded.orderCode || ''} dari ${decoded.customerName || 'klien'} otomatis dimuat ke Buat Undangan Klien Baru!`
+          );
+          // Clear query param cleanly
+          const next = new URLSearchParams(searchParams);
+          next.delete('importOrder');
+          setSearchParams(next, { replace: true });
+        }
+      }
+    });
+  }, [isAuthenticated]);
 
   const stats = useMemo(() => {
     const totalInv = invitations.length;
     const clientInv = invitations.filter((i) => !i.isDemo).length;
     const totalRsvp = rsvps.length;
-    const totalHadir = rsvps.filter((r) => r.attendance === 'Hadir').length;
-    return { totalInv, clientInv, totalRsvp, totalHadir };
-  }, [invitations, rsvps]);
+    const totalOrders = orders.length;
+    const pendingOrders = orders.filter((o) => o.status === 'Menunggu Pembayaran').length;
+    return { totalInv, clientInv, totalRsvp, totalOrders, pendingOrders };
+  }, [invitations, rsvps, orders]);
 
   const filteredInvitations = useMemo(() => {
     return invitations.filter((inv) => {
@@ -272,6 +367,21 @@ export const AdminPage: React.FC = () => {
     setEditorOpen(true);
   };
 
+  const openOrderInClientEditor = (order: OrderRecord) => {
+    const matchedInv = invitations.find((i) => i.slug === order.invitationSlug);
+    if (matchedInv) {
+      openEditModal(matchedInv);
+    } else {
+      setEditingOriginalSlug(null);
+      setDraft({
+        ...createEmptyInvitationDraft(),
+        ...order.invitationDraft,
+        isDemo: false,
+      });
+      setEditorOpen(true);
+    }
+  };
+
   const handleUploadAsset = async (
     file: File,
     fieldKey: string,
@@ -337,6 +447,27 @@ export const AdminPage: React.FC = () => {
     }
   };
 
+  const handleUpdateOrderStatus = async (order: OrderRecord, status: OrderRecord['status']) => {
+    try {
+      const updated = await api.updateOrder(order.id, { status });
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? updated : o)));
+      showToast(`Status pesanan ${order.orderCode} diubah menjadi ${status}`);
+    } catch {
+      showToast('Gagal memperbarui status pesanan');
+    }
+  };
+
+  const handleDeleteOrder = async (order: OrderRecord) => {
+    if (!window.confirm(`Hapus catatan pesanan ${order.orderCode}?`)) return;
+    try {
+      await api.deleteOrder(order.id);
+      setOrders((prev) => prev.filter((o) => o.id !== order.id));
+      showToast('Catatan pesanan dihapus');
+    } catch {
+      showToast('Gagal menghapus pesanan');
+    }
+  };
+
   const handleDeleteRsvp = async (id: string) => {
     try {
       await api.deleteRsvp(id);
@@ -376,7 +507,7 @@ export const AdminPage: React.FC = () => {
       const saved = await api.updateSettings(settingsDraft);
       setSettings(saved);
       setWaTemplate(saved.guestShareTemplate);
-      showToast('Pengaturan brand Momenta Photobooth tersimpan!');
+      showToast('Pengaturan brand, harga & rekening berhasil tersimpan!');
     } catch {
       showToast('Gagal menyimpan pengaturan');
     } finally {
@@ -413,26 +544,103 @@ export const AdminPage: React.FC = () => {
     });
   };
 
+  // =========================================================================
+  // PASSWORD LOCK SCREEN (SANDI: 054163598)
+  // =========================================================================
+  if (!isAuthenticated) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F6F1] px-4 py-12 text-[#1E2421]">
+        <div className="w-full max-w-md overflow-hidden rounded-3xl border border-[#DFD7C8] bg-white shadow-[0_24px_60px_-24px_rgba(30,36,33,0.32)]">
+          <div className="border-b-2 border-[#C9A96E]/60 bg-[#1E2421] px-6 py-8 text-center text-[#F6EFE2]">
+            <div className="flex justify-center">
+              <MomentaLogo variant="cream" className="h-14 w-auto" />
+            </div>
+            <p className="font-jakarta mt-3 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#D9BC84]">
+              Akses Terbatas Admin
+            </p>
+            <h1 className="font-cormorant mt-1 text-[30px] font-bold text-[#FAF6EE]">
+              Admin Studio
+            </h1>
+          </div>
+
+          <form onSubmit={handleLoginSubmit} className="space-y-4 p-6 sm:p-8">
+            <div>
+              <label className="font-jakarta mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#4E5450]">
+                <Lock className="h-3.5 w-3.5 text-[#9A7B48]" />
+                Sandi Halaman Admin
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  autoFocus
+                  value={passwordInput}
+                  onChange={(e) => {
+                    setPasswordInput(e.target.value);
+                    if (authError) setAuthError(null);
+                  }}
+                  placeholder="Masukkan sandi admin..."
+                  className="font-jakarta w-full rounded-xl border border-[#DED6C7] bg-[#FCFBF9] py-3 pl-4 pr-11 text-sm tracking-widest outline-none transition focus:border-[#1E2421]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#7A7E7B] hover:text-[#1E2421]"
+                  aria-label="Tampilkan sandi"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            {authError && (
+              <div className="font-jakarta rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                {authError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="font-jakarta inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1E2421] py-3 text-sm font-bold text-[#F6EFE2] shadow-md transition hover:bg-[#2F3934]"
+            >
+              <Lock className="h-4 w-4 text-[#D9BC84]" />
+              Masuk Admin Studio
+            </button>
+
+            <div className="pt-2 text-center">
+              <Link
+                to="/"
+                className="font-jakarta inline-flex items-center gap-1.5 text-xs font-medium text-[#636965] transition hover:text-[#1E2421]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Kembali ke Katalog Depan
+              </Link>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#F6F6F4] text-[#2D2D2D]">
+    <div className="min-h-screen bg-[#F8F6F1] text-[#1E2421]">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl bg-[#353535] px-4 py-3 text-sm font-medium text-white shadow-xl">
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl bg-[#1E2421] px-4 py-3 text-sm font-medium text-[#F6EFE2] shadow-xl ring-1 ring-[#C9A96E]/50">
           {toast}
         </div>
       )}
 
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#E5DDD0] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <MomentaLogo variant="dark" className="h-10 w-auto sm:h-11" />
-            <div className="hidden border-l border-neutral-200 pl-3 sm:block">
-              <p className="font-fraunces text-[16px] font-semibold leading-tight text-[#353535]">
+            <div className="hidden border-l border-[#E5DDD0] pl-3 sm:block">
+              <p className="font-cormorant text-[20px] font-bold leading-none text-[#1E2421]">
                 Admin Studio
               </p>
-              <p className="text-[11px] text-neutral-500">
-                Kelola Katalog, Undangan Klien &amp; RSVP
+              <p className="font-jakarta mt-0.5 text-[11px] text-[#7A7E7B]">
+                Pesanan Masuk, Undangan Klien, Harga &amp; Rekening
               </p>
             </div>
           </div>
@@ -440,18 +648,27 @@ export const AdminPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-[#353535] transition hover:bg-neutral-50 sm:text-sm"
+              className="font-jakarta inline-flex items-center gap-1.5 rounded-xl border border-[#DFD7C8] bg-white px-3 py-2 text-xs font-medium text-[#1E2421] transition hover:bg-[#FAF8F4] sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" />
-              Lihat Katalog
+              <span className="hidden sm:inline">Katalog</span>
             </Link>
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#353535] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1f1f1f] sm:text-sm"
+              className="font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#1E2421] px-3.5 py-2 text-xs font-semibold text-[#F6EFE2] shadow-sm transition hover:bg-[#2F3934] sm:text-sm"
             >
-              <Plus className="h-4 w-4" />
-              Buat Undangan
+              <Plus className="h-4 w-4 text-[#D9BC84]" />
+              Buat Undangan Klien
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Kunci & Keluar Admin"
+              className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#DFD7C8] bg-[#FAF8F4] px-2.5 py-2 text-xs font-medium text-[#636965] transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden md:inline">Kunci</span>
             </button>
           </div>
         </div>
@@ -459,10 +676,11 @@ export const AdminPage: React.FC = () => {
         {/* Sub-Navigation Tabs */}
         <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6">
           {[
+            { id: 'orders' as const, label: `Pesanan Masuk (${orders.length})`, icon: ShoppingBag },
             { id: 'invitations' as const, label: 'Daftar Undangan', icon: Layers },
             { id: 'guests' as const, label: 'Generator Link Tamu WA', icon: Link2 },
             { id: 'rsvps' as const, label: `Rekap RSVP (${rsvps.length})`, icon: MessageSquareHeart },
-            { id: 'brand' as const, label: 'Brand & Katalog', icon: Settings },
+            { id: 'brand' as const, label: 'Brand, Harga & Rekening', icon: Settings },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -471,10 +689,10 @@ export const AdminPage: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition ${
+                className={`font-jakarta inline-flex cursor-pointer items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition ${
                   active
-                    ? 'border-[#748274] text-[#353535]'
-                    : 'border-transparent text-neutral-500 hover:text-[#353535]'
+                    ? 'border-[#B08D57] text-[#1E2421]'
+                    : 'border-transparent text-[#6E7370] hover:text-[#1E2421]'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -486,67 +704,210 @@ export const AdminPage: React.FC = () => {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
-        {/* KPI Strip */}
         {IS_STATIC_MODE && (
-          <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-            <strong>Mode GitHub Pages (Static):</strong> Katalog, 16 tema undangan, dan Generator Link Tamu WA aktif 24 jam online untuk semua pengunjung. Perubahan di Admin Studio tersimpan di browser ini (untuk menyimpan undangan klien permanen ke semua pengunjung di GitHub Pages, ubah file data atau deploy backend server).
+          <div className="font-jakarta mb-5 rounded-xl border border-[#D8CCB7] bg-[#FAF6EE] px-4 py-3 text-xs leading-relaxed text-[#5A4B31]">
+            <strong>Mode GitHub Pages Aktif:</strong> Pesanan yang dikirim klien melalui WhatsApp membawa <strong>Link Sinkronisasi Admin</strong> — cukup klik link tersebut dari WA untuk otomatis membuka data pemesan langsung di form <strong>Buat Undangan Klien Baru</strong>.
           </div>
         )}
+
+        {/* KPI Strip */}
         <div className="mb-7 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          <div className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-xs">
-            <p className="text-xs font-medium text-neutral-500">Total Undangan</p>
-            <p className="font-fraunces mt-1 text-2xl font-semibold text-[#353535]">
+          <div className="rounded-2xl border border-[#E5DDD0] bg-white p-4 shadow-xs">
+            <p className="font-jakarta text-xs font-medium text-[#7A7E7B]">Pesanan Masuk</p>
+            <p className="font-cormorant mt-1 text-3xl font-bold text-[#1E2421]">
+              {stats.totalOrders}
+            </p>
+            <p className="font-jakarta mt-0.5 text-[11px] text-[#9A7B48]">
+              {stats.pendingOrders} menunggu pembayaran
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#E5DDD0] bg-white p-4 shadow-xs">
+            <p className="font-jakarta text-xs font-medium text-[#7A7E7B]">Total Undangan</p>
+            <p className="font-cormorant mt-1 text-3xl font-bold text-[#1E2421]">
               {stats.totalInv}
             </p>
-            <p className="mt-0.5 text-[11px] text-neutral-400">
+            <p className="font-jakarta mt-0.5 text-[11px] text-[#7A7E7B]">
               {stats.clientInv} klien • {stats.totalInv - stats.clientInv} demo tema
             </p>
           </div>
-          <div className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-xs">
-            <p className="text-xs font-medium text-neutral-500">Tema Katalog Aktif</p>
-            <p className="font-fraunces mt-1 text-2xl font-semibold text-[#353535]">
+          <div className="rounded-2xl border border-[#E5DDD0] bg-white p-4 shadow-xs">
+            <p className="font-jakarta text-xs font-medium text-[#7A7E7B]">Tema Katalog Aktif</p>
+            <p className="font-cormorant mt-1 text-3xl font-bold text-[#1E2421]">
               {catalog.filter((c) => c.visible).length}
             </p>
-            <p className="mt-0.5 text-[11px] text-neutral-400">Wedding, Animasi &amp; Non Wedding</p>
+            <p className="font-jakarta mt-0.5 text-[11px] text-[#7A7E7B]">
+              Wedding, Animasi &amp; Non Wedding
+            </p>
           </div>
-          <div className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-xs">
-            <p className="text-xs font-medium text-neutral-500">Total RSVP &amp; Ucapan</p>
-            <p className="font-fraunces mt-1 text-2xl font-semibold text-[#748274]">
+          <div className="rounded-2xl border border-[#E5DDD0] bg-white p-4 shadow-xs">
+            <p className="font-jakarta text-xs font-medium text-[#7A7E7B]">Total RSVP &amp; Ucapan</p>
+            <p className="font-cormorant mt-1 text-3xl font-bold text-[#748274]">
               {stats.totalRsvp}
             </p>
-            <p className="mt-0.5 text-[11px] text-neutral-400">Tersimpan permanen di database</p>
-          </div>
-          <div className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-xs">
-            <p className="text-xs font-medium text-neutral-500">Konfirmasi Hadir</p>
-            <p className="font-fraunces mt-1 text-2xl font-semibold text-emerald-700">
-              {stats.totalHadir}
-            </p>
-            <p className="mt-0.5 text-[11px] text-neutral-400">
-              {stats.totalRsvp - stats.totalHadir} tidak hadir
-            </p>
+            <p className="font-jakarta mt-0.5 text-[11px] text-[#7A7E7B]">Terkumpul dari tamu</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center text-neutral-500">
+          <div className="rounded-2xl border border-[#E5DDD0] bg-white p-12 text-center text-sm text-[#7A7E7B]">
             Memuat data studio...
           </div>
+        ) : activeTab === 'orders' ? (
+          /* ==========================================
+             TAB 0: PESANAN MASUK (SINKRON DENGAN FORM PEMESANAN)
+             ========================================== */
+          <section className="rounded-2xl border border-[#E5DDD0] bg-white shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DD] p-4 sm:p-5">
+              <div>
+                <h2 className="font-cormorant text-[24px] font-bold text-[#1E2421]">
+                  Pesanan Masuk dari Halaman Pemesanan
+                </h2>
+                <p className="font-jakarta text-xs text-[#7A7E7B]">
+                  Setiap pesanan otomatis tersinkron ke daftar <strong>Buat Undangan Klien Baru</strong>.
+                </p>
+              </div>
+              <Link
+                to="/pesan"
+                target="_blank"
+                className="font-jakarta inline-flex items-center gap-1.5 rounded-xl border border-[#D8CCB7] bg-[#FAF6EE] px-3.5 py-2 text-xs font-semibold text-[#1E2421] hover:border-[#1E2421]"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Buka Halaman Pemesanan
+              </Link>
+            </div>
+
+            <div className="divide-y divide-[#EFE9DD]">
+              {orders.length === 0 ? (
+                <div className="p-12 text-center">
+                  <ShoppingBag className="mx-auto h-10 w-10 text-[#C9A96E]" />
+                  <p className="font-cormorant mt-3 text-2xl font-bold text-[#1E2421]">
+                    Belum Ada Pesanan Masuk
+                  </p>
+                  <p className="font-jakarta mx-auto mt-1 max-w-md text-xs text-[#7A7E7B]">
+                    Saat klien mengisi halaman pemesanan (<code>/pesan</code>), pesanan beserta draft undangannya akan otomatis muncul di sini dan siap langsung diedit di <strong>Buat Undangan Klien Baru</strong>.
+                  </p>
+                </div>
+              ) : (
+                orders.map((order) => {
+                  const waClean = order.customerWhatsapp.replace(/[^0-9]/g, '');
+                  const waNormalized = waClean.startsWith('0') ? `62${waClean.slice(1)}` : waClean;
+                  return (
+                    <div
+                      key={order.id}
+                      className="flex flex-col gap-4 p-4 transition hover:bg-[#FAF8F4] sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-jakarta rounded-full bg-[#1E2421] px-2.5 py-0.5 text-[11px] font-bold text-[#DFC38D]">
+                            {order.orderCode}
+                          </span>
+                          <h3 className="font-cormorant text-[22px] font-bold text-[#1E2421]">
+                            {order.invitationDraft?.coupleTitle || order.customerName}
+                          </h3>
+                          <span className="font-jakarta rounded-full bg-[#FAF6EE] px-2.5 py-0.5 text-[11px] font-semibold text-[#8E6F3A] ring-1 ring-[#C9A96E]/40">
+                            {order.themeName} • {order.packageName}
+                          </span>
+                        </div>
+                        <p className="font-jakarta text-xs text-[#5C625E]">
+                          Pemesan: <strong>{order.customerName}</strong> ({order.customerWhatsapp}) •
+                          Transfer: <strong>{order.selectedBank}</strong> • Tagihan:{' '}
+                          <strong className="text-[#1E2421]">{formatRupiah(order.totalPrice)}</strong>
+                        </p>
+                        {order.notes && (
+                          <p className="font-jakarta text-xs italic text-[#7A7E7B]">
+                            Catatan: “{order.notes}”
+                          </p>
+                        )}
+                        <p className="font-jakarta text-[11px] text-[#949895]">
+                          {new Date(order.createdAt).toLocaleString('id-ID')} • Link: /u/
+                          {order.invitationSlug}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          value={order.status}
+                          onChange={(e) =>
+                            handleUpdateOrderStatus(
+                              order,
+                              e.target.value as OrderRecord['status']
+                            )
+                          }
+                          className={`font-jakarta cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold outline-none ${
+                            order.status === 'Selesai'
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                              : order.status === 'Lunas'
+                              ? 'border-blue-200 bg-blue-50 text-blue-700'
+                              : 'border-amber-200 bg-amber-50 text-amber-800'
+                          }`}
+                        >
+                          <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+                          <option value="Lunas">Lunas</option>
+                          <option value="Selesai">Selesai</option>
+                        </select>
+
+                        <button
+                          type="button"
+                          onClick={() => openOrderInClientEditor(order)}
+                          className="font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1E2421] px-3 py-1.5 text-xs font-semibold text-[#F6EFE2] hover:bg-[#2F3934]"
+                        >
+                          <Edit3 className="h-3.5 w-3.5 text-[#D9BC84]" />
+                          Edit Undangan Klien
+                        </button>
+
+                        <a
+                          href={buildInvitationUrl(order.invitationSlug)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-jakarta inline-flex items-center gap-1 rounded-lg border border-[#DFD7C8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1E2421] hover:bg-[#FAF8F4]"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          Buka
+                        </a>
+
+                        {waNormalized && (
+                          <a
+                            href={`https://wa.me/${waNormalized}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            WA
+                          </a>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteOrder(order)}
+                          className="cursor-pointer rounded-lg p-1.5 text-neutral-400 hover:bg-red-50 hover:text-red-600"
+                          title="Hapus catatan pesanan"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
         ) : activeTab === 'invitations' ? (
           /* ==========================================
              TAB 1: INVITATIONS LIST & QUICK ACTIONS
              ========================================== */
-          <section className="rounded-2xl border border-neutral-200 bg-white shadow-xs">
-            <div className="flex flex-col gap-3 border-b border-neutral-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <section className="rounded-2xl border border-[#E5DDD0] bg-white shadow-xs">
+            <div className="flex flex-col gap-3 border-b border-[#EFE9DD] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2">
                 {(['all', 'client', 'demo'] as const).map((f) => (
                   <button
                     key={f}
                     type="button"
                     onClick={() => setInvFilter(f)}
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                    className={`font-jakarta cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                       invFilter === f
-                        ? 'bg-[#353535] text-white'
-                        : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                        ? 'bg-[#1E2421] text-[#F6EFE2]'
+                        : 'bg-[#F4F0E8] text-[#5C625E] hover:bg-[#EAE3D5]'
                     }`}
                   >
                     {f === 'all' ? 'Semua' : f === 'client' ? 'Undangan Klien' : 'Demo Katalog'}
@@ -558,14 +919,14 @@ export const AdminPage: React.FC = () => {
                 value={invSearch}
                 onChange={(e) => setInvSearch(e.target.value)}
                 placeholder="Cari nama pasangan, slug, atau tema..."
-                className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274] sm:w-72"
+                className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-2 text-sm outline-none focus:border-[#1E2421] sm:w-72"
               />
             </div>
 
-            <div className="divide-y divide-neutral-100">
+            <div className="divide-y divide-[#EFE9DD]">
               {filteredInvitations.length === 0 ? (
-                <div className="p-10 text-center text-sm text-neutral-500">
-                  Belum ada undangan pada filter ini. Klik <strong>Buat Undangan</strong> atau duplikat dari salah satu tema demo.
+                <div className="p-10 text-center text-sm text-[#7A7E7B]">
+                  Belum ada undangan pada filter ini. Klik <strong>Buat Undangan Klien</strong> atau duplikat dari salah satu tema demo.
                 </div>
               ) : (
                 filteredInvitations.map((inv) => {
@@ -573,7 +934,7 @@ export const AdminPage: React.FC = () => {
                   return (
                     <div
                       key={inv.id}
-                      className="flex flex-col gap-4 p-4 transition hover:bg-neutral-50/70 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-4 p-4 transition hover:bg-[#FAF8F4] sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex items-center gap-3.5">
                         <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-200 shadow-xs">
@@ -590,25 +951,25 @@ export const AdminPage: React.FC = () => {
                         </div>
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-fraunces text-base font-semibold text-[#353535]">
+                            <h3 className="font-cormorant text-[20px] font-bold text-[#1E2421]">
                               {inv.coupleTitle}
                             </h3>
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                              className={`font-jakarta rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                                 inv.isDemo
                                   ? 'bg-neutral-100 text-neutral-600'
-                                  : 'bg-[#748274]/15 text-[#4E5E4E]'
+                                  : 'bg-[#1E2421] text-[#DFC38D]'
                               }`}
                             >
                               {inv.isDemo ? 'Demo' : 'Klien'}
                             </span>
-                            <span className="rounded-full bg-[#F3EDE1] px-2.5 py-0.5 text-[11px] font-medium text-[#5A5448]">
+                            <span className="font-jakarta rounded-full bg-[#FAF6EE] px-2.5 py-0.5 text-[11px] font-medium text-[#8E6F3A]">
                               {preset.name}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-xs text-neutral-500">
+                          <p className="font-jakarta mt-0.5 text-xs text-[#7A7E7B]">
                             /u/{inv.slug} • {inv.eventDateDisplay} •{' '}
-                            <strong className="text-[#353535]">{inv.rsvpStats?.total || 0}</strong> RSVP
+                            <strong className="text-[#1E2421]">{inv.rsvpStats?.total || 0}</strong> RSVP
                           </p>
                         </div>
                       </div>
@@ -618,7 +979,7 @@ export const AdminPage: React.FC = () => {
                           href={buildInvitationUrl(inv.slug)}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#353535] hover:bg-neutral-100"
+                          className="font-jakarta inline-flex items-center gap-1 rounded-lg border border-[#DFD7C8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1E2421] hover:bg-[#FAF8F4]"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           Buka
@@ -629,7 +990,7 @@ export const AdminPage: React.FC = () => {
                             setSelectedGuestSlug(inv.slug);
                             setActiveTab('guests');
                           }}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#748274]/15 px-2.5 py-1.5 text-xs font-semibold text-[#4A5A4A] hover:bg-[#748274]/25"
+                          className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#FAF6EE] px-2.5 py-1.5 text-xs font-semibold text-[#8E6F3A] ring-1 ring-[#C9A96E]/40 hover:bg-[#F3E9D4]"
                         >
                           <Link2 className="h-3.5 w-3.5" />
                           Link Tamu
@@ -637,7 +998,7 @@ export const AdminPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditModal(inv)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#353535] hover:bg-neutral-100"
+                          className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DFD7C8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1E2421] hover:bg-[#FAF8F4]"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                           Edit
@@ -645,7 +1006,7 @@ export const AdminPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDuplicate(inv)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#353535] hover:bg-neutral-100"
+                          className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DFD7C8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1E2421] hover:bg-[#FAF8F4]"
                           title="Duplikat menjadi undangan klien baru"
                         >
                           <Copy className="h-3.5 w-3.5" />
@@ -672,24 +1033,24 @@ export const AdminPage: React.FC = () => {
              TAB 2: BULK WHATSAPP GUEST LINK GENERATOR
              ========================================== */
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="space-y-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs lg:col-span-5">
+            <div className="space-y-5 rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-xs lg:col-span-5">
               <div>
-                <h2 className="font-fraunces text-lg font-semibold text-[#353535]">
+                <h2 className="font-cormorant text-[24px] font-bold text-[#1E2421]">
                   Generator Link Tamu (?to=)
                 </h2>
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="font-jakarta mt-1 text-xs text-[#7A7E7B]">
                   Masukkan daftar nama tamu (satu per baris) untuk menghasilkan link undangan personal dan pesan broadcast WhatsApp.
                 </p>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                <label className="font-jakarta mb-1.5 block text-xs font-semibold text-[#4E5450]">
                   Pilih Undangan
                 </label>
                 <select
                   value={selectedGuestSlug}
                   onChange={(e) => setSelectedGuestSlug(e.target.value)}
-                  className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#748274]"
+                  className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1E2421]"
                 >
                   {invitations.map((inv) => (
                     <option key={inv.slug} value={inv.slug}>
@@ -700,42 +1061,37 @@ export const AdminPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                <label className="font-jakarta mb-1.5 block text-xs font-semibold text-[#4E5450]">
                   Daftar Nama Tamu (1 nama per baris)
                 </label>
                 <textarea
                   rows={5}
                   value={guestNamesText}
                   onChange={(e) => setGuestNamesText(e.target.value)}
-                  placeholder={'Bapak Andi & Ibu\nKeluarga Besar H. Rahman\nSiti & Partner'}
-                  className="w-full rounded-lg border border-neutral-200 p-3 text-sm outline-none focus:border-[#748274]"
+                  className="font-jakarta w-full rounded-lg border border-[#DED6C7] p-3 text-sm outline-none focus:border-[#1E2421]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                <label className="font-jakarta mb-1.5 block text-xs font-semibold text-[#4E5450]">
                   Template Pesan WhatsApp
                 </label>
                 <textarea
                   rows={7}
                   value={waTemplate}
                   onChange={(e) => setWaTemplate(e.target.value)}
-                  className="w-full rounded-lg border border-neutral-200 p-3 text-xs leading-relaxed outline-none focus:border-[#748274]"
+                  className="font-jakarta w-full rounded-lg border border-[#DED6C7] p-3 text-xs leading-relaxed outline-none focus:border-[#1E2421]"
                 />
-                <p className="mt-1 text-[11px] text-neutral-400">
-                  Variabel otomatis: <code>{'{guestName}'}</code>, <code>{'{coupleTitle}'}</code>,{' '}
-                  <code>{'{eventDate}'}</code>, <code>{'{inviteUrl}'}</code>
-                </p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs lg:col-span-7">
+            <div className="rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-xs lg:col-span-7">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-fraunces text-base font-semibold text-[#353535]">
+                <h3 className="font-cormorant text-[22px] font-bold text-[#1E2421]">
                   Hasil Link Personal ({parsedGuestLinks.length} Tamu)
                 </h3>
                 {selectedGuestInvitation && (
-                  <span className="rounded-full bg-[#F3EDE1] px-3 py-1 text-xs font-medium text-[#5A5448]">
+                  <span className="font-jakarta rounded-full bg-[#FAF6EE] px-3 py-1 text-xs font-semibold text-[#8E6F3A]">
                     {selectedGuestInvitation.coupleTitle}
                   </span>
                 )}
@@ -745,14 +1101,14 @@ export const AdminPage: React.FC = () => {
                 {parsedGuestLinks.map((item, idx) => (
                   <div
                     key={`${item.guestName}-${idx}`}
-                    className="rounded-xl border border-neutral-200/80 bg-[#FAFAFA] p-3.5"
+                    className="rounded-xl border border-[#E7E0D3] bg-[#FAF8F4] p-3.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#748274] text-xs font-bold text-white">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1E2421] text-xs font-bold text-[#DFC38D]">
                           {idx + 1}
                         </span>
-                        <span className="text-sm font-semibold text-[#353535]">
+                        <span className="font-jakarta text-sm font-semibold text-[#1E2421]">
                           {item.guestName}
                         </span>
                       </div>
@@ -760,7 +1116,7 @@ export const AdminPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => copyText(`url-${idx}`, item.inviteUrl)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-[#353535] hover:bg-neutral-100"
+                          className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DFD7C8] bg-white px-2.5 py-1 text-xs font-medium text-[#1E2421] hover:bg-neutral-50"
                         >
                           {copiedKey === `url-${idx}` ? (
                             <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -772,7 +1128,7 @@ export const AdminPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => copyText(`wa-${idx}`, item.waMessage)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-[#353535] hover:bg-neutral-100"
+                          className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DFD7C8] bg-white px-2.5 py-1 text-xs font-medium text-[#1E2421] hover:bg-neutral-50"
                         >
                           {copiedKey === `wa-${idx}` ? (
                             <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -785,7 +1141,7 @@ export const AdminPage: React.FC = () => {
                           href={item.waUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                          className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
                         >
                           <Send className="h-3 w-3" />
                           Kirim WA
@@ -794,13 +1150,15 @@ export const AdminPage: React.FC = () => {
                           href={item.inviteUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#353535] px-2.5 py-1 text-xs font-medium text-white hover:bg-black"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#1E2421] px-2.5 py-1 text-xs font-medium text-white hover:bg-black"
                         >
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>
                     </div>
-                    <p className="mt-2 truncate text-[11px] text-neutral-500">{item.inviteUrl}</p>
+                    <p className="font-jakarta mt-2 truncate text-[11px] text-[#7A7E7B]">
+                      {item.inviteUrl}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -810,13 +1168,13 @@ export const AdminPage: React.FC = () => {
           /* ==========================================
              TAB 3: RSVP & WISHES RECAP + CSV EXPORT
              ========================================== */
-          <section className="rounded-2xl border border-neutral-200 bg-white shadow-xs">
-            <div className="flex flex-col gap-3 border-b border-neutral-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <section className="rounded-2xl border border-[#E5DDD0] bg-white shadow-xs">
+            <div className="flex flex-col gap-3 border-b border-[#EFE9DD] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 <select
                   value={rsvpSlugFilter}
                   onChange={(e) => setRsvpSlugFilter(e.target.value)}
-                  className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#748274]"
+                  className="font-jakarta rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#1E2421]"
                 >
                   <option value="all">Semua Undangan</option>
                   {invitations.map((inv) => (
@@ -830,7 +1188,7 @@ export const AdminPage: React.FC = () => {
                   onChange={(e) =>
                     setRsvpStatusFilter(e.target.value as 'all' | 'Hadir' | 'Tidak Hadir')
                   }
-                  className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#748274]"
+                  className="font-jakarta rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#1E2421]"
                 >
                   <option value="all">Semua Status</option>
                   <option value="Hadir">Hadir</option>
@@ -841,29 +1199,31 @@ export const AdminPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#353535] px-3.5 py-2 text-xs font-semibold text-white hover:bg-black"
+                className="font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1E2421] px-3.5 py-2 text-xs font-semibold text-[#F6EFE2] hover:bg-[#2F3934]"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5 text-[#D9BC84]" />
                 Export CSV ({filteredRsvps.length})
               </button>
             </div>
 
-            <div className="divide-y divide-neutral-100">
+            <div className="divide-y divide-[#EFE9DD]">
               {filteredRsvps.length === 0 ? (
-                <div className="p-10 text-center text-sm text-neutral-500">
+                <div className="p-10 text-center text-sm text-[#7A7E7B]">
                   Belum ada konfirmasi RSVP yang cocok dengan filter ini.
                 </div>
               ) : (
                 filteredRsvps.map((r) => (
                   <div
                     key={r.id}
-                    className="flex items-start justify-between gap-4 p-4 hover:bg-neutral-50/70"
+                    className="flex items-start justify-between gap-4 p-4 hover:bg-[#FAF8F4]"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-[#353535]">{r.name}</span>
+                        <span className="font-jakarta text-sm font-semibold text-[#1E2421]">
+                          {r.name}
+                        </span>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          className={`font-jakarta rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                             r.attendance === 'Hadir'
                               ? 'bg-emerald-50 text-emerald-700'
                               : 'bg-neutral-100 text-neutral-600'
@@ -871,14 +1231,14 @@ export const AdminPage: React.FC = () => {
                         >
                           {r.attendance}
                         </span>
-                        <span className="rounded bg-[#F3EDE1] px-2 py-0.5 text-[11px] text-[#5B5449]">
+                        <span className="font-jakarta rounded bg-[#FAF6EE] px-2 py-0.5 text-[11px] text-[#8E6F3A]">
                           /u/{r.invitationSlug}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm text-neutral-700">
+                      <p className="font-jakarta mt-1 text-sm text-[#4E5450]">
                         {r.message || <em className="text-neutral-400">(Tanpa ucapan)</em>}
                       </p>
-                      <p className="mt-1 text-[11px] text-neutral-400">
+                      <p className="font-jakarta mt-1 text-[11px] text-[#949895]">
                         {new Date(r.createdAt).toLocaleString('id-ID')}
                       </p>
                     </div>
@@ -897,40 +1257,40 @@ export const AdminPage: React.FC = () => {
           </section>
         ) : (
           /* ==========================================
-             TAB 4: BRAND SETTINGS & CATALOG MANAGER
+             TAB 4: BRAND, PRICING PACKAGES, ADMIN BANK ACCOUNTS & CATALOG
              ========================================== */
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {settingsDraft && (
               <form
                 onSubmit={handleSaveBrandSettings}
-                className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs lg:col-span-5"
+                className="space-y-5 rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-xs lg:col-span-6"
               >
-                <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-                  <div>
-                    <h2 className="font-fraunces text-lg font-semibold text-[#353535]">
-                      Pengaturan Brand
-                    </h2>
-                    <p className="text-xs text-neutral-500">
-                      Tampil di header katalog &amp; footer semua undangan
-                    </p>
-                  </div>
+                <div className="border-b border-[#EFE9DD] pb-3">
+                  <h2 className="font-cormorant text-[24px] font-bold text-[#1E2421]">
+                    Pengaturan Brand, Harga &amp; Rekening Admin
+                  </h2>
+                  <p className="font-jakarta text-xs text-[#7A7E7B]">
+                    Ganti nomor WA admin, daftar harga paket, dan rekening pembayaran (<code>xxxx</code>) di sini.
+                  </p>
                 </div>
 
-                {/* Live Logo Preview on Light & Sage backgrounds */}
+                {/* Live Logo Preview */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="flex flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white p-4">
+                  <div className="flex flex-col items-center justify-center rounded-xl border border-[#E5DDD0] bg-[#F8F6F1] p-4">
                     <MomentaLogo variant="dark" className="h-12 w-auto" />
-                    <span className="mt-2 text-[10px] text-neutral-400">Header Katalog</span>
+                    <span className="font-jakarta mt-2 text-[10px] text-[#7A7E7B]">Logo Terang</span>
                   </div>
-                  <div className="flex flex-col items-center justify-center rounded-xl bg-[#748274] p-4">
+                  <div className="flex flex-col items-center justify-center rounded-xl bg-[#1E2421] p-4">
                     <MomentaLogo variant="cream" className="h-12 w-auto" />
-                    <span className="mt-2 text-[10px] text-[#F3EDE1]/80">Footer Undangan</span>
+                    <span className="font-jakarta mt-2 text-[10px] text-[#D9BC84]">
+                      Header Katalog &amp; Footer
+                    </span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-neutral-700">
-                    Nama Brand Lengkap (Footer Undangan)
+                  <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
+                    Nama Brand Lengkap
                   </label>
                   <input
                     type="text"
@@ -938,14 +1298,14 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       setSettingsDraft({ ...settingsDraft, brandName: e.target.value })
                     }
-                    className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                    className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-2 text-sm outline-none focus:border-[#1E2421]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-neutral-700">
-                      Nomor WhatsApp (628...)
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
+                      Nomor WhatsApp Admin (628...)
                     </label>
                     <input
                       type="text"
@@ -953,11 +1313,11 @@ export const AdminPage: React.FC = () => {
                       onChange={(e) =>
                         setSettingsDraft({ ...settingsDraft, whatsappNumber: e.target.value })
                       }
-                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-2 text-sm outline-none focus:border-[#1E2421]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
                       Username Instagram
                     </label>
                     <input
@@ -966,76 +1326,147 @@ export const AdminPage: React.FC = () => {
                       onChange={(e) =>
                         setSettingsDraft({ ...settingsDraft, instagramHandle: e.target.value })
                       }
-                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-2 text-sm outline-none focus:border-[#1E2421]"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-neutral-700">
-                    Judul Halaman Katalog
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.catalogHeading}
-                    onChange={(e) =>
-                      setSettingsDraft({ ...settingsDraft, catalogHeading: e.target.value })
-                    }
-                    className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274]"
-                  />
+                {/* Admin Payment Accounts Editor (replace xxxx here!) */}
+                <div className="space-y-2.5 rounded-xl border border-[#DFD7C8] bg-[#FAF8F4] p-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-jakarta flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#8E6F3A]">
+                      <Building2 className="h-3.5 w-3.5" />
+                      Rekening Pembayaran Admin
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSettingsDraft({
+                          ...settingsDraft,
+                          paymentAccounts: [
+                            ...(settingsDraft.paymentAccounts || []),
+                            { bank: 'Bank Baru', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
+                          ],
+                        })
+                      }
+                      className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#D8CCB7] bg-white px-2 py-1 text-[11px] font-semibold text-[#1E2421]"
+                    >
+                      <Plus className="h-3 w-3" /> Tambah
+                    </button>
+                  </div>
+
+                  {(settingsDraft.paymentAccounts || []).map((acc, idx) => (
+                    <div key={idx} className="grid grid-cols-12 gap-1.5">
+                      <input
+                        type="text"
+                        placeholder="Bank / E-Wallet"
+                        value={acc.bank}
+                        onChange={(e) => {
+                          const next = [...settingsDraft.paymentAccounts];
+                          next[idx] = { ...next[idx], bank: e.target.value };
+                          setSettingsDraft({ ...settingsDraft, paymentAccounts: next });
+                        }}
+                        className="font-jakarta col-span-4 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="No. Rekening"
+                        value={acc.accountNumber}
+                        onChange={(e) => {
+                          const next = [...settingsDraft.paymentAccounts];
+                          next[idx] = { ...next[idx], accountNumber: e.target.value };
+                          setSettingsDraft({ ...settingsDraft, paymentAccounts: next });
+                        }}
+                        className="font-jakarta col-span-4 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1.5 text-xs font-semibold"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Atas Nama"
+                        value={acc.accountHolder}
+                        onChange={(e) => {
+                          const next = [...settingsDraft.paymentAccounts];
+                          next[idx] = { ...next[idx], accountHolder: e.target.value };
+                          setSettingsDraft({ ...settingsDraft, paymentAccounts: next });
+                        }}
+                        className="font-jakarta col-span-3 rounded-lg border border-[#DED6C7] bg-white px-2 py-1.5 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSettingsDraft({
+                            ...settingsDraft,
+                            paymentAccounts: settingsDraft.paymentAccounts.filter((_, i) => i !== idx),
+                          })
+                        }
+                        className="col-span-1 flex cursor-pointer items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-neutral-700">
-                    Subjudul Katalog
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.catalogSubtitle}
-                    onChange={(e) =>
-                      setSettingsDraft({ ...settingsDraft, catalogSubtitle: e.target.value })
-                    }
-                    className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-[#748274]"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-neutral-700">
-                    Template Pesan Order WA dari Katalog
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={settingsDraft.whatsappOrderTemplate}
-                    onChange={(e) =>
-                      setSettingsDraft({
-                        ...settingsDraft,
-                        whatsappOrderTemplate: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-lg border border-neutral-200 p-2.5 text-xs outline-none focus:border-[#748274]"
-                  />
+                {/* Pricing Packages Editor */}
+                <div className="space-y-2.5 rounded-xl border border-[#DFD7C8] bg-[#FAF8F4] p-4">
+                  <h3 className="font-jakarta text-xs font-bold uppercase tracking-wider text-[#8E6F3A]">
+                    Daftar Harga Paket
+                  </h3>
+                  {(settingsDraft.packages || []).map((pkg, idx) => (
+                    <div key={pkg.id} className="grid grid-cols-12 gap-2">
+                      <input
+                        type="text"
+                        value={pkg.name}
+                        onChange={(e) => {
+                          const next = [...settingsDraft.packages];
+                          next[idx] = { ...next[idx], name: e.target.value };
+                          setSettingsDraft({ ...settingsDraft, packages: next });
+                        }}
+                        className="font-jakarta col-span-4 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1.5 text-xs font-semibold"
+                      />
+                      <input
+                        type="number"
+                        value={pkg.price}
+                        onChange={(e) => {
+                          const next = [...settingsDraft.packages];
+                          next[idx] = { ...next[idx], price: Number(e.target.value || 0) };
+                          setSettingsDraft({ ...settingsDraft, packages: next });
+                        }}
+                        className="font-jakarta col-span-4 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={pkg.duration}
+                        onChange={(e) => {
+                          const next = [...settingsDraft.packages];
+                          next[idx] = { ...next[idx], duration: e.target.value };
+                          setSettingsDraft({ ...settingsDraft, packages: next });
+                        }}
+                        className="font-jakarta col-span-4 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                  ))}
                 </div>
 
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#353535] py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-50"
+                  className="font-jakarta inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1E2421] py-3 text-sm font-semibold text-[#F6EFE2] shadow transition hover:bg-[#2F3934] disabled:opacity-50"
                 >
-                  <Save className="h-4 w-4" />
-                  {savingSettings ? 'Menyimpan...' : 'Simpan Pengaturan Brand'}
+                  <Save className="h-4 w-4 text-[#D9BC84]" />
+                  {savingSettings ? 'Menyimpan...' : 'Simpan Pengaturan Brand, Harga & Rekening'}
                 </button>
               </form>
             )}
 
-            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs lg:col-span-7">
-              <h2 className="font-fraunces text-lg font-semibold text-[#353535]">
+            <div className="rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-xs lg:col-span-6">
+              <h2 className="font-cormorant text-[24px] font-bold text-[#1E2421]">
                 Kelola Katalog Tema ({catalog.length})
               </h2>
-              <p className="mt-0.5 text-xs text-neutral-500">
-                Atur badge <strong>NEW !!!</strong> atau tampilkan/sembunyikan tema dari halaman katalog publik.
+              <p className="font-jakarta mt-0.5 text-xs text-[#7A7E7B]">
+                Atur badge <strong>Terbaru</strong> atau tampilkan/sembunyikan tema dari halaman katalog depan.
               </p>
 
-              <div className="mt-4 divide-y divide-neutral-100">
+              <div className="mt-4 divide-y divide-[#EFE9DD]">
                 {catalog.map((item) => {
                   const preset = getThemePreset(item.themeId);
                   return (
@@ -1049,11 +1480,11 @@ export const AdminPage: React.FC = () => {
                           style={{ backgroundColor: preset.primaryBg }}
                         />
                         <div>
-                          <p className="text-sm font-semibold text-[#353535]">
-                            {item.label}{' '}
-                            <span className="font-normal text-neutral-500">— {item.subtitle}</span>
+                          <p className="font-jakarta text-sm font-semibold text-[#1E2421]">
+                            {item.subtitle}{' '}
+                            <span className="font-normal text-[#7A7E7B]">({item.label})</span>
                           </p>
-                          <p className="text-[11px] uppercase tracking-wider text-neutral-400">
+                          <p className="font-jakarta text-[11px] uppercase tracking-wider text-[#949895]">
                             {item.category}
                             {item.subcategory ? ` / ${item.subcategory}` : ''} • /u/{item.demoSlug}
                           </p>
@@ -1063,18 +1494,18 @@ export const AdminPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleToggleCatalogFlag(item, 'isNew')}
-                          className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                          className={`font-jakarta cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
                             item.isNew
-                              ? 'border-[#353535] bg-[#353535] text-white'
-                              : 'border-neutral-200 bg-white text-neutral-500'
+                              ? 'border-[#1E2421] bg-[#1E2421] text-[#DFC38D]'
+                              : 'border-[#DFD7C8] bg-white text-[#7A7E7B]'
                           }`}
                         >
-                          NEW !!!
+                          Terbaru
                         </button>
                         <button
                           type="button"
                           onClick={() => handleToggleCatalogFlag(item, 'visible')}
-                          className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                          className={`font-jakarta cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
                             item.visible
                               ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                               : 'border-neutral-200 bg-neutral-100 text-neutral-400'
@@ -1093,26 +1524,26 @@ export const AdminPage: React.FC = () => {
       </main>
 
       {/* ==========================================
-          CREATE / EDIT INVITATION MODAL
+          CREATE / EDIT CLIENT INVITATION MODAL
          ========================================== */}
       {editorOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs sm:p-6">
           <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[#EFE9DD] bg-[#1E2421] px-5 py-4 text-[#F6EFE2]">
               <div>
-                <h2 className="font-fraunces text-lg font-semibold text-[#353535]">
+                <h2 className="font-cormorant text-[24px] font-bold">
                   {editingOriginalSlug
-                    ? `Edit Undangan: ${draft.coupleTitle}`
+                    ? `Edit Undangan Klien: ${draft.coupleTitle}`
                     : 'Buat Undangan Klien Baru'}
                 </h2>
-                <p className="text-xs text-neutral-500">
-                  Pilih tema, isi data mempelai/acara, dan unggah foto secara langsung
+                <p className="font-jakarta text-xs text-[#D9BC84]">
+                  Tersinkron otomatis dengan Halaman Pemesanan — tinggal lengkapi foto &amp; klik Simpan
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="cursor-pointer rounded-full p-2 text-neutral-500 hover:bg-neutral-100"
+                className="cursor-pointer rounded-full p-2 text-white/75 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1123,15 +1554,15 @@ export const AdminPage: React.FC = () => {
               className="flex-1 space-y-6 overflow-y-auto px-5 py-5"
             >
               {/* 1. Theme & Basic Slug */}
-              <div className="space-y-3 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-4">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-[#353535]">
-                  <Sparkles className="h-4 w-4 text-[#748274]" />
+              <div className="space-y-3 rounded-xl border border-[#E5DDD0] bg-[#FAF8F4] p-4">
+                <h3 className="font-jakarta flex items-center gap-2 text-sm font-bold text-[#1E2421]">
+                  <Sparkles className="h-4 w-4 text-[#B08D57]" />
                   1. Pilih Tema &amp; URL Undangan
                 </h3>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
                       Nama Pasangan / Acara *
                     </label>
                     <input
@@ -1153,11 +1584,11 @@ export const AdminPage: React.FC = () => {
                                 .replace(/\s+/g, '-'),
                         }));
                       }}
-                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-sm outline-none focus:border-[#1E2421]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
                       Link URL (/u/slug)
                     </label>
                     <input
@@ -1165,11 +1596,11 @@ export const AdminPage: React.FC = () => {
                       placeholder="yuni-sury"
                       value={draft.slug || ''}
                       onChange={(e) => setDraft({ ...draft, slug: e.target.value })}
-                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-sm outline-none focus:border-[#1E2421]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
                       Jenis Acara
                     </label>
                     <select
@@ -1191,7 +1622,7 @@ export const AdminPage: React.FC = () => {
                               : null,
                         }));
                       }}
-                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#748274]"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-sm outline-none focus:border-[#1E2421]"
                     >
                       <option value="wedding">Wedding (Pernikahan)</option>
                       <option value="birthday">Birthday (Ulang Tahun)</option>
@@ -1202,7 +1633,7 @@ export const AdminPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-neutral-600">
+                  <label className="font-jakarta mb-1.5 block text-xs font-semibold text-[#4E5450]">
                     Pilih Tema Visual ({THEME_LIST.length} Pilihan)
                   </label>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -1213,10 +1644,10 @@ export const AdminPage: React.FC = () => {
                           key={t.id}
                           type="button"
                           onClick={() => setDraft({ ...draft, themeId: t.id })}
-                          className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition ${
+                          className={`font-jakarta flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                             selected
-                              ? 'border-[#353535] bg-[#353535] font-semibold text-white'
-                              : 'border-neutral-200 bg-white text-[#353535] hover:border-neutral-400'
+                              ? 'border-[#1E2421] bg-[#1E2421] font-semibold text-[#F6EFE2]'
+                              : 'border-[#DED6C7] bg-white text-[#1E2421] hover:border-[#C9A96E]'
                           }`}
                         >
                           <span
@@ -1232,29 +1663,29 @@ export const AdminPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
                       Teks Atas Cover
                     </label>
                     <input
                       type="text"
                       value={draft.coverSubtitleTop || ''}
                       onChange={(e) => setDraft({ ...draft, coverSubtitleTop: e.target.value })}
-                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
                       Tanggal Tampil (Teks)
                     </label>
                     <input
                       type="text"
                       value={draft.eventDateDisplay || ''}
                       onChange={(e) => setDraft({ ...draft, eventDateDisplay: e.target.value })}
-                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
                       Target Countdown (Tanggal &amp; Jam)
                     </label>
                     <input
@@ -1263,23 +1694,22 @@ export const AdminPage: React.FC = () => {
                       onChange={(e) =>
                         setDraft({ ...draft, eventIsoDate: `${e.target.value}:00+07:00` })
                       }
-                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-sm"
                     />
                   </div>
                 </div>
               </div>
 
               {/* 2. Profiles */}
-              <div className="space-y-4 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-4">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-[#353535]">
-                  <Users className="h-4 w-4 text-[#748274]" />
+              <div className="space-y-4 rounded-xl border border-[#E5DDD0] bg-[#FAF8F4] p-4">
+                <h3 className="font-jakarta flex items-center gap-2 text-sm font-bold text-[#1E2421]">
+                  <Users className="h-4 w-4 text-[#B08D57]" />
                   2. Profil Mempelai / Yang Berbahagia
                 </h3>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {/* Person 1 */}
-                  <div className="space-y-2.5 rounded-lg border border-neutral-200 bg-white p-3.5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#748274]">
+                  <div className="space-y-2.5 rounded-lg border border-[#E5DDD0] bg-white p-3.5">
+                    <p className="font-jakarta text-xs font-bold uppercase tracking-wider text-[#8E6F3A]">
                       {draft.eventType === 'wedding' ? 'Mempelai Wanita' : 'Profil Utama'}
                     </p>
                     <input
@@ -1292,7 +1722,7 @@ export const AdminPage: React.FC = () => {
                           person1: { ...draft.person1!, name: e.target.value },
                         })
                       }
-                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-2 text-sm"
                     />
                     <input
                       type="text"
@@ -1304,7 +1734,7 @@ export const AdminPage: React.FC = () => {
                           person1: { ...draft.person1!, roleLabel: e.target.value },
                         })
                       }
-                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-2 text-sm"
                     />
                     <textarea
                       rows={3}
@@ -1316,7 +1746,7 @@ export const AdminPage: React.FC = () => {
                           person1: { ...draft.person1!, parents: e.target.value },
                         })
                       }
-                      className="w-full rounded-lg border border-neutral-200 p-2.5 text-sm"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] p-2.5 text-sm"
                     />
                     <input
                       type="text"
@@ -1328,7 +1758,7 @@ export const AdminPage: React.FC = () => {
                           person1: { ...draft.person1!, instagram: e.target.value },
                         })
                       }
-                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-2 text-sm"
                     />
                     <div className="flex items-center gap-2 pt-1">
                       <img
@@ -1336,7 +1766,7 @@ export const AdminPage: React.FC = () => {
                         alt=""
                         className="h-12 w-12 rounded-full object-cover"
                       />
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50">
+                      <label className="font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#DED6C7] px-3 py-1.5 text-xs font-medium hover:bg-[#FAF8F4]">
                         <Upload className="h-3.5 w-3.5" />
                         {uploadingField === 'p1' ? 'Mengunggah...' : 'Unggah Foto'}
                         <input
@@ -1359,10 +1789,9 @@ export const AdminPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Person 2 (Wedding only) */}
                   {draft.person2 && (
-                    <div className="space-y-2.5 rounded-lg border border-neutral-200 bg-white p-3.5">
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#748274]">
+                    <div className="space-y-2.5 rounded-lg border border-[#E5DDD0] bg-white p-3.5">
+                      <p className="font-jakarta text-xs font-bold uppercase tracking-wider text-[#8E6F3A]">
                         Mempelai Pria
                       </p>
                       <input
@@ -1375,7 +1804,7 @@ export const AdminPage: React.FC = () => {
                             person2: { ...draft.person2!, name: e.target.value },
                           })
                         }
-                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                        className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-2 text-sm"
                       />
                       <input
                         type="text"
@@ -1387,7 +1816,7 @@ export const AdminPage: React.FC = () => {
                             person2: { ...draft.person2!, roleLabel: e.target.value },
                           })
                         }
-                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                        className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-2 text-sm"
                       />
                       <textarea
                         rows={3}
@@ -1399,7 +1828,7 @@ export const AdminPage: React.FC = () => {
                             person2: { ...draft.person2!, parents: e.target.value },
                           })
                         }
-                        className="w-full rounded-lg border border-neutral-200 p-2.5 text-sm"
+                        className="font-jakarta w-full rounded-lg border border-[#DED6C7] p-2.5 text-sm"
                       />
                       <input
                         type="text"
@@ -1411,7 +1840,7 @@ export const AdminPage: React.FC = () => {
                             person2: { ...draft.person2!, instagram: e.target.value },
                           })
                         }
-                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
+                        className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-2 text-sm"
                       />
                       <div className="flex items-center gap-2 pt-1">
                         <img
@@ -1419,7 +1848,7 @@ export const AdminPage: React.FC = () => {
                           alt=""
                           className="h-12 w-12 rounded-full object-cover"
                         />
-                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50">
+                        <label className="font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#DED6C7] px-3 py-1.5 text-xs font-medium hover:bg-[#FAF8F4]">
                           <Upload className="h-3.5 w-3.5" />
                           {uploadingField === 'p2' ? 'Mengunggah...' : 'Unggah Foto'}
                           <input
@@ -1446,9 +1875,11 @@ export const AdminPage: React.FC = () => {
               </div>
 
               {/* 3. Events */}
-              <div className="space-y-3 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-4">
+              <div className="space-y-3 rounded-xl border border-[#E5DDD0] bg-[#FAF8F4] p-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-[#353535]">3. Jadwal &amp; Lokasi Acara</h3>
+                  <h3 className="font-jakarta text-sm font-bold text-[#1E2421]">
+                    3. Jadwal &amp; Lokasi Acara
+                  </h3>
                   <button
                     type="button"
                     onClick={() =>
@@ -1467,7 +1898,7 @@ export const AdminPage: React.FC = () => {
                         ],
                       }))
                     }
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium hover:bg-neutral-100"
+                    className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1 text-xs font-medium"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Tambah Sesi
@@ -1477,10 +1908,12 @@ export const AdminPage: React.FC = () => {
                 {(draft.events || []).map((ev, idx) => (
                   <div
                     key={idx}
-                    className="space-y-2 rounded-lg border border-neutral-200 bg-white p-3.5"
+                    className="space-y-2 rounded-lg border border-[#E5DDD0] bg-white p-3.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#748274]">Sesi #{idx + 1}</span>
+                      <span className="font-jakarta text-xs font-bold text-[#8E6F3A]">
+                        Sesi #{idx + 1}
+                      </span>
                       {(draft.events || []).length > 1 && (
                         <button
                           type="button"
@@ -1502,21 +1935,21 @@ export const AdminPage: React.FC = () => {
                         placeholder="Judul (mis. Akad Nikah)"
                         value={ev.title}
                         onChange={(e) => updateEventItem(idx, 'title', e.target.value)}
-                        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                        className="font-jakarta rounded-lg border border-[#DED6C7] px-3 py-1.5 text-sm"
                       />
                       <input
                         type="text"
                         placeholder="Tanggal"
                         value={ev.date}
                         onChange={(e) => updateEventItem(idx, 'date', e.target.value)}
-                        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                        className="font-jakarta rounded-lg border border-[#DED6C7] px-3 py-1.5 text-sm"
                       />
                       <input
                         type="text"
                         placeholder="Jam (mis. Pukul 10.00 WIB - Selesai)"
                         value={ev.time}
                         onChange={(e) => updateEventItem(idx, 'time', e.target.value)}
-                        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                        className="font-jakarta rounded-lg border border-[#DED6C7] px-3 py-1.5 text-sm"
                       />
                     </div>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1525,14 +1958,14 @@ export const AdminPage: React.FC = () => {
                         placeholder="Nama Tempat / Gedung"
                         value={ev.venueName}
                         onChange={(e) => updateEventItem(idx, 'venueName', e.target.value)}
-                        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                        className="font-jakarta rounded-lg border border-[#DED6C7] px-3 py-1.5 text-sm"
                       />
                       <input
                         type="url"
                         placeholder="Link Google Maps"
                         value={ev.mapsUrl}
                         onChange={(e) => updateEventItem(idx, 'mapsUrl', e.target.value)}
-                        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                        className="font-jakarta rounded-lg border border-[#DED6C7] px-3 py-1.5 text-sm"
                       />
                     </div>
                     <input
@@ -1540,27 +1973,26 @@ export const AdminPage: React.FC = () => {
                       placeholder="Alamat Lengkap"
                       value={ev.address}
                       onChange={(e) => updateEventItem(idx, 'address', e.target.value)}
-                      className="w-full rounded-lg border border-neutral-200 px-3 py-1.5 text-sm"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-1.5 text-sm"
                     />
                   </div>
                 ))}
               </div>
 
               {/* 4. Cover, Gallery & Music */}
-              <div className="space-y-4 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-4">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-[#353535]">
-                  <ImagePlus className="h-4 w-4 text-[#748274]" />
+              <div className="space-y-4 rounded-xl border border-[#E5DDD0] bg-[#FAF8F4] p-4">
+                <h3 className="font-jakarta flex items-center gap-2 text-sm font-bold text-[#1E2421]">
+                  <ImagePlus className="h-4 w-4 text-[#B08D57]" />
                   4. Foto Cover, Galeri &amp; Musik Latar
                 </h3>
 
-                {/* Gallery list */}
                 <div>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-neutral-600">
+                    <span className="font-jakarta text-xs font-semibold text-[#4E5450]">
                       Foto Galeri ({(draft.gallery || []).length} foto)
                     </span>
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#353535] px-3 py-1.5 text-xs font-medium text-white hover:bg-black">
-                      <Upload className="h-3.5 w-3.5" />
+                    <label className="font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1E2421] px-3 py-1.5 text-xs font-medium text-[#F6EFE2] hover:bg-[#2F3934]">
+                      <Upload className="h-3.5 w-3.5 text-[#D9BC84]" />
                       {uploadingField === 'gallery' ? 'Mengunggah...' : 'Unggah Foto ke Galeri'}
                       <input
                         type="file"
@@ -1589,7 +2021,7 @@ export const AdminPage: React.FC = () => {
                     {(draft.gallery || []).map((url, idx) => (
                       <div
                         key={`${url}-${idx}`}
-                        className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100"
+                        className="group relative aspect-[3/4] overflow-hidden rounded-lg border border-[#DFD7C8] bg-neutral-100"
                       >
                         <img src={assetUrl(url)} alt="" className="h-full w-full object-cover" />
                         <button
@@ -1609,7 +2041,7 @@ export const AdminPage: React.FC = () => {
                   </div>
 
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    <span className="text-[11px] text-neutral-500">Tambah cepat stok:</span>
+                    <span className="font-jakarta text-[11px] text-[#7A7E7B]">Tambah cepat stok:</span>
                     {PRESET_STOCK_PHOTOS.slice(0, 6).map((st) => (
                       <button
                         key={st.url}
@@ -1621,7 +2053,7 @@ export const AdminPage: React.FC = () => {
                             gallery: [...(p.gallery || []), st.url],
                           }))
                         }
-                        className="cursor-pointer rounded bg-white px-2 py-0.5 text-[11px] text-neutral-600 ring-1 ring-neutral-200 hover:bg-neutral-100"
+                        className="font-jakarta cursor-pointer rounded bg-white px-2 py-0.5 text-[11px] text-[#4E5450] ring-1 ring-[#DED6C7] hover:bg-[#FAF6EE]"
                       >
                         + {st.label}
                       </button>
@@ -1630,9 +2062,9 @@ export const AdminPage: React.FC = () => {
                 </div>
 
                 {/* Music */}
-                <div className="grid grid-cols-1 gap-3 border-t border-neutral-200 pt-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 border-t border-[#E5DDD0] pt-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-neutral-600">
+                    <label className="font-jakarta mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#4E5450]">
                       <Music className="h-3.5 w-3.5" />
                       Instrumen Bawaan (Offline Ready)
                     </label>
@@ -1644,7 +2076,7 @@ export const AdminPage: React.FC = () => {
                           musicPreset: e.target.value as InvitationData['musicPreset'],
                         })
                       }
-                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-sm"
                     >
                       <option value="romantic-piano">Romantic Piano (Wedding)</option>
                       <option value="soft-serenade">Soft Serenade (Islami/Hangat)</option>
@@ -1652,7 +2084,7 @@ export const AdminPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
                       Atau Unggah / URL MP3 Kustom (Opsional)
                     </label>
                     <div className="flex gap-2">
@@ -1661,9 +2093,9 @@ export const AdminPage: React.FC = () => {
                         placeholder="/uploads/lagu.mp3 atau https://..."
                         value={draft.musicUrl || ''}
                         onChange={(e) => setDraft({ ...draft, musicUrl: e.target.value })}
-                        className="flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs"
+                        className="font-jakarta flex-1 rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-xs"
                       />
-                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 text-xs font-medium hover:bg-neutral-100">
+                      <label className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-2 text-xs font-medium hover:bg-[#FAF8F4]">
                         <Upload className="h-3.5 w-3.5" />
                         MP3
                         <input
@@ -1685,17 +2117,17 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 5. Optional Digital Gift + Quote */}
-              <div className="space-y-3 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-4">
+              {/* 5. Optional Client Digital Gift + Quote */}
+              <div className="space-y-3 rounded-xl border border-[#E5DDD0] bg-[#FAF8F4] p-4">
                 <div className="flex items-center justify-between">
-                  <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-[#353535]">
+                  <label className="font-jakarta flex cursor-pointer items-center gap-2 text-sm font-bold text-[#1E2421]">
                     <input
                       type="checkbox"
                       checked={Boolean(draft.enableGift)}
                       onChange={(e) => setDraft({ ...draft, enableGift: e.target.checked })}
-                      className="h-4 w-4 rounded accent-[#748274]"
+                      className="h-4 w-4 rounded accent-[#1E2421]"
                     />
-                    Aktifkan Amplop Digital / Wedding Gift
+                    Aktifkan Amplop Digital / Wedding Gift Klien
                   </label>
                   {draft.enableGift && (
                     <button
@@ -1709,7 +2141,7 @@ export const AdminPage: React.FC = () => {
                           ],
                         }))
                       }
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium"
+                      className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1 text-xs font-medium"
                     >
                       <Plus className="h-3 w-3" /> Rekening
                     </button>
@@ -1724,14 +2156,14 @@ export const AdminPage: React.FC = () => {
                         placeholder="Bank / E-Wallet"
                         value={g.bank}
                         onChange={(e) => updateGiftItem(idx, 'bank', e.target.value)}
-                        className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs"
+                        className="font-jakarta rounded-lg border border-[#DED6C7] bg-white px-3 py-1.5 text-xs"
                       />
                       <input
                         type="text"
                         placeholder="No. Rekening"
                         value={g.accountNumber}
                         onChange={(e) => updateGiftItem(idx, 'accountNumber', e.target.value)}
-                        className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs"
+                        className="font-jakarta rounded-lg border border-[#DED6C7] bg-white px-3 py-1.5 text-xs"
                       />
                       <div className="flex gap-1">
                         <input
@@ -1739,7 +2171,7 @@ export const AdminPage: React.FC = () => {
                           placeholder="Atas Nama"
                           value={g.accountHolder}
                           onChange={(e) => updateGiftItem(idx, 'accountHolder', e.target.value)}
-                          className="flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs"
+                          className="font-jakarta flex-1 rounded-lg border border-[#DED6C7] bg-white px-3 py-1.5 text-xs"
                         />
                         <button
                           type="button"
@@ -1759,45 +2191,45 @@ export const AdminPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-3">
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
                       Ayat / Kutipan Doa
                     </label>
                     <textarea
                       rows={2}
                       value={draft.verseText || ''}
                       onChange={(e) => setDraft({ ...draft, verseText: e.target.value })}
-                      className="w-full rounded-lg border border-neutral-200 bg-white p-2 text-xs"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white p-2 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-neutral-600">
+                    <label className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]">
                       Sumber Ayat / Kutipan
                     </label>
                     <input
                       type="text"
                       value={draft.verseRef || ''}
                       onChange={(e) => setDraft({ ...draft, verseRef: e.target.value })}
-                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs"
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-xs"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-neutral-200 pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-[#EFE9DD] pt-4">
                 <button
                   type="button"
                   onClick={() => setEditorOpen(false)}
-                  className="cursor-pointer rounded-xl border border-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-50"
+                  className="font-jakarta cursor-pointer rounded-xl border border-[#DFD7C8] px-4 py-2.5 text-sm font-medium text-[#5C625E] hover:bg-[#FAF8F4]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingDraft}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#353535] px-6 py-2.5 text-sm font-semibold text-white shadow hover:bg-black disabled:opacity-50"
+                  className="font-jakarta inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1E2421] px-6 py-2.5 text-sm font-semibold text-[#F6EFE2] shadow hover:bg-[#2F3934] disabled:opacity-50"
                 >
-                  <Save className="h-4 w-4" />
-                  {savingDraft ? 'Menyimpan...' : 'Simpan Undangan'}
+                  <Save className="h-4 w-4 text-[#D9BC84]" />
+                  {savingDraft ? 'Menyimpan...' : 'Simpan Undangan Klien'}
                 </button>
               </div>
             </form>

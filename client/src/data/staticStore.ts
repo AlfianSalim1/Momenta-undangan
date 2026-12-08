@@ -1,11 +1,63 @@
-import type { BrandSettings, CatalogItem, InvitationData, RsvpEntry } from '../types';
+import type { BrandSettings, CatalogItem, InvitationData, OrderRecord, RsvpEntry } from '../types';
 
 export interface StaticStoreData {
   settings: BrandSettings;
   catalog: Omit<CatalogItem, 'preview'>[];
   invitations: InvitationData[];
   rsvps: RsvpEntry[];
+  orders: OrderRecord[];
 }
+
+export const DEFAULT_PACKAGES = [
+  {
+    id: 'silver',
+    name: 'Paket Silver',
+    price: 79000,
+    duration: 'Aktif 6 Bulan',
+    features: [
+      '1 Tema Pilihan Eksklusif',
+      'Profil Mempelai & Jadwal Acara',
+      'Navigasi Google Maps & Countdown',
+      'RSVP & Buku Ucapan Tamu',
+      'Musik Latar Otomatis',
+    ],
+  },
+  {
+    id: 'gold',
+    name: 'Paket Gold',
+    price: 119000,
+    badge: 'Terfavorit',
+    duration: 'Aktif 1 Tahun',
+    features: [
+      'Semua Fitur Paket Silver',
+      'Galeri Foto HD + Lightbox',
+      'Amplop Digital / Wedding Gift',
+      'Unlimited Nama Tamu (?to=)',
+      'Simpan Pengingat Google Calendar',
+    ],
+  },
+  {
+    id: 'platinum',
+    name: 'Paket Platinum',
+    price: 169000,
+    badge: 'Exclusive',
+    duration: 'Aktif Selamanya',
+    features: [
+      'Semua Fitur Paket Gold',
+      'Bebas Pilih Tema Animasi & Custom Musik MP3',
+      'Prioritas Pengerjaan Express',
+      'Revisi Teks & Foto Sepuasnya',
+      'Bantuan Sebar Undangan & Rekap CSV',
+    ],
+  },
+];
+
+export const DEFAULT_PAYMENT_ACCOUNTS = [
+  { bank: 'Bank BCA', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
+  { bank: 'Bank Mandiri', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
+  { bank: 'Bank BRI', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
+  { bank: 'DANA / E-Wallet', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
+];
 
 const STORAGE_KEY = 'momenta_invitation_static_store_v1';
 
@@ -25,6 +77,8 @@ function createSeedStore(): StaticStoreData {
       'Halo Momenta Photobooth, saya tertarik memesan undangan digital tema {themeName} ({demoLabel}). Mohon info harga & cara pemesanannya ya!',
     guestShareTemplate:
       'Kepada Yth.\nBapak/Ibu/Saudara/i {guestName}\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara bahagia kami:\n\n*{coupleTitle}*\n{eventDate}\n\nInfo lengkap & konfirmasi kehadiran dapat diakses melalui tautan berikut:\n{inviteUrl}\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nTerima kasih.',
+    packages: DEFAULT_PACKAGES,
+    paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS,
   };
 
   const defaultGallery = [
@@ -648,6 +702,7 @@ function createSeedStore(): StaticStoreData {
     catalog,
     invitations,
     rsvps,
+    orders: [],
   };
 }
 
@@ -657,6 +712,16 @@ export function readStaticStore(): StaticStoreData {
     if (raw) {
       const parsed = JSON.parse(raw) as StaticStoreData;
       if (parsed && Array.isArray(parsed.invitations) && Array.isArray(parsed.catalog)) {
+        if (!Array.isArray(parsed.orders)) parsed.orders = [];
+        if (!Array.isArray(parsed.settings?.packages) || parsed.settings.packages.length === 0) {
+          parsed.settings = { ...parsed.settings, packages: DEFAULT_PACKAGES };
+        }
+        if (
+          !Array.isArray(parsed.settings?.paymentAccounts) ||
+          parsed.settings.paymentAccounts.length === 0
+        ) {
+          parsed.settings = { ...parsed.settings, paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS };
+        }
         return parsed;
       }
     }

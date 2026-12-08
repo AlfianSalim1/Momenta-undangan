@@ -3,6 +3,7 @@ import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router
 import { CatalogPage } from './pages/CatalogPage';
 import { InvitationPage } from './pages/InvitationPage';
 import { AdminPage } from './pages/AdminPage';
+import { OrderPage } from './pages/OrderPage';
 import { IS_STATIC_MODE } from './utils/assets';
 
 export const App: React.FC = () => {
@@ -13,6 +14,8 @@ export const App: React.FC = () => {
       <Routes>
         <Route path="/" element={<CatalogPage />} />
         <Route path="/katalog" element={<CatalogPage />} />
+        <Route path="/pesan" element={<OrderPage />} />
+        <Route path="/pesan/:themeId" element={<OrderPage />} />
         <Route path="/u/:slug" element={<InvitationPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

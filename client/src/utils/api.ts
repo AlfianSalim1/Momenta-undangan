@@ -1,4 +1,4 @@
-import type { BrandSettings, CatalogItem, InvitationData, RsvpEntry } from '../types';
+import type { BrandSettings, CatalogItem, InvitationData, OrderRecord, RsvpEntry } from '../types';
 import { IS_STATIC_MODE } from './assets';
 import { readStaticStore, slugifyClient, writeStaticStore } from '../data/staticStore';
 
@@ -243,6 +243,147 @@ const staticApi = {
     const dataUrl = await readFileAsDataUrl(file);
     return { url: dataUrl, originalName: file.name, size: file.size };
   },
+
+  getOrders: async () =>
+    [...(readStaticStore().orders || [])].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    ),
+
+  createOrder: async (payload: {
+    customerName: string;
+    customerWhatsapp: string;
+    themeId: string;
+    themeName: string;
+    packageId: string;
+    packageName: string;
+    totalPrice: number;
+    selectedBank: string;
+    notes: string;
+    invitationDraft: Partial<InvitationData>;
+  }) => {
+    const store = readStaticStore();
+    const draft = payload.invitationDraft || {};
+    const coupleTitle = String(draft.coupleTitle || '').trim();
+    if (!coupleTitle) throw new Error('Nama pasangan / judul acara wajib diisi');
+
+    let baseSlug = slugifyClient(draft.slug || coupleTitle || `klien-${Date.now()}`);
+    if (!baseSlug) baseSlug = `klien-${Date.now()}`;
+    let finalSlug = baseSlug;
+    let n = 2;
+    while (store.invitations.some((i) => i.slug === finalSlug)) {
+      finalSlug = `${baseSlug}-${n++}`;
+    }
+
+    const now = new Date().toISOString();
+    const newInv: InvitationData = {
+      id: makeId(),
+      slug: finalSlug,
+      themeId: draft.themeId || payload.themeId || 'sage-classic',
+      eventType: draft.eventType || 'wedding',
+      isDemo: false,
+      coverSubtitleTop: draft.coverSubtitleTop || 'The Wedding Of',
+      coverSubtitleTagline: draft.coverSubtitleTagline || 'We invited you to celebrate our wedding',
+      coupleTitle,
+      eventDateDisplay: draft.eventDateDisplay || 'Sabtu, 28 November 2027',
+      eventIsoDate: draft.eventIsoDate || '2027-11-28T10:00:00+07:00',
+      introHeading: draft.introHeading || 'Kedua Mempelai',
+      introQuote:
+        draft.introQuote ||
+        '"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan."',
+      person1: draft.person1 || {
+        name: coupleTitle,
+        roleLabel: 'Putri dari Keluarga',
+        parents: 'Bapak ...\n&\nIbu ...',
+        instagram: '',
+        photo: '/images/couple-kebaya-1.jpg',
+      },
+      person2: draft.person2 === undefined ? null : draft.person2,
+      eventIntroText:
+        draft.eventIntroText ||
+        'Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.',
+      events:
+        Array.isArray(draft.events) && draft.events.length > 0
+          ? draft.events
+          : [
+              {
+                title: 'Akad Nikah',
+                date: draft.eventDateDisplay || 'Sabtu, 28 November 2027',
+                time: 'Pukul 09.00 WIB - Selesai',
+                venueName: 'LOKASI ACARA',
+                address: 'Alamat acara',
+                mapsUrl: 'https://maps.google.com',
+              },
+            ],
+      coverSlides:
+        Array.isArray(draft.coverSlides) && draft.coverSlides.length > 0
+          ? draft.coverSlides
+          : ['/images/couple-floral-cover.jpg', '/images/couple-kebaya-1.jpg', '/images/couple-kebaya-2.jpg'],
+      gallery:
+        Array.isArray(draft.gallery) && draft.gallery.length > 0
+          ? draft.gallery
+          : [
+              '/images/couple-kebaya-1.jpg',
+              '/images/couple-kebaya-2.jpg',
+              '/images/couple-bw-1.jpg',
+              '/images/couple-bw-2.jpg',
+              '/images/couple-floral-cover.jpg',
+              '/images/couple-rings-detail.jpg',
+            ],
+      verseText:
+        draft.verseText ||
+        '"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir".',
+      verseRef: draft.verseRef || 'Q.S. Ar-Rum: 21',
+      closingBody:
+        draft.closingBody ||
+        'Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.',
+      closingSignOff: draft.closingSignOff || 'Sampai Jumpa di Hari Bahagia Kami,',
+      musicUrl: draft.musicUrl || '',
+      musicPreset: draft.musicPreset || 'romantic-piano',
+      enableGift: Boolean(draft.enableGift),
+      gifts: Array.isArray(draft.gifts) ? draft.gifts : [],
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const order: OrderRecord = {
+      id: makeId(),
+      orderCode: `MNT-${String(Date.now()).slice(-6)}`,
+      customerName: payload.customerName.trim() || coupleTitle,
+      customerWhatsapp: payload.customerWhatsapp.trim(),
+      themeId: newInv.themeId,
+      themeName: payload.themeName,
+      packageId: payload.packageId,
+      packageName: payload.packageName,
+      totalPrice: payload.totalPrice,
+      selectedBank: payload.selectedBank,
+      notes: payload.notes.trim(),
+      status: 'Menunggu Pembayaran',
+      invitationSlug: newInv.slug,
+      invitationDraft: newInv,
+      createdAt: now,
+    };
+
+    store.invitations.unshift(newInv);
+    store.orders.unshift(order);
+    writeStaticStore(store);
+    return { order, invitation: newInv };
+  },
+
+  updateOrder: async (id: string, payload: Partial<OrderRecord>) => {
+    const store = readStaticStore();
+    const idx = store.orders.findIndex((o) => o.id === id);
+    if (idx === -1) throw new Error('Pesanan tidak ditemukan');
+    store.orders[idx] = { ...store.orders[idx], ...payload };
+    writeStaticStore(store);
+    return store.orders[idx];
+  },
+
+  deleteOrder: async (id: string) => {
+    const store = readStaticStore();
+    store.orders = store.orders.filter((o) => o.id !== id);
+    writeStaticStore(store);
+    return { ok: true };
+  },
 };
 
 const serverApi = {
@@ -304,6 +445,33 @@ const serverApi = {
       body: fd,
     });
   },
+
+  getOrders: () => request<OrderRecord[]>('/api/orders'),
+  createOrder: (payload: {
+    customerName: string;
+    customerWhatsapp: string;
+    themeId: string;
+    themeName: string;
+    packageId: string;
+    packageName: string;
+    totalPrice: number;
+    selectedBank: string;
+    notes: string;
+    invitationDraft: Partial<InvitationData>;
+  }) =>
+    request<{ order: OrderRecord; invitation: InvitationData }>('/api/orders', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateOrder: (id: string, payload: Partial<OrderRecord>) =>
+    request<OrderRecord>(`/api/orders/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deleteOrder: (id: string) =>
+    request<{ ok: boolean }>(`/api/orders/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
 };
 
 export const api = IS_STATIC_MODE ? staticApi : serverApi;

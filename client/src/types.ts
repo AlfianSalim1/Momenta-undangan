@@ -1,3 +1,18 @@
+export interface PricingPackage {
+  id: string;
+  name: string;
+  price: number;
+  badge?: string;
+  duration: string;
+  features: string[];
+}
+
+export interface PaymentAccount {
+  bank: string;
+  accountNumber: string;
+  accountHolder: string;
+}
+
 export interface BrandSettings {
   brandName: string;
   shortName: string;
@@ -7,6 +22,8 @@ export interface BrandSettings {
   instagramHandle: string;
   whatsappOrderTemplate: string;
   guestShareTemplate: string;
+  packages: PricingPackage[];
+  paymentAccounts: PaymentAccount[];
 }
 
 export interface CatalogPreview {
@@ -100,5 +117,23 @@ export interface RsvpEntry {
   name: string;
   attendance: 'Hadir' | 'Tidak Hadir';
   message: string;
+  createdAt: string;
+}
+
+export interface OrderRecord {
+  id: string;
+  orderCode: string;
+  customerName: string;
+  customerWhatsapp: string;
+  themeId: string;
+  themeName: string;
+  packageId: string;
+  packageName: string;
+  totalPrice: number;
+  selectedBank: string;
+  notes: string;
+  status: 'Menunggu Pembayaran' | 'Lunas' | 'Selesai';
+  invitationSlug: string;
+  invitationDraft: Partial<InvitationData>;
   createdAt: string;
 }

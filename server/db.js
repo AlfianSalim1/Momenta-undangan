@@ -7,6 +7,57 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, 'data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
 
+const DEFAULT_PACKAGES = [
+  {
+    id: 'silver',
+    name: 'Paket Silver',
+    price: 79000,
+    duration: 'Aktif 6 Bulan',
+    features: [
+      '1 Tema Pilihan Eksklusif',
+      'Profil Mempelai & Jadwal Acara',
+      'Navigasi Google Maps & Countdown',
+      'RSVP & Buku Ucapan Tamu',
+      'Musik Latar Otomatis',
+    ],
+  },
+  {
+    id: 'gold',
+    name: 'Paket Gold',
+    price: 119000,
+    badge: 'Terfavorit',
+    duration: 'Aktif 1 Tahun',
+    features: [
+      'Semua Fitur Paket Silver',
+      'Galeri Foto HD + Lightbox',
+      'Amplop Digital / Wedding Gift',
+      'Unlimited Nama Tamu (?to=)',
+      'Simpan Pengingat Google Calendar',
+    ],
+  },
+  {
+    id: 'platinum',
+    name: 'Paket Platinum',
+    price: 169000,
+    badge: 'Exclusive',
+    duration: 'Aktif Selamanya',
+    features: [
+      'Semua Fitur Paket Gold',
+      'Bebas Pilih Tema Animasi & Custom Musik MP3',
+      'Prioritas Pengerjaan Express',
+      'Revisi Teks & Foto Sepuasnya',
+      'Bantuan Sebar Undangan & Rekap CSV',
+    ],
+  },
+];
+
+const DEFAULT_PAYMENT_ACCOUNTS = [
+  { bank: 'Bank BCA', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
+  { bank: 'Bank Mandiri', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
+  { bank: 'Bank BRI', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
+  { bank: 'DANA / E-Wallet', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
+];
+
 function createSeedData() {
   const now = new Date();
   const daysAgo = (d, hours = 0) =>
@@ -23,6 +74,8 @@ function createSeedData() {
       'Halo Momenta Photobooth, saya tertarik memesan undangan digital tema {themeName} ({demoLabel}). Mohon info harga & cara pemesanannya ya!',
     guestShareTemplate:
       'Kepada Yth.\nBapak/Ibu/Saudara/i {guestName}\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara bahagia kami:\n\n*{coupleTitle}*\n{eventDate}\n\nInfo lengkap & konfirmasi kehadiran dapat diakses melalui tautan berikut:\n{inviteUrl}\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nTerima kasih.',
+    packages: DEFAULT_PACKAGES,
+    paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS,
   };
 
   const defaultGallery = [
@@ -872,6 +925,7 @@ function createSeedData() {
     catalog,
     invitations,
     rsvps,
+    orders: [],
   };
 }
 
@@ -886,7 +940,25 @@ function ensureStore() {
   }
   try {
     const raw = fs.readFileSync(STORE_PATH, 'utf8');
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    let dirty = false;
+    if (!Array.isArray(parsed.orders)) {
+      parsed.orders = [];
+      dirty = true;
+    }
+    if (!Array.isArray(parsed.settings?.packages) || parsed.settings.packages.length === 0) {
+      parsed.settings.packages = DEFAULT_PACKAGES;
+      dirty = true;
+    }
+    if (
+      !Array.isArray(parsed.settings?.paymentAccounts) ||
+      parsed.settings.paymentAccounts.length === 0
+    ) {
+      parsed.settings.paymentAccounts = DEFAULT_PAYMENT_ACCOUNTS;
+      dirty = true;
+    }
+    if (dirty) writeStore(parsed);
+    return parsed;
   } catch {
     const seed = createSeedData();
     writeStore(seed);

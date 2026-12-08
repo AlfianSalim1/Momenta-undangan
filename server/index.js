@@ -66,6 +66,12 @@ app.put('/api/settings', (req, res) => {
       store.settings[key] = req.body[key];
     }
   }
+  if (Array.isArray(req.body.packages)) {
+    store.settings.packages = req.body.packages;
+  }
+  if (Array.isArray(req.body.paymentAccounts)) {
+    store.settings.paymentAccounts = req.body.paymentAccounts;
+  }
   writeStore(store);
   res.json(store.settings);
 });
@@ -367,6 +373,151 @@ app.delete('/api/rsvps/:id', (req, res) => {
   if (store.rsvps.length === before) {
     return res.status(404).json({ error: 'Ucapan RSVP tidak ditemukan' });
   }
+  writeStore(store);
+  res.json({ ok: true });
+});
+
+// Orders (Pemesanan — otomatis sinkron ke Buat Undangan Klien Baru)
+app.get('/api/orders', (_req, res) => {
+  const store = readStore();
+  const sorted = [...(store.orders || [])].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+  res.json(sorted);
+});
+
+app.post('/api/orders', (req, res) => {
+  const store = readStore();
+  const body = req.body || {};
+  const draft = body.invitationDraft || {};
+  const coupleTitle = String(draft.coupleTitle || body.coupleTitle || '').trim();
+  if (!coupleTitle) {
+    return res.status(400).json({ error: 'Nama pasangan / judul acara wajib diisi' });
+  }
+
+  let baseSlug = slugify(draft.slug || coupleTitle || `klien-${Date.now()}`);
+  if (!baseSlug) baseSlug = `klien-${Date.now()}`;
+  let finalSlug = baseSlug;
+  let counter = 2;
+  while (store.invitations.some((i) => i.slug === finalSlug)) {
+    finalSlug = `${baseSlug}-${counter++}`;
+  }
+
+  const now = new Date().toISOString();
+  const newInv = {
+    id: crypto.randomUUID(),
+    slug: finalSlug,
+    themeId: draft.themeId || body.themeId || 'sage-classic',
+    eventType: draft.eventType || 'wedding',
+    isDemo: false,
+    coverSubtitleTop: draft.coverSubtitleTop || 'The Wedding Of',
+    coverSubtitleTagline: draft.coverSubtitleTagline || 'We invited you to celebrate our wedding',
+    coupleTitle,
+    eventDateDisplay: draft.eventDateDisplay || 'Sabtu, 28 November 2027',
+    eventIsoDate: draft.eventIsoDate || '2027-11-28T10:00:00+07:00',
+    introHeading: draft.introHeading || 'Kedua Mempelai',
+    introQuote:
+      draft.introQuote ||
+      '"Setiap kisah memiliki awal. Inilah awal perjalanan kami untuk melangkah bersama, saling menemani dalam setiap bab kehidupan."',
+    person1: draft.person1 || {
+      name: coupleTitle,
+      roleLabel: 'Putri dari Keluarga',
+      parents: 'Bapak ...\n&\nIbu ...',
+      instagram: '',
+      photo: '/images/couple-kebaya-1.jpg',
+    },
+    person2: draft.person2 === undefined ? null : draft.person2,
+    eventIntroText:
+      draft.eventIntroText ||
+      'Bergabunglah bersama Kami menyaksikan sekaligus merayakan terbentuknya ikatan suci ini. Kami ingin Anda menjadi bagian dari hari istimewa kami.',
+    events:
+      Array.isArray(draft.events) && draft.events.length > 0
+        ? draft.events
+        : [
+            {
+              title: 'Akad Nikah',
+              date: draft.eventDateDisplay || 'Sabtu, 28 November 2027',
+              time: 'Pukul 09.00 WIB - Selesai',
+              venueName: 'LOKASI ACARA',
+              address: 'Alamat acara',
+              mapsUrl: 'https://maps.google.com',
+            },
+          ],
+    coverSlides:
+      Array.isArray(draft.coverSlides) && draft.coverSlides.length > 0
+        ? draft.coverSlides
+        : ['/images/couple-floral-cover.jpg', '/images/couple-kebaya-1.jpg', '/images/couple-kebaya-2.jpg'],
+    gallery:
+      Array.isArray(draft.gallery) && draft.gallery.length > 0
+        ? draft.gallery
+        : [
+            '/images/couple-kebaya-1.jpg',
+            '/images/couple-kebaya-2.jpg',
+            '/images/couple-bw-1.jpg',
+            '/images/couple-bw-2.jpg',
+            '/images/couple-floral-cover.jpg',
+            '/images/couple-rings-detail.jpg',
+          ],
+    verseText:
+      draft.verseText ||
+      '"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir".',
+    verseRef: draft.verseRef || 'Q.S. Ar-Rum: 21',
+    closingBody:
+      draft.closingBody ||
+      'Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i {guestName} berkenan hadir untuk memberikan doa restu kepada kedua mempelai. Atas kehadiran serta doa restu, kami ucapkan terima kasih.',
+    closingSignOff: draft.closingSignOff || 'Sampai Jumpa di Hari Bahagia Kami,',
+    musicUrl: draft.musicUrl || '',
+    musicPreset: draft.musicPreset || 'romantic-piano',
+    enableGift: Boolean(draft.enableGift),
+    gifts: Array.isArray(draft.gifts) ? draft.gifts : [],
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const orderCode = `MNT-${String(Date.now()).slice(-6)}`;
+  const order = {
+    id: crypto.randomUUID(),
+    orderCode,
+    customerName: String(body.customerName || coupleTitle).trim(),
+    customerWhatsapp: String(body.customerWhatsapp || '').trim(),
+    themeId: newInv.themeId,
+    themeName: String(body.themeName || newInv.themeId),
+    packageId: String(body.packageId || 'gold'),
+    packageName: String(body.packageName || 'Paket Gold'),
+    totalPrice: Number(body.totalPrice || 119000),
+    selectedBank: String(body.selectedBank || 'Bank BCA'),
+    notes: String(body.notes || '').trim(),
+    status: 'Menunggu Pembayaran',
+    invitationSlug: newInv.slug,
+    invitationDraft: newInv,
+    createdAt: now,
+  };
+
+  store.invitations.unshift(newInv);
+  if (!Array.isArray(store.orders)) store.orders = [];
+  store.orders.unshift(order);
+  writeStore(store);
+
+  res.status(201).json({ order, invitation: newInv });
+});
+
+app.put('/api/orders/:id', (req, res) => {
+  const store = readStore();
+  const idx = (store.orders || []).findIndex((o) => o.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
+  const allowed = ['status', 'notes', 'selectedBank'];
+  for (const key of allowed) {
+    if (req.body?.[key] !== undefined) {
+      store.orders[idx][key] = req.body[key];
+    }
+  }
+  writeStore(store);
+  res.json(store.orders[idx]);
+});
+
+app.delete('/api/orders/:id', (req, res) => {
+  const store = readStore();
+  store.orders = (store.orders || []).filter((o) => o.id !== req.params.id);
   writeStore(store);
   res.json({ ok: true });
 });
