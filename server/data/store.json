@@ -72,7 +72,30 @@
         "accountNumber": "xxxx",
         "accountHolder": "Momenta Photobooth"
       }
-    ]
+    ],
+    "basePrice": 100000,
+    "addons": [
+      {
+        "id": "virtual-photobooth",
+        "name": "Virtual Photobooth",
+        "price": 50000,
+        "description": "Tamu bisa berfoto selfie atau unggah foto langsung di dalam undangan dengan bingkai eksklusif Momenta Photobooth & nama pasangan, lalu unduh ke HP."
+      },
+      {
+        "id": "guest-drive",
+        "name": "Galeri Drive Foto dari HP Tamu",
+        "price": 50000,
+        "description": "Tamu dapat mengunggah foto momen candid langsung dari HP mereka ke folder Google Drive acara pengantin secara praktis."
+      },
+      {
+        "id": "video-lovestory",
+        "name": "Video Love Story",
+        "price": 35000,
+        "description": "Video animasi / cinematic kisah cinta pasangan yang dapat diputar langsung di dalam halaman undangan digital.",
+        "sampleUrl": "https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk"
+      }
+    ],
+    "guestTutorialVideoUrl": ""
   },
   "catalog": [
     {
@@ -389,7 +412,13 @@
       ],
       "showGallery": true,
       "showInstagram": true,
-      "showCalendar": true
+      "showCalendar": true,
+      "paymentStatus": "Lunas",
+      "enableVirtualPhotobooth": true,
+      "enableGuestDrive": true,
+      "guestDriveUrl": "https://drive.google.com",
+      "enableVideoLoveStory": true,
+      "videoLoveStoryUrl": "https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk"
     },
     {
       "id": "04dff52d-45d6-419e-ae60-60b8c419b95d",

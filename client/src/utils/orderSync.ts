@@ -1,6 +1,9 @@
 import type { OrderRecord } from '../types';
 import { IS_STATIC_MODE } from './assets';
 
+export const SAMPLE_VIDEO_LOVESTORY_URL =
+  'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk';
+
 export function formatRupiah(amount: number): string {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -10,10 +13,85 @@ export function formatRupiah(amount: number): string {
 }
 
 /**
- * Encodes an order payload into a URL-safe Base64 string so orders submitted on
- * GitHub Pages from a client's phone can auto-sync straight into Admin Studio's
- * "Buat Undangan Klien Baru" form with 1 tap from WhatsApp.
+ * Converts Google Drive / YouTube share URLs into responsive iframe embed URLs.
  */
+export function toEmbedVideoUrl(rawUrl?: string | null): { type: 'iframe' | 'video' | 'none'; src: string } {
+  const url = String(rawUrl || '').trim();
+  if (!url) return { type: 'none', src: '' };
+
+  // Google Drive: /file/d/<ID>/view or ?id=<ID>
+  const gdriveFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (gdriveFileMatch) {
+    return {
+      type: 'iframe',
+      src: `https://drive.google.com/file/d/${gdriveFileMatch[1]}/preview`,
+    };
+  }
+  const gdriveOpenMatch = url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+  if (gdriveOpenMatch) {
+    return {
+      type: 'iframe',
+      src: `https://drive.google.com/file/d/${gdriveOpenMatch[1]}/preview`,
+    };
+  }
+
+  // YouTube
+  const ytWatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{6,})/);
+  if (ytWatch) {
+    return {
+      type: 'iframe',
+      src: `https://www.youtube.com/embed/${ytWatch[1]}`,
+    };
+  }
+
+  // Direct MP4 / WebM
+  if (/\.(mp4|webm|mov)(\?.*)?$/i.test(url)) {
+    return { type: 'video', src: url };
+  }
+
+  return { type: 'iframe', src: url };
+}
+
+/**
+ * Deterministic verification token issued ONLY when Admin confirms an order as LUNAS.
+ * Enables cross-device client portal access (Generator Link Tamu & Rekap RSVP) even on GitHub Pages.
+ */
+export function generateClientLunasToken(slug: string): string {
+  const input = `MOMENTA-LUNAS-054163598::${slug.toLowerCase().trim()}`;
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return `MNT${(h1 >>> 0).toString(36).toUpperCase()}${(h2 >>> 0).toString(36).toUpperCase()}`;
+}
+
+export function isValidClientLunasToken(slug: string, token?: string | null): boolean {
+  if (!token) return false;
+  return token.trim().toUpperCase() === generateClientLunasToken(slug);
+}
+
+export function buildClientPortalUrl(
+  slug: string,
+  portal: 'tamu' | 'rsvp',
+  includeLunasToken = true
+): string {
+  const origin = window.location.origin;
+  const base = import.meta.env.BASE_URL || '/';
+  const cleanBase = base.endsWith('/') ? base : `${base}/`;
+  const tokenQuery = includeLunasToken
+    ? `?akses=${encodeURIComponent(generateClientLunasToken(slug))}`
+    : '';
+  if (IS_STATIC_MODE) {
+    return `${origin}${cleanBase}#/klien/${slug}/${portal}${tokenQuery}`;
+  }
+  return `${origin}${cleanBase}klien/${slug}/${portal}${tokenQuery}`;
+}
+
 export function encodeOrderSyncPayload(order: OrderRecord): string {
   try {
     const compact = {
@@ -22,8 +100,9 @@ export function encodeOrderSyncPayload(order: OrderRecord): string {
       customerWhatsapp: order.customerWhatsapp,
       themeId: order.themeId,
       themeName: order.themeName,
-      packageId: order.packageId,
-      packageName: order.packageName,
+      basePrice: order.basePrice,
+      selectedAddonIds: order.selectedAddonIds,
+      selectedAddonNames: order.selectedAddonNames,
       totalPrice: order.totalPrice,
       selectedBank: order.selectedBank,
       notes: order.notes,
@@ -70,9 +149,6 @@ export function buildAdminImportUrl(order: OrderRecord): string {
     : `${origin}${cleanBase}admin?importOrder=${encodeURIComponent(token)}`;
 }
 
-export function buildOrderPageUrl(themeId?: string, packageId?: string): string {
-  const params = new URLSearchParams();
-  if (packageId) params.set('paket', packageId);
-  const query = params.toString() ? `?${params.toString()}` : '';
-  return themeId ? `/pesan/${themeId}${query}` : `/pesan${query}`;
+export function buildOrderPageUrl(themeId?: string): string {
+  return themeId ? `/pesan/${themeId}` : '/pesan';
 }

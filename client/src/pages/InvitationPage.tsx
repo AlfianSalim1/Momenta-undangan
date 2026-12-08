@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Film,
+  FolderUp,
   Gift,
   Instagram,
   Mail,
@@ -19,12 +21,14 @@ import {
 } from 'lucide-react';
 import { api } from '../utils/api';
 import { assetUrl } from '../utils/assets';
+import { toEmbedVideoUrl } from '../utils/orderSync';
 import { getThemePreset } from '../data/themePresets';
 import { WeddingAudioController } from '../utils/weddingAudio';
 import { MountainsWave } from '../components/MountainsWave';
 import { MomentaLogo } from '../components/MomentaLogo';
 import { LightboxModal } from '../components/LightboxModal';
 import { FloatingParticles } from '../components/FloatingParticles';
+import { VirtualPhotoboothWidget } from '../components/VirtualPhotoboothWidget';
 import type { BrandSettings, InvitationData, RsvpEntry } from '../types';
 
 const DoveOrnament: React.FC<{ style?: 'dove' | 'ribbon' | 'crescent' }> = ({ style = 'dove' }) => {
@@ -286,17 +290,17 @@ export const InvitationPage: React.FC = () => {
     ? invitation.coverSlides
     : ['/images/couple-floral-cover.jpg'];
 
-  const isSilver = invitation.packageTier === 'silver';
-  const showGallerySection =
-    invitation.showGallery !== undefined ? invitation.showGallery : !isSilver;
-  const showInstagramLinks =
-    invitation.showInstagram !== undefined ? invitation.showInstagram : !isSilver;
-  const showCalendarLink =
-    invitation.showCalendar !== undefined ? invitation.showCalendar : !isSilver;
+  // Flat 100k includes all core features; 3 optional paid add-ons are controlled by explicit flags
+  const showGallerySection = true;
+  const showInstagramLinks = true;
+  const showCalendarLink = true;
   const showLoveStorySection =
     Boolean(invitation.enableLoveStory) && Boolean(invitation.loveStory?.length);
-  const showGiftSection =
-    Boolean(invitation.enableGift) && Boolean(invitation.gifts?.length) && !isSilver;
+  const showGiftSection = Boolean(invitation.enableGift) && Boolean(invitation.gifts?.length);
+  const videoLoveEmbed =
+    invitation.enableVideoLoveStory && invitation.videoLoveStoryUrl
+      ? toEmbedVideoUrl(invitation.videoLoveStoryUrl)
+      : null;
 
   // Pick 3 circular carousel slides wrapping smoothly around gallery
   const carouselPhotos = [0, 1, 2].map((i) => gallery[(carouselOffset + i) % gallery.length]);
@@ -816,6 +820,55 @@ export const InvitationPage: React.FC = () => {
             </div>
           )}
 
+          {/* ============================================================
+              ADD-ON 3: VIDEO LOVE STORY (+35k)
+             ============================================================ */}
+          {videoLoveEmbed && videoLoveEmbed.type !== 'none' && (
+            <div className="mx-auto mb-16 max-w-[820px]">
+              <div className="relative mb-8 flex flex-col items-center">
+                <span className="relative z-20 text-[18px] font-semibold uppercase tracking-[0.14em] text-white sm:text-[21px]">
+                  CINEMA MOMENT
+                </span>
+                <h2
+                  className="relative z-10 -mt-3 text-[40px] leading-tight sm:text-[54px]"
+                  style={{
+                    fontFamily: theme.displayFont,
+                    fontStyle: theme.displayItalic ? 'italic' : 'normal',
+                    color: theme.sectionHeadingColor,
+                  }}
+                >
+                  Video Love Story
+                </h2>
+              </div>
+
+              <div className="overflow-hidden rounded-[18px] border border-white/25 bg-black shadow-2xl">
+                <div className="aspect-video w-full">
+                  {videoLoveEmbed.type === 'video' ? (
+                    <video src={videoLoveEmbed.src} controls className="h-full w-full" />
+                  ) : (
+                    <iframe
+                      src={videoLoveEmbed.src}
+                      title={`Video Love Story ${invitation.coupleTitle}`}
+                      allow="autoplay; fullscreen"
+                      className="h-full w-full border-0"
+                    />
+                  )}
+                </div>
+              </div>
+              <div className="mt-3">
+                <a
+                  href={invitation.videoLoveStoryUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[15px] text-white/80 underline-offset-4 hover:text-white hover:underline"
+                >
+                  <Film className="h-4 w-4" />
+                  Buka Video di Layar Penuh
+                </a>
+              </div>
+            </div>
+          )}
+
           {/* GOLD & PLATINUM: WEDDING GALLERY + LIGHTBOX */}
           {showGallerySection && (
             <>
@@ -854,6 +907,56 @@ export const InvitationPage: React.FC = () => {
                 ))}
               </div>
             </>
+          )}
+
+          {/* ============================================================
+              ADD-ON 1: VIRTUAL PHOTOBOOTH (+50k)
+             ============================================================ */}
+          {invitation.enableVirtualPhotobooth && (
+            <VirtualPhotoboothWidget
+              coupleTitle={invitation.coupleTitle}
+              eventDate={invitation.eventDateDisplay}
+              primaryColor={theme.primaryBg}
+              accentColor={theme.accentCream}
+              displayFont={theme.displayFont}
+              brandName={settings?.shortName || 'Momenta Photobooth'}
+            />
+          )}
+
+          {/* ============================================================
+              ADD-ON 2: GALERI DRIVE FOTO DARI HP TAMU (+50k)
+             ============================================================ */}
+          {invitation.enableGuestDrive && (
+            <div className="mx-auto mt-16 max-w-[780px] rounded-[22px] border border-white/25 bg-black/15 px-6 py-9 text-center backdrop-blur-xs">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-[#F3EDE1]">
+                <FolderUp className="h-6 w-6" />
+              </div>
+              <h3
+                className="mt-3 text-[34px] leading-tight sm:text-[42px]"
+                style={{
+                  fontFamily: theme.displayFont,
+                  color: theme.sectionHeadingColor,
+                }}
+              >
+                Bagikan Foto Momenmu
+              </h3>
+              <p className="mx-auto mt-2 max-w-[560px] text-[17px] leading-relaxed text-white/90">
+                Punya foto atau video seru saat acara berlangsung? Unggah langsung dari HP Anda ke <strong>Galeri Google Drive</strong> kenangan <strong>{invitation.coupleTitle}</strong>!
+              </p>
+              <a
+                href={invitation.guestDriveUrl || 'https://drive.google.com'}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-5 inline-flex items-center gap-2 rounded-full px-7 py-3 text-[16px] font-bold shadow-lg transition hover:scale-[1.03]"
+                style={{
+                  backgroundColor: theme.rsvpButtonBg,
+                  color: theme.rsvpButtonText,
+                }}
+              >
+                <FolderUp className="h-4 w-4" />
+                Unggah Foto ke Google Drive
+              </a>
+            </div>
           )}
 
           {/* ============================================================

@@ -7,47 +7,31 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, 'data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
 
-const DEFAULT_PACKAGES = [
+const DEFAULT_BASE_PRICE = 100000;
+
+const DEFAULT_ADDONS = [
   {
-    id: 'silver',
-    name: 'Paket Silver',
-    price: 59000,
-    duration: 'Aktif 6 Bulan',
-    features: [
-      'Tema Reguler (Wedding / Non Wedding)',
-      'Unlimited Nama Tamu Personal (?to=)',
-      'Profil Mempelai, Countdown & Google Maps',
-      'RSVP & Buku Ucapan Tamu',
-      'Musik Instrumen Bawaan • Revisi 1x',
-    ],
+    id: 'virtual-photobooth',
+    name: 'Virtual Photobooth',
+    price: 50000,
+    description:
+      'Tamu bisa berfoto selfie atau unggah foto langsung di dalam undangan dengan bingkai eksklusif Momenta Photobooth & nama pasangan, lalu unduh ke HP.',
   },
   {
-    id: 'gold',
-    name: 'Paket Gold',
-    price: 109000,
-    badge: 'Best Seller',
-    duration: 'Aktif 1 Tahun',
-    features: [
-      'Semua Fitur Silver + Bebas Tema Animasi',
-      'Galeri Foto HD (hingga 8 foto) + Lightbox',
-      'Amplop Digital (Salin No. Rekening)',
-      'Link Instagram & Pengingat Google Calendar',
-      'Request Lagu MP3 Sendiri • Revisi 3x',
-    ],
+    id: 'guest-drive',
+    name: 'Galeri Drive Foto dari HP Tamu',
+    price: 50000,
+    description:
+      'Tamu dapat mengunggah foto momen candid langsung dari HP mereka ke folder Google Drive acara pengantin secara praktis.',
   },
   {
-    id: 'platinum',
-    name: 'Paket Platinum',
-    price: 159000,
-    badge: 'VIP Exclusive',
-    duration: 'Aktif Selamanya',
-    features: [
-      'Semua Fitur Gold + Galeri Foto hingga 15+ Foto',
-      'Section Kisah Cinta (Love Story Timeline)',
-      'Export Rekap Tamu RSVP (Excel / CSV)',
-      'Prioritas Express & Revisi Sepuasnya',
-      'Bonus Voucher Diskon Momenta Photobooth',
-    ],
+    id: 'video-lovestory',
+    name: 'Video Love Story',
+    price: 35000,
+    description:
+      'Video animasi / cinematic kisah cinta pasangan yang dapat diputar langsung di dalam halaman undangan digital.',
+    sampleUrl:
+      'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk',
   },
 ];
 
@@ -95,8 +79,10 @@ function createSeedData() {
       'Halo Momenta Photobooth, saya tertarik memesan undangan digital tema {themeName} ({demoLabel}). Mohon info harga & cara pemesanannya ya!',
     guestShareTemplate:
       'Kepada Yth.\nBapak/Ibu/Saudara/i {guestName}\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara bahagia kami:\n\n*{coupleTitle}*\n{eventDate}\n\nInfo lengkap & konfirmasi kehadiran dapat diakses melalui tautan berikut:\n{inviteUrl}\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nTerima kasih.',
-    packages: DEFAULT_PACKAGES,
+    basePrice: DEFAULT_BASE_PRICE,
+    addons: DEFAULT_ADDONS,
     paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS,
+    guestTutorialVideoUrl: '',
   };
 
   const defaultGallery = [
@@ -370,20 +356,22 @@ function createSeedData() {
     groomPhoto = '/images/couple-kebaya-2.jpg',
     enableGift = false,
     gifts = [],
-    packageTier = 'gold',
-    showGallery = undefined,
-    showInstagram = undefined,
-    showCalendar = undefined,
+    paymentStatus = 'Lunas',
     enableLoveStory = false,
     loveStory = [],
+    enableVirtualPhotobooth = false,
+    enableGuestDrive = false,
+    guestDriveUrl = '',
+    enableVideoLoveStory = false,
+    videoLoveStoryUrl = '',
     isDemo = true,
   }) => ({
     id: crypto.randomUUID(),
     slug,
     themeId,
-    packageTier,
     eventType: 'wedding',
     isDemo,
+    paymentStatus,
     coverSubtitleTop: 'The Wedding Of',
     coverSubtitleTagline: 'We invited you to celebrate our wedding',
     coupleTitle,
@@ -428,11 +416,13 @@ function createSeedData() {
     ],
     coverSlides,
     gallery,
-    showGallery: showGallery !== undefined ? showGallery : packageTier !== 'silver',
-    showInstagram: showInstagram !== undefined ? showInstagram : packageTier !== 'silver',
-    showCalendar: showCalendar !== undefined ? showCalendar : packageTier !== 'silver',
     enableLoveStory: Boolean(enableLoveStory),
     loveStory,
+    enableVirtualPhotobooth: Boolean(enableVirtualPhotobooth),
+    enableGuestDrive: Boolean(enableGuestDrive),
+    guestDriveUrl,
+    enableVideoLoveStory: Boolean(enableVideoLoveStory),
+    videoLoveStoryUrl,
     verseText:
       '"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir".',
     verseRef: 'Q.S. Ar-Rum: 21',
@@ -463,8 +453,14 @@ function createSeedData() {
       groomInstagram: 'rafipratama.id',
       akadTime: 'Pukul 10.00 WIB - Selesai',
       resepsiTime: 'Pukul 18.00 WIB - Selesai',
-      packageTier: 'platinum',
+      paymentStatus: 'Lunas',
       enableLoveStory: true,
+      enableVirtualPhotobooth: true,
+      enableGuestDrive: true,
+      guestDriveUrl: 'https://drive.google.com',
+      enableVideoLoveStory: true,
+      videoLoveStoryUrl:
+        'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk',
       loveStory: DEFAULT_LOVE_STORY,
       enableGift: true,
       gifts: [
@@ -982,26 +978,29 @@ function ensureStore() {
       parsed.orders = [];
       dirty = true;
     }
-    if (!Array.isArray(parsed.settings?.packages) || parsed.settings.packages.length === 0 || parsed.settings.packages[0]?.price === 79000) {
-      parsed.settings.packages = DEFAULT_PACKAGES;
+    if (typeof parsed.settings?.basePrice !== 'number') {
+      parsed.settings.basePrice = DEFAULT_BASE_PRICE;
+      dirty = true;
+    }
+    if (!Array.isArray(parsed.settings?.addons) || parsed.settings.addons.length === 0) {
+      parsed.settings.addons = DEFAULT_ADDONS;
+      dirty = true;
+    }
+    if (typeof parsed.settings?.guestTutorialVideoUrl !== 'string') {
+      parsed.settings.guestTutorialVideoUrl = '';
       dirty = true;
     }
     const flagship = parsed.invitations?.find((i) => i.slug === 'nadia-rafi');
-    if (flagship && !flagship.enableLoveStory) {
-      flagship.packageTier = 'platinum';
+    if (flagship && !flagship.enableVideoLoveStory) {
+      flagship.paymentStatus = 'Lunas';
       flagship.enableLoveStory = true;
       flagship.loveStory = DEFAULT_LOVE_STORY;
-      flagship.showGallery = true;
-      flagship.showInstagram = true;
-      flagship.showCalendar = true;
-      dirty = true;
-    }
-    const silverDemo = parsed.invitations?.find((i) => i.slug === 'dina-reza');
-    if (silverDemo && !silverDemo.packageTier) {
-      silverDemo.packageTier = 'silver';
-      silverDemo.showGallery = false;
-      silverDemo.showInstagram = false;
-      silverDemo.showCalendar = false;
+      flagship.enableVirtualPhotobooth = true;
+      flagship.enableGuestDrive = true;
+      flagship.guestDriveUrl = 'https://drive.google.com';
+      flagship.enableVideoLoveStory = true;
+      flagship.videoLoveStoryUrl =
+        'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk';
       dirty = true;
     }
     if (

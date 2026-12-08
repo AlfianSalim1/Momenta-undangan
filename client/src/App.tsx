@@ -4,6 +4,8 @@ import { CatalogPage } from './pages/CatalogPage';
 import { InvitationPage } from './pages/InvitationPage';
 import { AdminPage } from './pages/AdminPage';
 import { OrderPage } from './pages/OrderPage';
+import { ClientGuestPortalPage } from './pages/ClientGuestPortalPage';
+import { ClientRsvpPortalPage } from './pages/ClientRsvpPortalPage';
 import { IS_STATIC_MODE } from './utils/assets';
 
 export const App: React.FC = () => {
@@ -17,6 +19,8 @@ export const App: React.FC = () => {
         <Route path="/pesan" element={<OrderPage />} />
         <Route path="/pesan/:themeId" element={<OrderPage />} />
         <Route path="/u/:slug" element={<InvitationPage />} />
+        <Route path="/klien/:slug/tamu" element={<ClientGuestPortalPage />} />
+        <Route path="/klien/:slug/rsvp" element={<ClientRsvpPortalPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

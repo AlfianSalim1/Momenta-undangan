@@ -1,10 +1,9 @@
-export interface PricingPackage {
-  id: string;
+export interface AddonOption {
+  id: 'virtual-photobooth' | 'guest-drive' | 'video-lovestory';
   name: string;
   price: number;
-  badge?: string;
-  duration: string;
-  features: string[];
+  description: string;
+  sampleUrl?: string;
 }
 
 export interface PaymentAccount {
@@ -22,8 +21,10 @@ export interface BrandSettings {
   instagramHandle: string;
   whatsappOrderTemplate: string;
   guestShareTemplate: string;
-  packages: PricingPackage[];
+  basePrice: number;
+  addons: AddonOption[];
   paymentAccounts: PaymentAccount[];
+  guestTutorialVideoUrl: string;
 }
 
 export interface CatalogPreview {
@@ -79,8 +80,6 @@ export interface LoveStoryItem {
   story: string;
 }
 
-export type PackageTier = 'silver' | 'gold' | 'platinum';
-
 export interface RsvpStats {
   total: number;
   hadir: number;
@@ -91,9 +90,9 @@ export interface InvitationData {
   id: string;
   slug: string;
   themeId: string;
-  packageTier?: PackageTier;
   eventType: 'wedding' | 'birthday' | 'khitan' | 'aqiqah';
   isDemo: boolean;
+  paymentStatus?: 'Menunggu Pembayaran' | 'Lunas' | 'Selesai';
   coverSubtitleTop: string;
   coverSubtitleTagline: string;
   coupleTitle: string;
@@ -107,11 +106,14 @@ export interface InvitationData {
   events: EventItem[];
   coverSlides: string[];
   gallery: string[];
-  showGallery?: boolean;
-  showInstagram?: boolean;
-  showCalendar?: boolean;
   enableLoveStory?: boolean;
   loveStory?: LoveStoryItem[];
+  // 3 Optional Paid Add-ons
+  enableVirtualPhotobooth?: boolean;
+  enableGuestDrive?: boolean;
+  guestDriveUrl?: string;
+  enableVideoLoveStory?: boolean;
+  videoLoveStoryUrl?: string;
   verseText: string;
   verseRef: string;
   closingBody: string;
@@ -141,8 +143,9 @@ export interface OrderRecord {
   customerWhatsapp: string;
   themeId: string;
   themeName: string;
-  packageId: string;
-  packageName: string;
+  basePrice: number;
+  selectedAddonIds: string[];
+  selectedAddonNames: string[];
   totalPrice: number;
   selectedBank: string;
   notes: string;

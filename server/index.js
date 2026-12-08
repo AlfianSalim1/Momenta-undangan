@@ -60,14 +60,18 @@ app.put('/api/settings', (req, res) => {
     'instagramHandle',
     'whatsappOrderTemplate',
     'guestShareTemplate',
+    'guestTutorialVideoUrl',
   ];
   for (const key of allowed) {
     if (typeof req.body[key] === 'string') {
       store.settings[key] = req.body[key];
     }
   }
-  if (Array.isArray(req.body.packages)) {
-    store.settings.packages = req.body.packages;
+  if (typeof req.body.basePrice === 'number') {
+    store.settings.basePrice = req.body.basePrice;
+  }
+  if (Array.isArray(req.body.addons)) {
+    store.settings.addons = req.body.addons;
   }
   if (Array.isArray(req.body.paymentAccounts)) {
     store.settings.paymentAccounts = req.body.paymentAccounts;
@@ -169,9 +173,9 @@ app.post('/api/invitations', (req, res) => {
     id: crypto.randomUUID(),
     slug: cleanSlug,
     themeId: payload.themeId || 'sage-classic',
-    packageTier: payload.packageTier || 'gold',
     eventType: payload.eventType || 'wedding',
     isDemo: Boolean(payload.isDemo),
+    paymentStatus: payload.paymentStatus || 'Menunggu Pembayaran',
     coverSubtitleTop: payload.coverSubtitleTop || 'The Wedding Of',
     coverSubtitleTagline: payload.coverSubtitleTagline || 'We invited you to celebrate our wedding',
     coupleTitle: payload.coupleTitle || 'Mempelai Wanita & Pria',
@@ -239,11 +243,13 @@ app.post('/api/invitations', (req, res) => {
     musicPreset: payload.musicPreset || 'romantic-piano',
     enableGift: Boolean(payload.enableGift),
     gifts: Array.isArray(payload.gifts) ? payload.gifts : [],
-    showGallery: payload.showGallery !== undefined ? Boolean(payload.showGallery) : payload.packageTier !== 'silver',
-    showInstagram: payload.showInstagram !== undefined ? Boolean(payload.showInstagram) : payload.packageTier !== 'silver',
-    showCalendar: payload.showCalendar !== undefined ? Boolean(payload.showCalendar) : payload.packageTier !== 'silver',
     enableLoveStory: Boolean(payload.enableLoveStory),
     loveStory: Array.isArray(payload.loveStory) ? payload.loveStory : [],
+    enableVirtualPhotobooth: Boolean(payload.enableVirtualPhotobooth),
+    enableGuestDrive: Boolean(payload.enableGuestDrive),
+    guestDriveUrl: payload.guestDriveUrl || '',
+    enableVideoLoveStory: Boolean(payload.enableVideoLoveStory),
+    videoLoveStoryUrl: payload.videoLoveStoryUrl || '',
     createdAt: now,
     updatedAt: now,
   };
@@ -414,9 +420,9 @@ app.post('/api/orders', (req, res) => {
     id: crypto.randomUUID(),
     slug: finalSlug,
     themeId: draft.themeId || body.themeId || 'sage-classic',
-    packageTier: draft.packageTier || body.packageId || 'gold',
     eventType: draft.eventType || 'wedding',
     isDemo: false,
+    paymentStatus: 'Menunggu Pembayaran',
     coverSubtitleTop: draft.coverSubtitleTop || 'The Wedding Of',
     coverSubtitleTagline: draft.coverSubtitleTagline || 'We invited you to celebrate our wedding',
     coupleTitle,
@@ -477,11 +483,13 @@ app.post('/api/orders', (req, res) => {
     musicPreset: draft.musicPreset || 'romantic-piano',
     enableGift: Boolean(draft.enableGift),
     gifts: Array.isArray(draft.gifts) ? draft.gifts : [],
-    showGallery: draft.showGallery !== undefined ? Boolean(draft.showGallery) : (draft.packageTier || body.packageId) !== 'silver',
-    showInstagram: draft.showInstagram !== undefined ? Boolean(draft.showInstagram) : (draft.packageTier || body.packageId) !== 'silver',
-    showCalendar: draft.showCalendar !== undefined ? Boolean(draft.showCalendar) : (draft.packageTier || body.packageId) !== 'silver',
     enableLoveStory: Boolean(draft.enableLoveStory),
     loveStory: Array.isArray(draft.loveStory) ? draft.loveStory : [],
+    enableVirtualPhotobooth: Boolean(draft.enableVirtualPhotobooth),
+    enableGuestDrive: Boolean(draft.enableGuestDrive),
+    guestDriveUrl: draft.guestDriveUrl || '',
+    enableVideoLoveStory: Boolean(draft.enableVideoLoveStory),
+    videoLoveStoryUrl: draft.videoLoveStoryUrl || '',
     createdAt: now,
     updatedAt: now,
   };
@@ -494,9 +502,10 @@ app.post('/api/orders', (req, res) => {
     customerWhatsapp: String(body.customerWhatsapp || '').trim(),
     themeId: newInv.themeId,
     themeName: String(body.themeName || newInv.themeId),
-    packageId: String(body.packageId || 'gold'),
-    packageName: String(body.packageName || 'Paket Gold'),
-    totalPrice: Number(body.totalPrice || 119000),
+    basePrice: Number(body.basePrice || store.settings.basePrice || 100000),
+    selectedAddonIds: Array.isArray(body.selectedAddonIds) ? body.selectedAddonIds : [],
+    selectedAddonNames: Array.isArray(body.selectedAddonNames) ? body.selectedAddonNames : [],
+    totalPrice: Number(body.totalPrice || 100000),
     selectedBank: String(body.selectedBank || 'Bank BCA'),
     notes: String(body.notes || '').trim(),
     status: 'Menunggu Pembayaran',
@@ -521,6 +530,13 @@ app.put('/api/orders/:id', (req, res) => {
   for (const key of allowed) {
     if (req.body?.[key] !== undefined) {
       store.orders[idx][key] = req.body[key];
+    }
+  }
+  // Sync payment status to matching client invitation automatically!
+  if (req.body?.status) {
+    const inv = store.invitations.find((i) => i.slug === store.orders[idx].invitationSlug);
+    if (inv) {
+      inv.paymentStatus = req.body.status;
     }
   }
   writeStore(store);

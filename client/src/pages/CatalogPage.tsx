@@ -1,20 +1,30 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  Camera,
   Check,
   Crown,
   Eye,
+  Film,
+  FolderUp,
   Instagram,
   Lock,
   MessageCircle,
+  Play,
   ShoppingBag,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { api } from '../utils/api';
 import type { BrandSettings, CatalogItem } from '../types';
 import { MomentaLogo } from '../components/MomentaLogo';
 import { PhoneMockup } from '../components/PhoneMockup';
-import { buildOrderPageUrl, formatRupiah } from '../utils/orderSync';
+import {
+  buildOrderPageUrl,
+  formatRupiah,
+  SAMPLE_VIDEO_LOVESTORY_URL,
+  toEmbedVideoUrl,
+} from '../utils/orderSync';
 
 type CategoryTab = 'wedding' | 'animasi' | 'non-wedding';
 
@@ -39,12 +49,24 @@ const CATEGORY_TABS: { key: CategoryTab; label: string; title: string; desc: str
   },
 ];
 
+const INCLUDED_CORE_FEATURES = [
+  'Bebas Pilih Semua 16 Tema (Wedding, Animasi & Non Wedding)',
+  'Unlimited Nama Tamu Personal (?to=Nama+Tamu)',
+  'Profil Mempelai + Orang Tua + Link Instagram',
+  'Hitung Mundur Live, Jadwal Acara, Google Maps & Google Calendar',
+  'Galeri Foto HD + Lightbox Layar Penuh',
+  'Musik Latar Otomatis / Request Lagu MP3',
+  'Amplop Digital (Salin No. Rekening) & RSVP Buku Ucapan',
+  'Akses Portal Generator Link Tamu (+ Video Tutorial) & Rekap RSVP Khusus Klien',
+];
+
 export const CatalogPage: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<CategoryTab>('wedding');
   const [items, setItems] = useState<CatalogItem[]>([]);
   const [settings, setSettings] = useState<BrandSettings | null>(null);
   const [loading, setLoading] = useState(true);
+  const [videoModalUrl, setVideoModalUrl] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = 'Katalog Undangan Digital — Momenta Photobooth';
@@ -59,16 +81,7 @@ export const CatalogPage: React.FC = () => {
   }, []);
 
   const currentTabMeta = CATEGORY_TABS.find((t) => t.key === activeTab)!;
-
-  const lowestPrice = useMemo(() => {
-    if (!settings?.packages?.length) return 59000;
-    return Math.min(...settings.packages.map((p) => p.price));
-  }, [settings]);
-
-  const goldPrice = useMemo(() => {
-    const g = settings?.packages?.find((p) => p.id === 'gold');
-    return g ? g.price : 109000;
-  }, [settings]);
+  const basePrice = settings?.basePrice ?? 100000;
 
   const visibleItems = useMemo(
     () => items.filter((item) => item.category === activeTab),
@@ -111,6 +124,12 @@ export const CatalogPage: React.FC = () => {
     </div>
   );
 
+  const renderAddonIcon = (id: string) => {
+    if (id === 'virtual-photobooth') return <Camera className="h-5 w-5 text-[#D9BC84]" />;
+    if (id === 'guest-drive') return <FolderUp className="h-5 w-5 text-[#D9BC84]" />;
+    return <Film className="h-5 w-5 text-[#D9BC84]" />;
+  };
+
   const renderCard = (item: CatalogItem) => (
     <article
       key={item.id}
@@ -121,16 +140,11 @@ export const CatalogPage: React.FC = () => {
         onClick={() => navigate(`/u/${item.demoSlug}`)}
       />
 
-      <div className="mt-4 flex min-h-[22px] flex-wrap items-center justify-center gap-1.5">
+      <div className="mt-4 flex min-h-[22px] items-center justify-center">
         {item.isNew && (
           <span className="font-jakarta inline-flex items-center gap-1 rounded-full border border-[#C9A96E]/60 bg-[#FAF6EE] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8E6F3A]">
             <Sparkles className="h-2.5 w-2.5" />
             Terbaru
-          </span>
-        )}
-        {item.category === 'animasi' && (
-          <span className="font-jakarta inline-flex items-center gap-1 rounded-full bg-[#1E2421] px-2.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#DFC38D]">
-            Gold / Platinum
           </span>
         )}
       </div>
@@ -139,7 +153,7 @@ export const CatalogPage: React.FC = () => {
         {item.subtitle}
       </h3>
       <p className="font-jakarta mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#7A7E7B]">
-        {item.label} • Mulai {formatRupiah(item.category === 'animasi' ? goldPrice : lowestPrice)}
+        {item.label} • {formatRupiah(basePrice)}
       </p>
 
       <div className="mt-4 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
@@ -151,7 +165,7 @@ export const CatalogPage: React.FC = () => {
           Lihat Contoh
         </Link>
         <Link
-          to={buildOrderPageUrl(item.themeId, item.category === 'animasi' ? 'gold' : undefined)}
+          to={buildOrderPageUrl(item.themeId)}
           className="font-jakarta inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#1E2421] px-3 py-2.5 text-[12px] font-semibold text-[#F6EFE2] shadow-sm transition hover:bg-[#2F3934]"
         >
           <ShoppingBag className="h-3.5 w-3.5 shrink-0 text-[#D9BC84]" />
@@ -161,13 +175,14 @@ export const CatalogPage: React.FC = () => {
     </article>
   );
 
+  const modalEmbed = videoModalUrl ? toEmbedVideoUrl(videoModalUrl) : null;
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F8F6F1] text-[#1E2421]">
       {/* ============================================================
           FORMAL LUXURY HEADER BANNER
          ============================================================ */}
       <header className="relative overflow-hidden border-b-2 border-[#C9A96E]/60 bg-[#1E2421] text-[#F8F6F1]">
-        {/* Subtle formal radial light */}
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
@@ -201,7 +216,7 @@ export const CatalogPage: React.FC = () => {
               href="#harga"
               className="font-jakarta hidden text-xs font-medium text-[#E5DFD2] transition hover:text-[#D9BC84] sm:inline-block"
             >
-              Paket &amp; Harga
+              Harga &amp; Add-ons
             </a>
             <Link
               to="/pesan"
@@ -221,7 +236,7 @@ export const CatalogPage: React.FC = () => {
           </nav>
         </div>
 
-        {/* Formal Editorial Hero Content */}
+        {/* Hero Content */}
         <div className="relative z-10 mx-auto max-w-3xl px-4 pb-14 pt-10 text-center sm:px-6 sm:pb-16 sm:pt-12">
           <div className="mb-4 flex justify-center">
             <MomentaLogo
@@ -237,8 +252,7 @@ export const CatalogPage: React.FC = () => {
             {settings?.catalogHeading || 'PILIHAN TEMA'}
           </h1>
           <p className="font-jakarta mx-auto mt-2.5 max-w-xl text-[13px] leading-relaxed text-[#DCD6CA] sm:text-[15px]">
-            {settings?.catalogSubtitle ||
-              'Koleksi undangan digital formal dan elegan untuk melengkapi hari istimewa Anda.'}
+            Semua tema lengkap satu harga transparan <strong>{formatRupiah(basePrice)}</strong>, dengan pilihan fitur tambahan eksklusif Momenta Photobooth.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -263,8 +277,8 @@ export const CatalogPage: React.FC = () => {
           CATALOG MAIN CONTENT
          ============================================================ */}
       <main id="katalog" className="mx-auto w-full max-w-4xl flex-1 px-4 pb-16 pt-8 sm:px-6">
-        {/* Formal Segmented Category Switcher */}
-        <div className="mx-auto -mt-14 relative z-20 max-w-xl rounded-2xl border border-[#DFD7C8] bg-white p-1.5 shadow-[0_14px_34px_-16px_rgba(30,36,33,0.28)]">
+        {/* Category Switcher */}
+        <div className="relative z-20 mx-auto -mt-14 max-w-xl rounded-2xl border border-[#DFD7C8] bg-white p-1.5 shadow-[0_14px_34px_-16px_rgba(30,36,33,0.28)]">
           <div
             role="tablist"
             aria-label="Kategori Tema Undangan"
@@ -292,7 +306,7 @@ export const CatalogPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Category Section Title */}
+        {/* Category Grid */}
         <section className="mt-10 text-center">
           <h2 className="font-cormorant text-[32px] font-bold leading-tight text-[#1E2421] sm:text-[40px]">
             {currentTabMeta.title}
@@ -317,7 +331,7 @@ export const CatalogPage: React.FC = () => {
             </div>
           ) : activeTab === 'wedding' ? (
             <div className="mt-8 space-y-8">
-              {/* Featured Flagship Spotlight Card */}
+              {/* Featured Flagship Spotlight */}
               {featuredWedding && (
                 <article className="overflow-hidden rounded-3xl border border-[#D8CCB7] bg-white p-5 shadow-[0_18px_46px_-22px_rgba(30,36,33,0.24)] sm:p-8">
                   <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
@@ -336,15 +350,15 @@ export const CatalogPage: React.FC = () => {
                         {featuredWedding.subtitle}
                       </h3>
                       <p className="font-jakarta mt-2 text-[13px] leading-relaxed text-[#5C625E] sm:text-[14px]">
-                        Desain klasik bernuansa hijau sage dan krem lembut dengan foto cover slideshow, profil kedua mempelai oval, hitung mundur acara, galeri lightbox, RSVP real-time, serta amplop digital.
+                        Desain klasik bernuansa hijau sage &amp; krem lembut. Sudah termasuk seluruh fitur lengkap — di demo ini Anda juga bisa langsung mencoba contoh <strong>Virtual Photobooth</strong>, <strong>Galeri Drive Tamu</strong>, dan <strong>Video Love Story</strong>.
                       </p>
 
                       <div className="mt-4 flex items-baseline gap-2">
                         <span className="font-jakarta text-xs uppercase tracking-wider text-[#7A7E7B]">
-                          Mulai dari
+                          Harga Semua Tema
                         </span>
-                        <span className="font-cormorant text-[30px] font-bold text-[#1E2421]">
-                          {formatRupiah(lowestPrice)}
+                        <span className="font-cormorant text-[32px] font-bold text-[#1E2421]">
+                          {formatRupiah(basePrice)}
                         </span>
                       </div>
 
@@ -369,7 +383,6 @@ export const CatalogPage: React.FC = () => {
                 </article>
               )}
 
-              {/* Remaining Wedding Cards in Formal 2-Column Grid */}
               {restWedding.length > 0 && (
                 <div className="grid grid-cols-2 gap-4 sm:gap-7">
                   {restWedding.map((item) => renderCard(item))}
@@ -403,138 +416,111 @@ export const CatalogPage: React.FC = () => {
         </section>
 
         {/* ============================================================
-            FORMAL PACKAGES & PRICING SECTION (#harga)
+            FLAT PRICE (100K) + 3 ADD-ONS SECTION (#harga)
            ============================================================ */}
-        {settings?.packages && settings.packages.length > 0 && (
-          <section id="harga" className="mt-20">
-            <div className="text-center">
-              <p className="font-jakarta text-[11px] font-semibold uppercase tracking-[0.24em] text-[#9A7B48]">
-                Transparan &amp; Tanpa Biaya Tersembunyi
-              </p>
-              <h2 className="font-cormorant mt-1 text-[34px] font-bold text-[#1E2421] sm:text-[42px]">
-                Pilihan Paket &amp; Harga
-              </h2>
-              {renderFormalDivider('PAKET UNDANGAN DIGITAL')}
-            </div>
+        <section id="harga" className="mt-20">
+          <div className="text-center">
+            <p className="font-jakarta text-[11px] font-semibold uppercase tracking-[0.24em] text-[#9A7B48]">
+              Simpel • Tanpa Paket Ribet
+            </p>
+            <h2 className="font-cormorant mt-1 text-[34px] font-bold text-[#1E2421] sm:text-[42px]">
+              Harga &amp; Opsi Tambahan
+            </h2>
+            {renderFormalDivider('SATU HARGA LENGKAP + ADD-ONS')}
+          </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {settings.packages.map((pkg) => {
-                const isHighlight = pkg.id === 'gold';
-                return (
-                  <div
-                    key={pkg.id}
-                    className={`relative flex flex-col rounded-2xl border p-6 transition ${
-                      isHighlight
-                        ? 'border-[#C9A96E] bg-[#1E2421] text-[#F8F6F1] shadow-[0_20px_45px_-20px_rgba(30,36,33,0.45)]'
-                        : 'border-[#E5DDD0] bg-white text-[#1E2421] shadow-xs'
-                    }`}
-                  >
-                    {pkg.badge && (
-                      <span
-                        className={`font-jakarta mb-3 inline-flex w-fit items-center gap-1 rounded-full px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] ${
-                          isHighlight
-                            ? 'bg-[#C9A96E] text-[#1E2421]'
-                            : 'border border-[#C9A96E]/60 bg-[#FAF6EE] text-[#8E6F3A]'
-                        }`}
-                      >
-                        {pkg.badge}
-                      </span>
-                    )}
-                    <h3 className="font-cormorant text-[26px] font-bold">{pkg.name}</h3>
-                    <p
-                      className={`font-jakarta text-xs ${
-                        isHighlight ? 'text-[#C9A96E]' : 'text-[#7A7E7B]'
-                      }`}
-                    >
-                      {pkg.duration}
-                    </p>
-                    <p className="font-cormorant mt-3 text-[36px] font-bold leading-none">
-                      {formatRupiah(pkg.price)}
-                    </p>
-
-                    <ul className="mt-5 flex-1 space-y-2.5 text-left">
-                      {pkg.features.map((feat, i) => (
-                        <li
-                          key={i}
-                          className={`font-jakarta flex items-start gap-2 text-[12.5px] leading-snug ${
-                            isHighlight ? 'text-[#E7E1D5]' : 'text-[#4E5450]'
-                          }`}
-                        >
-                          <Check
-                            className={`mt-0.5 h-4 w-4 shrink-0 ${
-                              isHighlight ? 'text-[#D9BC84]' : 'text-[#748274]'
-                            }`}
-                          />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <Link
-                      to={buildOrderPageUrl(featuredWedding?.themeId || 'sage-classic', pkg.id)}
-                      className={`font-jakarta mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold uppercase tracking-[0.12em] transition ${
-                        isHighlight
-                          ? 'bg-[#C9A96E] text-[#1E2421] hover:bg-[#DEC087]'
-                          : 'bg-[#1E2421] text-[#F6EFE2] hover:bg-[#2F3934]'
-                      }`}
-                    >
-                      <ShoppingBag className="h-3.5 w-3.5" />
-                      Pesan {pkg.name}
-                    </Link>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Formal Feature Comparison Table */}
-            <div className="mt-8 overflow-hidden rounded-2xl border border-[#E5DDD0] bg-white shadow-xs">
-              <div className="border-b border-[#EFE9DD] bg-[#FAF8F4] px-5 py-3.5 text-left">
-                <h3 className="font-cormorant text-[22px] font-bold text-[#1E2421]">
-                  Perbandingan Lengkap Fitur per Paket
+          {/* Flat 100k All-Inclusive Card */}
+          <div className="mt-8 overflow-hidden rounded-3xl border border-[#C9A96E] bg-[#1E2421] p-6 text-[#F8F6F1] shadow-[0_22px_50px_-22px_rgba(30,36,33,0.45)] sm:p-8">
+            <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+              <div className="text-center md:col-span-5 md:border-r md:border-white/15 md:pr-6 md:text-left">
+                <span className="font-jakarta inline-block rounded-full bg-[#C9A96E] px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#1E2421]">
+                  All-In • Semua Tema
+                </span>
+                <h3 className="font-cormorant mt-3 text-[30px] font-bold text-[#FAF6EE]">
+                  Undangan Digital Lengkap
                 </h3>
+                <p className="font-cormorant mt-2 text-[48px] font-bold leading-none text-[#DFC38D]">
+                  {formatRupiah(basePrice)}
+                </p>
+                <p className="font-jakarta mt-2 text-xs text-[#D0CABE]">
+                  Berlaku untuk seluruh 16 tema (Wedding, Animasi &amp; Non Wedding) tanpa batasan fitur dasar.
+                </p>
+                <Link
+                  to="/pesan"
+                  className="font-jakarta mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A96E] px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[#1E2421] transition hover:bg-[#DEC087]"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                  Pesan Undangan Sekarang
+                </Link>
               </div>
-              <div className="overflow-x-auto">
-                <table className="font-jakarta w-full min-w-[520px] text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#EFE9DD] bg-white text-[#636965]">
-                      <th className="px-5 py-3 font-semibold">Fitur Undangan</th>
-                      <th className="px-4 py-3 text-center font-bold text-[#1E2421]">Silver</th>
-                      <th className="bg-[#FAF6EE] px-4 py-3 text-center font-bold text-[#8E6F3A]">
-                        Gold
-                      </th>
-                      <th className="px-4 py-3 text-center font-bold text-[#1E2421]">Platinum</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F3EFE6] text-[#4E5450]">
-                    {[
-                      ['Cover, Nama Tamu (?to=), Countdown & Maps', '✓', '✓', '✓'],
-                      ['RSVP & Buku Ucapan Tamu', '✓', '✓', '✓ + Export CSV'],
-                      ['Pilihan Tema Animasi (Partikel Gerak)', '—', '✓', '✓'],
-                      ['Galeri Foto HD + Lightbox', '—', 'Hingga 8 foto', 'Hingga 15+ foto'],
-                      ['Amplop Digital (Salin Rekening)', '—', '✓', '✓'],
-                      ['Link Instagram & Google Calendar', '—', '✓', '✓'],
-                      ['Request Lagu MP3 Sendiri', 'Instrumen bawaan', '✓ Custom MP3', '✓ Custom MP3'],
-                      ['Section Kisah Cinta (Love Story Timeline)', '—', '—', '✓ Eksklusif'],
-                      ['Prioritas & Kuota Revisi', 'Revisi 1x', 'Revisi 3x', 'Express & Sepuasnya'],
-                      ['Masa Aktif Undangan', '6 Bulan', '1 Tahun', 'Selamanya'],
-                    ].map(([feat, s, g, p], idx) => (
-                      <tr key={idx}>
-                        <td className="px-5 py-2.5 font-medium text-[#1E2421]">{feat}</td>
-                        <td className="px-4 py-2.5 text-center">{s}</td>
-                        <td className="bg-[#FAF6EE]/60 px-4 py-2.5 text-center font-semibold text-[#1E2421]">
-                          {g}
-                        </td>
-                        <td className="px-4 py-2.5 text-center font-semibold text-[#1E2421]">
-                          {p}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+
+              <div className="md:col-span-7">
+                <p className="font-jakarta mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#D9BC84]">
+                  Sudah Termasuk Seluruh Fitur Berikut:
+                </p>
+                <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {INCLUDED_CORE_FEATURES.map((feat, idx) => (
+                    <li
+                      key={idx}
+                      className="font-jakarta flex items-start gap-2 text-xs leading-relaxed text-[#E7E1D5]"
+                    >
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#D9BC84]" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
-          </section>
-        )}
+          </div>
+
+          {/* 3 Optional Paid Add-ons */}
+          <div className="mt-8">
+            <h3 className="font-cormorant text-center text-[26px] font-bold text-[#1E2421] sm:text-[30px]">
+              Opsi Tambahan Eksklusif (Opsional)
+            </h3>
+            <p className="font-jakarta mt-1 text-center text-xs text-[#636965]">
+              Bisa ditambahkan sesuai kebutuhan acara Anda saat mengisi formulir pemesanan.
+            </p>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {(settings?.addons || []).map((addon) => (
+                <div
+                  key={addon.id}
+                  className="flex flex-col rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-xs transition hover:border-[#C9A96E]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E2421]">
+                      {renderAddonIcon(addon.id)}
+                    </div>
+                    <span className="font-cormorant text-[26px] font-bold text-[#1E2421]">
+                      + {formatRupiah(addon.price)}
+                    </span>
+                  </div>
+
+                  <h4 className="font-cormorant mt-4 text-[22px] font-bold leading-snug text-[#1E2421]">
+                    + {addon.name}
+                  </h4>
+                  <p className="font-jakarta mt-1.5 flex-1 text-xs leading-relaxed text-[#5C625E]">
+                    {addon.description}
+                  </p>
+
+                  {addon.id === 'video-lovestory' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVideoModalUrl(addon.sampleUrl || SAMPLE_VIDEO_LOVESTORY_URL)
+                      }
+                      className="font-jakarta mt-4 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#C9A96E] bg-[#FAF6EE] px-4 py-2 text-xs font-bold text-[#7A5B28] transition hover:bg-[#C9A96E] hover:text-[#1E2421]"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      Lihat Contoh Video
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* ============================================================
@@ -551,7 +537,7 @@ export const CatalogPage: React.FC = () => {
             {settings?.brandName || 'Momenta Photobooth & Videobooth'}
           </p>
           <p className="font-jakarta mt-1 text-xs text-[#C7C2B8]">
-            Undangan Digital Formal &amp; Elegan • Pembayaran Aman &amp; Pengerjaan Cepat
+            Undangan Digital Formal &amp; Elegan • Satu Harga {formatRupiah(basePrice)}
           </p>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -583,6 +569,63 @@ export const CatalogPage: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {/* Sample Video Love Story Modal */}
+      {videoModalUrl && modalEmbed && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+          onClick={() => setVideoModalUrl(null)}
+        >
+          <div
+            className="w-full max-w-3xl overflow-hidden rounded-2xl border border-[#C9A96E]/50 bg-[#1E2421] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 text-[#F6EFE2]">
+              <div className="flex items-center gap-2">
+                <Film className="h-4 w-4 text-[#D9BC84]" />
+                <span className="font-cormorant text-xl font-bold">
+                  Contoh Video Love Story (+ Rp 35.000)
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVideoModalUrl(null)}
+                className="cursor-pointer rounded-full p-1.5 text-white/75 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="aspect-video w-full bg-black">
+              {modalEmbed.type === 'video' ? (
+                <video src={modalEmbed.src} controls autoPlay className="h-full w-full" />
+              ) : (
+                <iframe
+                  src={modalEmbed.src}
+                  title="Contoh Video Love Story"
+                  allow="autoplay; fullscreen"
+                  className="h-full w-full border-0"
+                />
+              )}
+            </div>
+            <div className="flex items-center justify-between px-5 py-3 text-xs text-white/75">
+              <a
+                href={videoModalUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-[#D9BC84]"
+              >
+                Buka video di tab baru (Google Drive)
+              </a>
+              <Link
+                to="/pesan"
+                className="rounded-lg bg-[#C9A96E] px-4 py-1.5 font-bold text-[#1E2421]"
+              >
+                Pesan Sekarang
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -3,13 +3,17 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Building2,
+  Camera,
   Check,
+  CheckCircle2,
   Copy,
   Download,
   Edit3,
   ExternalLink,
   Eye,
   EyeOff,
+  Film,
+  FolderUp,
   ImagePlus,
   Layers,
   Link2,
@@ -27,13 +31,18 @@ import {
   Trash2,
   Upload,
   Users,
+  Video,
   X,
 } from 'lucide-react';
 import { api } from '../utils/api';
 import { assetUrl, buildInvitationUrl, IS_STATIC_MODE } from '../utils/assets';
-import { decodeOrderSyncPayload, formatRupiah } from '../utils/orderSync';
+import {
+  buildClientPortalUrl,
+  decodeOrderSyncPayload,
+  formatRupiah,
+  SAMPLE_VIDEO_LOVESTORY_URL,
+} from '../utils/orderSync';
 import { THEME_LIST, getThemePreset } from '../data/themePresets';
-import { DEFAULT_LOVE_STORY, getPackageCapabilities } from '../data/packageRules';
 import { MomentaLogo } from '../components/MomentaLogo';
 import type {
   BrandSettings,
@@ -43,9 +52,29 @@ import type {
   InvitationData,
   LoveStoryItem,
   OrderRecord,
-  PackageTier,
   RsvpEntry,
 } from '../types';
+
+const DEFAULT_LOVE_STORY: LoveStoryItem[] = [
+  {
+    year: '2022',
+    title: 'Pertama Bertemu',
+    story:
+      'Semua berawal dari pertemuan sederhana yang tak disangka membawa percakapan panjang dan rasa nyaman yang terus tumbuh.',
+  },
+  {
+    year: '2025',
+    title: 'Menjalin Komitmen',
+    story:
+      'Setelah saling mengenal dan menguatkan di berbagai fase kehidupan, kami memantapkan hati bersama restu kedua keluarga besar.',
+  },
+  {
+    year: '2027',
+    title: 'Menuju Hari Bahagia',
+    story:
+      'Dengan penuh rasa syukur, kami siap melangkah ke babak baru membangun keluarga sakinah, mawaddah, dan warahmah.',
+  },
+];
 
 type AdminTab = 'orders' | 'invitations' | 'guests' | 'rsvps' | 'brand';
 
@@ -70,14 +99,16 @@ function createEmptyInvitationDraft(): Partial<InvitationData> {
   return {
     slug: '',
     themeId: 'sage-classic',
-    packageTier: 'gold',
     eventType: 'wedding',
     isDemo: false,
-    showGallery: true,
-    showInstagram: true,
-    showCalendar: true,
+    paymentStatus: 'Menunggu Pembayaran',
     enableLoveStory: false,
     loveStory: DEFAULT_LOVE_STORY,
+    enableVirtualPhotobooth: false,
+    enableGuestDrive: false,
+    guestDriveUrl: '',
+    enableVideoLoveStory: false,
+    videoLoveStoryUrl: '',
     coverSubtitleTop: 'The Wedding Of',
     coverSubtitleTagline: 'We invited you to celebrate our wedding',
     coupleTitle: '',
@@ -460,7 +491,16 @@ export const AdminPage: React.FC = () => {
     try {
       const updated = await api.updateOrder(order.id, { status });
       setOrders((prev) => prev.map((o) => (o.id === order.id ? updated : o)));
-      showToast(`Status pesanan ${order.orderCode} diubah menjadi ${status}`);
+      setInvitations((prev) =>
+        prev.map((inv) =>
+          inv.slug === order.invitationSlug ? { ...inv, paymentStatus: status } : inv
+        )
+      );
+      showToast(
+        status === 'Lunas' || status === 'Selesai'
+          ? `Status ${order.orderCode} LUNAS — Link Generator Tamu & Rekap RSVP klien kini AKTIF!`
+          : `Status pesanan ${order.orderCode} diubah menjadi ${status}`
+      );
     } catch {
       showToast('Gagal memperbarui status pesanan');
     }
@@ -561,21 +601,35 @@ export const AdminPage: React.FC = () => {
     });
   };
 
-  const handleApplyPackagePreset = (tier: PackageTier) => {
-    const caps = getPackageCapabilities(tier);
-    setDraft((prev) => ({
-      ...prev,
-      packageTier: tier,
-      showGallery: caps.allowGallery,
-      showInstagram: caps.allowInstagram,
-      showCalendar: caps.allowCalendar,
-      enableGift: caps.allowGift ? Boolean(prev.enableGift) : false,
-      enableLoveStory: caps.allowLoveStory,
-      loveStory:
-        caps.allowLoveStory && (!prev.loveStory || prev.loveStory.length === 0)
-          ? DEFAULT_LOVE_STORY
-          : prev.loveStory,
-    }));
+  const buildLunasClientWaLink = (
+    coupleTitle: string,
+    slug: string,
+    customerWhatsapp?: string
+  ) => {
+    const inviteUrl = buildInvitationUrl(slug);
+    const guestPortalUrl = buildClientPortalUrl(slug, 'tamu', true);
+    const rsvpPortalUrl = buildClientPortalUrl(slug, 'rsvp', true);
+    const msg = [
+      `Halo Kak! Pembayaran undangan digital *${coupleTitle}* telah dikonfirmasi *LUNAS* oleh Admin ${settings?.shortName || 'Momenta Photobooth'} ✅`,
+      ``,
+      `Berikut tautan lengkap untuk acara Kakak:`,
+      ``,
+      `1. *Link Undangan Digital:*`,
+      inviteUrl,
+      ``,
+      `2. *Link Generator Nama Tamu (+ Video Tutorial):*`,
+      guestPortalUrl,
+      ``,
+      `3. *Link Rekap RSVP & Buku Ucapan Tamu:*`,
+      rsvpPortalUrl,
+      ``,
+      `Jika ada revisi teks/foto silakan kabari kami ya Kak. Terima kasih!`,
+    ].join('\n');
+    const waClean = String(customerWhatsapp || '').replace(/[^0-9]/g, '');
+    const waNormalized = waClean.startsWith('0') ? `62${waClean.slice(1)}` : waClean;
+    return waNormalized
+      ? `https://wa.me/${waNormalized}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
   };
 
   // =========================================================================
@@ -823,103 +877,155 @@ export const AdminPage: React.FC = () => {
                 </div>
               ) : (
                 orders.map((order) => {
-                  const waClean = order.customerWhatsapp.replace(/[^0-9]/g, '');
-                  const waNormalized = waClean.startsWith('0') ? `62${waClean.slice(1)}` : waClean;
+                  const isLunas = order.status === 'Lunas' || order.status === 'Selesai';
+                  const guestPortalUrl = buildClientPortalUrl(order.invitationSlug, 'tamu', true);
+                  const rsvpPortalUrl = buildClientPortalUrl(order.invitationSlug, 'rsvp', true);
+                  const coupleTitle = order.invitationDraft?.coupleTitle || order.customerName;
+
                   return (
                     <div
                       key={order.id}
-                      className="flex flex-col gap-4 p-4 transition hover:bg-[#FAF8F4] sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                      className="space-y-3 p-4 transition hover:bg-[#FAF8F4] sm:p-5"
                     >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-jakarta rounded-full bg-[#1E2421] px-2.5 py-0.5 text-[11px] font-bold text-[#DFC38D]">
-                            {order.orderCode}
-                          </span>
-                          <h3 className="font-cormorant text-[22px] font-bold text-[#1E2421]">
-                            {order.invitationDraft?.coupleTitle || order.customerName}
-                          </h3>
-                          <span className="font-jakarta rounded-full bg-[#FAF6EE] px-2.5 py-0.5 text-[11px] font-semibold text-[#8E6F3A] ring-1 ring-[#C9A96E]/40">
-                            {order.themeName} • {order.packageName}
-                          </span>
-                        </div>
-                        <p className="font-jakarta text-xs text-[#5C625E]">
-                          Pemesan: <strong>{order.customerName}</strong> ({order.customerWhatsapp}) •
-                          Transfer: <strong>{order.selectedBank}</strong> • Tagihan:{' '}
-                          <strong className="text-[#1E2421]">{formatRupiah(order.totalPrice)}</strong>
-                        </p>
-                        {order.notes && (
-                          <p className="font-jakarta text-xs italic text-[#7A7E7B]">
-                            Catatan: “{order.notes}”
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-jakarta rounded-full bg-[#1E2421] px-2.5 py-0.5 text-[11px] font-bold text-[#DFC38D]">
+                              {order.orderCode}
+                            </span>
+                            <h3 className="font-cormorant text-[22px] font-bold text-[#1E2421]">
+                              {coupleTitle}
+                            </h3>
+                            <span className="font-jakarta rounded-full bg-[#FAF6EE] px-2.5 py-0.5 text-[11px] font-semibold text-[#8E6F3A] ring-1 ring-[#C9A96E]/40">
+                              {order.themeName}
+                            </span>
+                          </div>
+                          <p className="font-jakarta text-xs text-[#5C625E]">
+                            Pemesan: <strong>{order.customerName}</strong> ({order.customerWhatsapp}) •
+                            Transfer: <strong>{order.selectedBank}</strong> • Total:{' '}
+                            <strong className="text-[#1E2421]">{formatRupiah(order.totalPrice)}</strong>
                           </p>
-                        )}
-                        <p className="font-jakarta text-[11px] text-[#949895]">
-                          {new Date(order.createdAt).toLocaleString('id-ID')} • Link: /u/
-                          {order.invitationSlug}
-                        </p>
-                      </div>
+                          {order.selectedAddonNames?.length > 0 && (
+                            <p className="font-jakarta text-[11px] font-medium text-[#8E6F3A]">
+                              Tambahan: {order.selectedAddonNames.join(' • ')}
+                            </p>
+                          )}
+                          {order.notes && (
+                            <p className="font-jakarta text-xs italic text-[#7A7E7B]">
+                              Catatan: “{order.notes}”
+                            </p>
+                          )}
+                          <p className="font-jakarta text-[11px] text-[#949895]">
+                            {new Date(order.createdAt).toLocaleString('id-ID')} • Link: /u/
+                            {order.invitationSlug}
+                          </p>
+                        </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        <select
-                          value={order.status}
-                          onChange={(e) =>
-                            handleUpdateOrderStatus(
-                              order,
-                              e.target.value as OrderRecord['status']
-                            )
-                          }
-                          className={`font-jakarta cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold outline-none ${
-                            order.status === 'Selesai'
-                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                              : order.status === 'Lunas'
-                              ? 'border-blue-200 bg-blue-50 text-blue-700'
-                              : 'border-amber-200 bg-amber-50 text-amber-800'
-                          }`}
-                        >
-                          <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
-                          <option value="Lunas">Lunas</option>
-                          <option value="Selesai">Selesai</option>
-                        </select>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={order.status}
+                            onChange={(e) =>
+                              handleUpdateOrderStatus(
+                                order,
+                                e.target.value as OrderRecord['status']
+                              )
+                            }
+                            className={`font-jakarta cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold outline-none ${
+                              order.status === 'Selesai'
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                : order.status === 'Lunas'
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                                : 'border-amber-200 bg-amber-50 text-amber-800'
+                            }`}
+                          >
+                            <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+                            <option value="Lunas">Lunas (Aktifkan Portal Klien)</option>
+                            <option value="Selesai">Selesai</option>
+                          </select>
 
-                        <button
-                          type="button"
-                          onClick={() => openOrderInClientEditor(order)}
-                          className="font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1E2421] px-3 py-1.5 text-xs font-semibold text-[#F6EFE2] hover:bg-[#2F3934]"
-                        >
-                          <Edit3 className="h-3.5 w-3.5 text-[#D9BC84]" />
-                          Edit Undangan Klien
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => openOrderInClientEditor(order)}
+                            className="font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1E2421] px-3 py-1.5 text-xs font-semibold text-[#F6EFE2] hover:bg-[#2F3934]"
+                          >
+                            <Edit3 className="h-3.5 w-3.5 text-[#D9BC84]" />
+                            Edit Undangan Klien
+                          </button>
 
-                        <a
-                          href={buildInvitationUrl(order.invitationSlug)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-jakarta inline-flex items-center gap-1 rounded-lg border border-[#DFD7C8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1E2421] hover:bg-[#FAF8F4]"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          Buka
-                        </a>
-
-                        {waNormalized && (
                           <a
-                            href={`https://wa.me/${waNormalized}`}
+                            href={buildInvitationUrl(order.invitationSlug)}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                            className="font-jakarta inline-flex items-center gap-1 rounded-lg border border-[#DFD7C8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1E2421] hover:bg-[#FAF8F4]"
                           >
-                            <MessageCircle className="h-3.5 w-3.5" />
-                            WA
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            Buka
                           </a>
-                        )}
 
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteOrder(order)}
-                          className="cursor-pointer rounded-lg p-1.5 text-neutral-400 hover:bg-red-50 hover:text-red-600"
-                          title="Hapus catatan pesanan"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteOrder(order)}
+                            className="cursor-pointer rounded-lg p-1.5 text-neutral-400 hover:bg-red-50 hover:text-red-600"
+                            title="Hapus catatan pesanan"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
                       </div>
+
+                      {/* Portal Klien Lunas Bar */}
+                      {isLunas ? (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/75 px-3.5 py-2.5">
+                          <span className="font-jakarta inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                            <CheckCircle2 className="h-4 w-4" />
+                            Lunas — Link Khusus Klien Aktif:
+                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => copyText(`ord-tamu-${order.id}`, guestPortalUrl)}
+                              className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                            >
+                              {copiedKey === `ord-tamu-${order.id}` ? (
+                                <Check className="h-3 w-3" />
+                              ) : (
+                                <Link2 className="h-3 w-3" />
+                              )}
+                              Salin Link Generator Tamu
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => copyText(`ord-rsvp-${order.id}`, rsvpPortalUrl)}
+                              className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                            >
+                              {copiedKey === `ord-rsvp-${order.id}` ? (
+                                <Check className="h-3 w-3" />
+                              ) : (
+                                <MessageSquareHeart className="h-3 w-3" />
+                              )}
+                              Salin Link RSVP
+                            </button>
+                            <a
+                              href={buildLunasClientWaLink(
+                                coupleTitle,
+                                order.invitationSlug,
+                                order.customerWhatsapp
+                              )}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              Kirim Semua Link ke WA Klien
+                            </a>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="font-jakarta flex items-center gap-1.5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2 text-[11px] text-amber-900">
+                          <Lock className="h-3.5 w-3.5 shrink-0" />
+                          Ubah status ke <strong>Lunas</strong> untuk membuka &amp; mengirim Link Generator Nama Tamu (+ Video Tutorial) dan Link Rekap RSVP kepada klien.
+                        </div>
+                      )}
                     </div>
                   );
                 })
@@ -1002,14 +1108,12 @@ export const AdminPage: React.FC = () => {
                             </span>
                             <span
                               className={`font-jakarta rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                                inv.packageTier === 'platinum'
-                                  ? 'bg-[#C9A96E]/25 text-[#6F5220]'
-                                  : inv.packageTier === 'silver'
-                                  ? 'bg-neutral-200/80 text-neutral-700'
-                                  : 'bg-emerald-50 text-emerald-700'
+                                inv.paymentStatus === 'Lunas' || inv.paymentStatus === 'Selesai'
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : 'bg-amber-50 text-amber-700'
                               }`}
                             >
-                              {inv.packageTier || 'gold'}
+                              {inv.paymentStatus || (inv.isDemo ? 'Lunas' : 'Menunggu Pembayaran')}
                             </span>
                           </div>
                           <p className="font-jakarta mt-0.5 text-xs text-[#7A7E7B]">
@@ -1029,17 +1133,32 @@ export const AdminPage: React.FC = () => {
                           <ExternalLink className="h-3.5 w-3.5" />
                           Buka
                         </a>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedGuestSlug(inv.slug);
-                            setActiveTab('guests');
-                          }}
-                          className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#FAF6EE] px-2.5 py-1.5 text-xs font-semibold text-[#8E6F3A] ring-1 ring-[#C9A96E]/40 hover:bg-[#F3E9D4]"
-                        >
-                          <Link2 className="h-3.5 w-3.5" />
-                          Link Tamu
-                        </button>
+                        {(inv.paymentStatus === 'Lunas' ||
+                          inv.paymentStatus === 'Selesai' ||
+                          inv.isDemo) && (
+                          <>
+                            <a
+                              href={buildClientPortalUrl(inv.slug, 'tamu', true)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"
+                              title="Portal Generator Tamu + Tutorial Klien"
+                            >
+                              <Link2 className="h-3.5 w-3.5" />
+                              Portal Tamu
+                            </a>
+                            <a
+                              href={buildClientPortalUrl(inv.slug, 'rsvp', true)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"
+                              title="Portal Rekap RSVP Klien"
+                            >
+                              <MessageSquareHeart className="h-3.5 w-3.5" />
+                              Portal RSVP
+                            </a>
+                          </>
+                        )}
                         <button
                           type="button"
                           onClick={() => openEditModal(inv)}
@@ -1451,45 +1570,90 @@ export const AdminPage: React.FC = () => {
                   ))}
                 </div>
 
-                {/* Pricing Packages Editor */}
-                <div className="space-y-2.5 rounded-xl border border-[#DFD7C8] bg-[#FAF8F4] p-4">
+                {/* Flat Base Price & 3 Add-ons Editor */}
+                <div className="space-y-3 rounded-xl border border-[#DFD7C8] bg-[#FAF8F4] p-4">
                   <h3 className="font-jakarta text-xs font-bold uppercase tracking-wider text-[#8E6F3A]">
-                    Daftar Harga Paket
+                    Harga Flat &amp; 3 Opsi Tambahan (Add-ons)
                   </h3>
-                  {(settingsDraft.packages || []).map((pkg, idx) => (
-                    <div key={pkg.id} className="grid grid-cols-12 gap-2">
-                      <input
-                        type="text"
-                        value={pkg.name}
-                        onChange={(e) => {
-                          const next = [...settingsDraft.packages];
-                          next[idx] = { ...next[idx], name: e.target.value };
-                          setSettingsDraft({ ...settingsDraft, packages: next });
-                        }}
-                        className="font-jakarta col-span-4 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1.5 text-xs font-semibold"
-                      />
-                      <input
-                        type="number"
-                        value={pkg.price}
-                        onChange={(e) => {
-                          const next = [...settingsDraft.packages];
-                          next[idx] = { ...next[idx], price: Number(e.target.value || 0) };
-                          setSettingsDraft({ ...settingsDraft, packages: next });
-                        }}
-                        className="font-jakarta col-span-4 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1.5 text-xs"
-                      />
-                      <input
-                        type="text"
-                        value={pkg.duration}
-                        onChange={(e) => {
-                          const next = [...settingsDraft.packages];
-                          next[idx] = { ...next[idx], duration: e.target.value };
-                          setSettingsDraft({ ...settingsDraft, packages: next });
-                        }}
-                        className="font-jakarta col-span-4 rounded-lg border border-[#DED6C7] bg-white px-2.5 py-1.5 text-xs"
-                      />
+                  <div>
+                    <label className="font-jakarta mb-1 block text-[11px] font-semibold text-[#4E5450]">
+                      Harga Dasar Semua Tema (Rp)
+                    </label>
+                    <input
+                      type="number"
+                      value={settingsDraft.basePrice ?? 100000}
+                      onChange={(e) =>
+                        setSettingsDraft({
+                          ...settingsDraft,
+                          basePrice: Number(e.target.value || 0),
+                        })
+                      }
+                      className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-sm font-bold"
+                    />
+                  </div>
+
+                  {(settingsDraft.addons || []).map((addon, idx) => (
+                    <div
+                      key={addon.id}
+                      className="space-y-1.5 rounded-lg border border-[#E5DDD0] bg-white p-2.5"
+                    >
+                      <div className="grid grid-cols-12 gap-2">
+                        <input
+                          type="text"
+                          value={addon.name}
+                          onChange={(e) => {
+                            const next = [...settingsDraft.addons];
+                            next[idx] = { ...next[idx], name: e.target.value };
+                            setSettingsDraft({ ...settingsDraft, addons: next });
+                          }}
+                          className="font-jakarta col-span-7 rounded-lg border border-[#DED6C7] px-2.5 py-1.5 text-xs font-semibold"
+                        />
+                        <input
+                          type="number"
+                          value={addon.price}
+                          onChange={(e) => {
+                            const next = [...settingsDraft.addons];
+                            next[idx] = { ...next[idx], price: Number(e.target.value || 0) };
+                            setSettingsDraft({ ...settingsDraft, addons: next });
+                          }}
+                          className="font-jakarta col-span-5 rounded-lg border border-[#DED6C7] px-2.5 py-1.5 text-xs font-bold"
+                        />
+                      </div>
+                      {addon.id === 'video-lovestory' && (
+                        <input
+                          type="url"
+                          placeholder="URL Contoh Video Love Story (Google Drive / YouTube)"
+                          value={addon.sampleUrl || ''}
+                          onChange={(e) => {
+                            const next = [...settingsDraft.addons];
+                            next[idx] = { ...next[idx], sampleUrl: e.target.value };
+                            setSettingsDraft({ ...settingsDraft, addons: next });
+                          }}
+                          className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-2.5 py-1.5 text-[11px]"
+                        />
+                      )}
                     </div>
                   ))}
+                </div>
+
+                {/* Video Tutorial Generator Tamu URL */}
+                <div className="rounded-xl border border-[#DFD7C8] bg-[#FAF8F4] p-4">
+                  <label className="font-jakarta mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#8E6F3A]">
+                    <Video className="h-3.5 w-3.5" />
+                    Link Video Tutorial Generator Link Tamu (Opsional)
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://drive.google.com/file/d/... atau YouTube (kosongkan = pakai panduan visual bawaan)"
+                    value={settingsDraft.guestTutorialVideoUrl || ''}
+                    onChange={(e) =>
+                      setSettingsDraft({
+                        ...settingsDraft,
+                        guestTutorialVideoUrl: e.target.value,
+                      })
+                    }
+                    className="font-jakarta mt-1.5 w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-xs"
+                  />
                 </div>
 
                 <button
@@ -1605,57 +1769,101 @@ export const AdminPage: React.FC = () => {
                   1. Pilih Tema &amp; URL Undangan
                 </h3>
 
-                {/* Package Tier Selector inside Admin Modal */}
-                <div className="rounded-lg border border-[#DFD7C8] bg-white p-3">
+                {/* Payment Status & 3 Add-ons Controls inside Admin Modal */}
+                <div className="space-y-3 rounded-lg border border-[#DFD7C8] bg-white p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-jakarta text-xs font-bold text-[#1E2421]">
-                      Paket Undangan (Otomatis Mengatur Fitur):
+                      Status Pembayaran (Membuka Portal Generator Tamu &amp; RSVP Klien):
                     </span>
-                    <div className="flex gap-1.5">
-                      {(['silver', 'gold', 'platinum'] as const).map((tier) => (
-                        <button
-                          key={tier}
-                          type="button"
-                          onClick={() => handleApplyPackagePreset(tier)}
-                          className={`font-jakarta cursor-pointer rounded-lg px-3 py-1 text-xs font-bold uppercase transition ${
-                            (draft.packageTier || 'gold') === tier
-                              ? 'bg-[#1E2421] text-[#DFC38D]'
-                              : 'bg-[#F4F0E8] text-[#5C625E] hover:bg-[#E7E0D3]'
-                          }`}
-                        >
-                          {tier}
-                        </button>
-                      ))}
-                    </div>
+                    <select
+                      value={draft.paymentStatus || 'Menunggu Pembayaran'}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          paymentStatus: e.target.value as InvitationData['paymentStatus'],
+                        })
+                      }
+                      className="font-jakarta rounded-lg border border-[#DED6C7] bg-[#FAF8F4] px-3 py-1.5 text-xs font-bold text-[#1E2421]"
+                    >
+                      <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+                      <option value="Lunas">Lunas (Aktifkan Portal Klien)</option>
+                      <option value="Selesai">Selesai</option>
+                    </select>
                   </div>
-                  <div className="mt-2.5 flex flex-wrap gap-4 text-xs text-[#4E5450]">
-                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
+
+                  <div className="space-y-2 border-t border-[#EFE9DD] pt-2.5">
+                    <p className="font-jakarta text-[11px] font-bold uppercase tracking-wider text-[#8E6F3A]">
+                      Opsi Tambahan (Add-ons) Aktif di Undangan Ini:
+                    </p>
+                    <label className="font-jakarta flex cursor-pointer items-center gap-2 text-xs font-medium text-[#1E2421]">
                       <input
                         type="checkbox"
-                        checked={draft.showGallery !== false}
-                        onChange={(e) => setDraft({ ...draft, showGallery: e.target.checked })}
+                        checked={Boolean(draft.enableVirtualPhotobooth)}
+                        onChange={(e) =>
+                          setDraft({ ...draft, enableVirtualPhotobooth: e.target.checked })
+                        }
                         className="accent-[#1E2421]"
                       />
-                      Galeri Foto HD
+                      <Camera className="h-3.5 w-3.5 text-[#9A7B48]" />
+                      + Virtual Photobooth (50k)
                     </label>
-                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
-                      <input
-                        type="checkbox"
-                        checked={draft.showInstagram !== false}
-                        onChange={(e) => setDraft({ ...draft, showInstagram: e.target.checked })}
-                        className="accent-[#1E2421]"
-                      />
-                      Link Instagram
-                    </label>
-                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
-                      <input
-                        type="checkbox"
-                        checked={draft.showCalendar !== false}
-                        onChange={(e) => setDraft({ ...draft, showCalendar: e.target.checked })}
-                        className="accent-[#1E2421]"
-                      />
-                      Google Calendar
-                    </label>
+
+                    <div className="space-y-1.5">
+                      <label className="font-jakarta flex cursor-pointer items-center gap-2 text-xs font-medium text-[#1E2421]">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(draft.enableGuestDrive)}
+                          onChange={(e) =>
+                            setDraft({ ...draft, enableGuestDrive: e.target.checked })
+                          }
+                          className="accent-[#1E2421]"
+                        />
+                        <FolderUp className="h-3.5 w-3.5 text-[#9A7B48]" />
+                        + Galeri Drive Foto dari HP Tamu (50k)
+                      </label>
+                      {draft.enableGuestDrive && (
+                        <input
+                          type="url"
+                          placeholder="Tempel link folder Google Drive upload tamu (https://drive.google.com/...)"
+                          value={draft.guestDriveUrl || ''}
+                          onChange={(e) => setDraft({ ...draft, guestDriveUrl: e.target.value })}
+                          className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-1.5 text-xs"
+                        />
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="font-jakarta flex cursor-pointer items-center gap-2 text-xs font-medium text-[#1E2421]">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(draft.enableVideoLoveStory)}
+                          onChange={(e) =>
+                            setDraft({
+                              ...draft,
+                              enableVideoLoveStory: e.target.checked,
+                              videoLoveStoryUrl:
+                                e.target.checked && !draft.videoLoveStoryUrl
+                                  ? SAMPLE_VIDEO_LOVESTORY_URL
+                                  : draft.videoLoveStoryUrl,
+                            })
+                          }
+                          className="accent-[#1E2421]"
+                        />
+                        <Film className="h-3.5 w-3.5 text-[#9A7B48]" />
+                        + Video Love Story (35k)
+                      </label>
+                      {draft.enableVideoLoveStory && (
+                        <input
+                          type="url"
+                          placeholder="Tempel link video Google Drive / YouTube..."
+                          value={draft.videoLoveStoryUrl || ''}
+                          onChange={(e) =>
+                            setDraft({ ...draft, videoLoveStoryUrl: e.target.value })
+                          }
+                          className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-1.5 text-xs"
+                        />
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -1760,57 +1968,101 @@ export const AdminPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Package Tier Selector inside Admin Modal */}
-                <div className="rounded-lg border border-[#DFD7C8] bg-white p-3">
+                {/* Payment Status & 3 Add-ons Controls inside Admin Modal */}
+                <div className="space-y-3 rounded-lg border border-[#DFD7C8] bg-white p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-jakarta text-xs font-bold text-[#1E2421]">
-                      Paket Undangan (Otomatis Mengatur Fitur):
+                      Status Pembayaran (Membuka Portal Generator Tamu &amp; RSVP Klien):
                     </span>
-                    <div className="flex gap-1.5">
-                      {(['silver', 'gold', 'platinum'] as const).map((tier) => (
-                        <button
-                          key={tier}
-                          type="button"
-                          onClick={() => handleApplyPackagePreset(tier)}
-                          className={`font-jakarta cursor-pointer rounded-lg px-3 py-1 text-xs font-bold uppercase transition ${
-                            (draft.packageTier || 'gold') === tier
-                              ? 'bg-[#1E2421] text-[#DFC38D]'
-                              : 'bg-[#F4F0E8] text-[#5C625E] hover:bg-[#E7E0D3]'
-                          }`}
-                        >
-                          {tier}
-                        </button>
-                      ))}
-                    </div>
+                    <select
+                      value={draft.paymentStatus || 'Menunggu Pembayaran'}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          paymentStatus: e.target.value as InvitationData['paymentStatus'],
+                        })
+                      }
+                      className="font-jakarta rounded-lg border border-[#DED6C7] bg-[#FAF8F4] px-3 py-1.5 text-xs font-bold text-[#1E2421]"
+                    >
+                      <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+                      <option value="Lunas">Lunas (Aktifkan Portal Klien)</option>
+                      <option value="Selesai">Selesai</option>
+                    </select>
                   </div>
-                  <div className="mt-2.5 flex flex-wrap gap-4 text-xs text-[#4E5450]">
-                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
+
+                  <div className="space-y-2 border-t border-[#EFE9DD] pt-2.5">
+                    <p className="font-jakarta text-[11px] font-bold uppercase tracking-wider text-[#8E6F3A]">
+                      Opsi Tambahan (Add-ons) Aktif di Undangan Ini:
+                    </p>
+                    <label className="font-jakarta flex cursor-pointer items-center gap-2 text-xs font-medium text-[#1E2421]">
                       <input
                         type="checkbox"
-                        checked={draft.showGallery !== false}
-                        onChange={(e) => setDraft({ ...draft, showGallery: e.target.checked })}
+                        checked={Boolean(draft.enableVirtualPhotobooth)}
+                        onChange={(e) =>
+                          setDraft({ ...draft, enableVirtualPhotobooth: e.target.checked })
+                        }
                         className="accent-[#1E2421]"
                       />
-                      Galeri Foto HD
+                      <Camera className="h-3.5 w-3.5 text-[#9A7B48]" />
+                      + Virtual Photobooth (50k)
                     </label>
-                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
-                      <input
-                        type="checkbox"
-                        checked={draft.showInstagram !== false}
-                        onChange={(e) => setDraft({ ...draft, showInstagram: e.target.checked })}
-                        className="accent-[#1E2421]"
-                      />
-                      Link Instagram
-                    </label>
-                    <label className="font-jakarta flex cursor-pointer items-center gap-1.5">
-                      <input
-                        type="checkbox"
-                        checked={draft.showCalendar !== false}
-                        onChange={(e) => setDraft({ ...draft, showCalendar: e.target.checked })}
-                        className="accent-[#1E2421]"
-                      />
-                      Google Calendar
-                    </label>
+
+                    <div className="space-y-1.5">
+                      <label className="font-jakarta flex cursor-pointer items-center gap-2 text-xs font-medium text-[#1E2421]">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(draft.enableGuestDrive)}
+                          onChange={(e) =>
+                            setDraft({ ...draft, enableGuestDrive: e.target.checked })
+                          }
+                          className="accent-[#1E2421]"
+                        />
+                        <FolderUp className="h-3.5 w-3.5 text-[#9A7B48]" />
+                        + Galeri Drive Foto dari HP Tamu (50k)
+                      </label>
+                      {draft.enableGuestDrive && (
+                        <input
+                          type="url"
+                          placeholder="Tempel link folder Google Drive upload tamu (https://drive.google.com/...)"
+                          value={draft.guestDriveUrl || ''}
+                          onChange={(e) => setDraft({ ...draft, guestDriveUrl: e.target.value })}
+                          className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-1.5 text-xs"
+                        />
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="font-jakarta flex cursor-pointer items-center gap-2 text-xs font-medium text-[#1E2421]">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(draft.enableVideoLoveStory)}
+                          onChange={(e) =>
+                            setDraft({
+                              ...draft,
+                              enableVideoLoveStory: e.target.checked,
+                              videoLoveStoryUrl:
+                                e.target.checked && !draft.videoLoveStoryUrl
+                                  ? SAMPLE_VIDEO_LOVESTORY_URL
+                                  : draft.videoLoveStoryUrl,
+                            })
+                          }
+                          className="accent-[#1E2421]"
+                        />
+                        <Film className="h-3.5 w-3.5 text-[#9A7B48]" />
+                        + Video Love Story (35k)
+                      </label>
+                      {draft.enableVideoLoveStory && (
+                        <input
+                          type="url"
+                          placeholder="Tempel link video Google Drive / YouTube..."
+                          value={draft.videoLoveStoryUrl || ''}
+                          onChange={(e) =>
+                            setDraft({ ...draft, videoLoveStoryUrl: e.target.value })
+                          }
+                          className="font-jakarta w-full rounded-lg border border-[#DED6C7] px-3 py-1.5 text-xs"
+                        />
+                      )}
+                    </div>
                   </div>
                 </div>
 

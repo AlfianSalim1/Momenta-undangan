@@ -8,47 +8,31 @@ export interface StaticStoreData {
   orders: OrderRecord[];
 }
 
-export const DEFAULT_PACKAGES = [
+export const DEFAULT_BASE_PRICE = 100000;
+
+export const DEFAULT_ADDONS = [
   {
-    id: 'silver',
-    name: 'Paket Silver',
-    price: 59000,
-    duration: 'Aktif 6 Bulan',
-    features: [
-      'Tema Reguler (Wedding / Non Wedding)',
-      'Unlimited Nama Tamu Personal (?to=)',
-      'Profil Mempelai, Countdown & Google Maps',
-      'RSVP & Buku Ucapan Tamu',
-      'Musik Instrumen Bawaan • Revisi 1x',
-    ],
+    id: 'virtual-photobooth' as const,
+    name: 'Virtual Photobooth',
+    price: 50000,
+    description:
+      'Tamu bisa berfoto selfie atau unggah foto langsung di dalam undangan dengan bingkai eksklusif Momenta Photobooth & nama pasangan, lalu unduh ke HP.',
   },
   {
-    id: 'gold',
-    name: 'Paket Gold',
-    price: 109000,
-    badge: 'Best Seller',
-    duration: 'Aktif 1 Tahun',
-    features: [
-      'Semua Fitur Silver + Bebas Tema Animasi',
-      'Galeri Foto HD (hingga 8 foto) + Lightbox',
-      'Amplop Digital (Salin No. Rekening)',
-      'Link Instagram & Pengingat Google Calendar',
-      'Request Lagu MP3 Sendiri • Revisi 3x',
-    ],
+    id: 'guest-drive' as const,
+    name: 'Galeri Drive Foto dari HP Tamu',
+    price: 50000,
+    description:
+      'Tamu dapat mengunggah foto momen candid langsung dari HP mereka ke folder Google Drive acara pengantin secara praktis.',
   },
   {
-    id: 'platinum',
-    name: 'Paket Platinum',
-    price: 159000,
-    badge: 'VIP Exclusive',
-    duration: 'Aktif Selamanya',
-    features: [
-      'Semua Fitur Gold + Galeri Foto hingga 15+ Foto',
-      'Section Kisah Cinta (Love Story Timeline)',
-      'Export Rekap Tamu RSVP (Excel / CSV)',
-      'Prioritas Express & Revisi Sepuasnya',
-      'Bonus Voucher Diskon Momenta Photobooth',
-    ],
+    id: 'video-lovestory' as const,
+    name: 'Video Love Story',
+    price: 35000,
+    description:
+      'Video animasi / cinematic kisah cinta pasangan yang dapat diputar langsung di dalam halaman undangan digital.',
+    sampleUrl:
+      'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk',
   },
 ];
 
@@ -59,7 +43,7 @@ export const DEFAULT_PAYMENT_ACCOUNTS = [
   { bank: 'DANA / E-Wallet', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
 ];
 
-const STORAGE_KEY = 'momenta_invitation_static_store_v2';
+const STORAGE_KEY = 'momenta_invitation_static_store_v3';
 
 function createSeedStore(): StaticStoreData {
   const now = Date.now();
@@ -77,8 +61,10 @@ function createSeedStore(): StaticStoreData {
       'Halo Momenta Photobooth, saya tertarik memesan undangan digital tema {themeName} ({demoLabel}). Mohon info harga & cara pemesanannya ya!',
     guestShareTemplate:
       'Kepada Yth.\nBapak/Ibu/Saudara/i {guestName}\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara bahagia kami:\n\n*{coupleTitle}*\n{eventDate}\n\nInfo lengkap & konfirmasi kehadiran dapat diakses melalui tautan berikut:\n{inviteUrl}\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nTerima kasih.',
-    packages: DEFAULT_PACKAGES,
+    basePrice: DEFAULT_BASE_PRICE,
+    addons: DEFAULT_ADDONS,
     paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS,
+    guestTutorialVideoUrl: '',
   };
 
   const defaultGallery = [
@@ -154,19 +140,21 @@ function createSeedStore(): StaticStoreData {
     groomPhoto?: string;
     enableGift?: boolean;
     gifts?: { bank: string; accountNumber: string; accountHolder: string }[];
-    packageTier?: 'silver' | 'gold' | 'platinum';
-    showGallery?: boolean;
-    showInstagram?: boolean;
-    showCalendar?: boolean;
+    paymentStatus?: 'Menunggu Pembayaran' | 'Lunas' | 'Selesai';
     enableLoveStory?: boolean;
     loveStory?: { year: string; title: string; story: string }[];
+    enableVirtualPhotobooth?: boolean;
+    enableGuestDrive?: boolean;
+    guestDriveUrl?: string;
+    enableVideoLoveStory?: boolean;
+    videoLoveStoryUrl?: string;
   }): InvitationData => ({
     id: cfg.id,
     slug: cfg.slug,
     themeId: cfg.themeId,
-    packageTier: cfg.packageTier || 'gold',
     eventType: 'wedding',
     isDemo: true,
+    paymentStatus: cfg.paymentStatus || 'Lunas',
     coverSubtitleTop: 'The Wedding Of',
     coverSubtitleTagline: 'We invited you to celebrate our wedding',
     coupleTitle: cfg.coupleTitle,
@@ -215,11 +203,13 @@ function createSeedStore(): StaticStoreData {
     ],
     coverSlides: cfg.coverSlides || defaultCoverSlides,
     gallery: cfg.gallery || defaultGallery,
-    showGallery: cfg.showGallery !== undefined ? cfg.showGallery : cfg.packageTier !== 'silver',
-    showInstagram: cfg.showInstagram !== undefined ? cfg.showInstagram : cfg.packageTier !== 'silver',
-    showCalendar: cfg.showCalendar !== undefined ? cfg.showCalendar : cfg.packageTier !== 'silver',
     enableLoveStory: Boolean(cfg.enableLoveStory),
     loveStory: cfg.loveStory || [],
+    enableVirtualPhotobooth: Boolean(cfg.enableVirtualPhotobooth),
+    enableGuestDrive: Boolean(cfg.enableGuestDrive),
+    guestDriveUrl: cfg.guestDriveUrl || '',
+    enableVideoLoveStory: Boolean(cfg.enableVideoLoveStory),
+    videoLoveStoryUrl: cfg.videoLoveStoryUrl || '',
     verseText:
       '"Dan di antara tanda-tanda kekuasaan-Nya diciptakan-Nya untukmu pasangan hidup dari jenismu sendiri supaya kamu dapat ketenangan hati dan dijadikannya kasih sayang di antara kamu. Sesungguhnya yang demikian menjadi tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir".',
     verseRef: 'Q.S. Ar-Rum: 21',
@@ -250,8 +240,14 @@ function createSeedStore(): StaticStoreData {
       groomInstagram: 'rafipratama.id',
       akadTime: 'Pukul 10.00 WIB - Selesai',
       resepsiTime: 'Pukul 18.00 WIB - Selesai',
-      packageTier: 'platinum',
+      paymentStatus: 'Lunas',
       enableLoveStory: true,
+      enableVirtualPhotobooth: true,
+      enableGuestDrive: true,
+      guestDriveUrl: 'https://drive.google.com',
+      enableVideoLoveStory: true,
+      videoLoveStoryUrl:
+        'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk',
       loveStory: [
         {
           year: '2022',
@@ -386,10 +382,6 @@ function createSeedStore(): StaticStoreData {
       id: 'inv-dina-reza',
       slug: 'dina-reza',
       themeId: 'mocha-minimalist',
-      packageTier: 'silver',
-      showGallery: false,
-      showInstagram: false,
-      showCalendar: false,
       coupleTitle: 'Dina & Reza',
       eventDateDisplay: 'Sabtu, 06 November 2027',
       eventIsoDate: '2027-11-06T09:00:00+07:00',
@@ -751,14 +743,20 @@ export function readStaticStore(): StaticStoreData {
       const parsed = JSON.parse(raw) as StaticStoreData;
       if (parsed && Array.isArray(parsed.invitations) && Array.isArray(parsed.catalog)) {
         if (!Array.isArray(parsed.orders)) parsed.orders = [];
-        if (!Array.isArray(parsed.settings?.packages) || parsed.settings.packages.length === 0) {
-          parsed.settings = { ...parsed.settings, packages: DEFAULT_PACKAGES };
+        if (typeof parsed.settings?.basePrice !== 'number') {
+          parsed.settings = { ...parsed.settings, basePrice: DEFAULT_BASE_PRICE };
+        }
+        if (!Array.isArray(parsed.settings?.addons) || parsed.settings.addons.length === 0) {
+          parsed.settings = { ...parsed.settings, addons: DEFAULT_ADDONS };
         }
         if (
           !Array.isArray(parsed.settings?.paymentAccounts) ||
           parsed.settings.paymentAccounts.length === 0
         ) {
           parsed.settings = { ...parsed.settings, paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS };
+        }
+        if (typeof parsed.settings?.guestTutorialVideoUrl !== 'string') {
+          parsed.settings = { ...parsed.settings, guestTutorialVideoUrl: '' };
         }
         return parsed;
       }

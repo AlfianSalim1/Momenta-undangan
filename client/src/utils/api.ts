@@ -110,9 +110,9 @@ const staticApi = {
       id: makeId(),
       slug: cleanSlug,
       themeId: payload.themeId || 'sage-classic',
-      packageTier: payload.packageTier || 'gold',
       eventType: payload.eventType || 'wedding',
       isDemo: Boolean(payload.isDemo),
+      paymentStatus: payload.paymentStatus || 'Menunggu Pembayaran',
       coverSubtitleTop: payload.coverSubtitleTop || 'The Wedding Of',
       coverSubtitleTagline: payload.coverSubtitleTagline || 'We invited you to celebrate our wedding',
       coupleTitle: payload.coupleTitle || 'Mempelai Wanita & Pria',
@@ -140,11 +140,13 @@ const staticApi = {
       musicPreset: payload.musicPreset || 'romantic-piano',
       enableGift: Boolean(payload.enableGift),
       gifts: payload.gifts || [],
-      showGallery: payload.showGallery !== undefined ? Boolean(payload.showGallery) : payload.packageTier !== 'silver',
-      showInstagram: payload.showInstagram !== undefined ? Boolean(payload.showInstagram) : payload.packageTier !== 'silver',
-      showCalendar: payload.showCalendar !== undefined ? Boolean(payload.showCalendar) : payload.packageTier !== 'silver',
       enableLoveStory: Boolean(payload.enableLoveStory),
       loveStory: Array.isArray(payload.loveStory) ? payload.loveStory : [],
+      enableVirtualPhotobooth: Boolean(payload.enableVirtualPhotobooth),
+      enableGuestDrive: Boolean(payload.enableGuestDrive),
+      guestDriveUrl: payload.guestDriveUrl || '',
+      enableVideoLoveStory: Boolean(payload.enableVideoLoveStory),
+      videoLoveStoryUrl: payload.videoLoveStoryUrl || '',
       createdAt: now,
       updatedAt: now,
     };
@@ -260,8 +262,9 @@ const staticApi = {
     customerWhatsapp: string;
     themeId: string;
     themeName: string;
-    packageId: string;
-    packageName: string;
+    basePrice: number;
+    selectedAddonIds: string[];
+    selectedAddonNames: string[];
     totalPrice: number;
     selectedBank: string;
     notes: string;
@@ -285,9 +288,9 @@ const staticApi = {
       id: makeId(),
       slug: finalSlug,
       themeId: draft.themeId || payload.themeId || 'sage-classic',
-      packageTier: (draft.packageTier || payload.packageId || 'gold') as InvitationData['packageTier'],
       eventType: draft.eventType || 'wedding',
       isDemo: false,
+      paymentStatus: 'Menunggu Pembayaran',
       coverSubtitleTop: draft.coverSubtitleTop || 'The Wedding Of',
       coverSubtitleTagline: draft.coverSubtitleTagline || 'We invited you to celebrate our wedding',
       coupleTitle,
@@ -348,11 +351,13 @@ const staticApi = {
       musicPreset: draft.musicPreset || 'romantic-piano',
       enableGift: Boolean(draft.enableGift),
       gifts: Array.isArray(draft.gifts) ? draft.gifts : [],
-      showGallery: draft.showGallery !== undefined ? Boolean(draft.showGallery) : (draft.packageTier || payload.packageId) !== 'silver',
-      showInstagram: draft.showInstagram !== undefined ? Boolean(draft.showInstagram) : (draft.packageTier || payload.packageId) !== 'silver',
-      showCalendar: draft.showCalendar !== undefined ? Boolean(draft.showCalendar) : (draft.packageTier || payload.packageId) !== 'silver',
       enableLoveStory: Boolean(draft.enableLoveStory),
       loveStory: Array.isArray(draft.loveStory) ? draft.loveStory : [],
+      enableVirtualPhotobooth: Boolean(draft.enableVirtualPhotobooth),
+      enableGuestDrive: Boolean(draft.enableGuestDrive),
+      guestDriveUrl: draft.guestDriveUrl || '',
+      enableVideoLoveStory: Boolean(draft.enableVideoLoveStory),
+      videoLoveStoryUrl: draft.videoLoveStoryUrl || '',
       createdAt: now,
       updatedAt: now,
     };
@@ -364,8 +369,9 @@ const staticApi = {
       customerWhatsapp: payload.customerWhatsapp.trim(),
       themeId: newInv.themeId,
       themeName: payload.themeName,
-      packageId: payload.packageId,
-      packageName: payload.packageName,
+      basePrice: payload.basePrice,
+      selectedAddonIds: payload.selectedAddonIds,
+      selectedAddonNames: payload.selectedAddonNames,
       totalPrice: payload.totalPrice,
       selectedBank: payload.selectedBank,
       notes: payload.notes.trim(),
@@ -386,6 +392,10 @@ const staticApi = {
     const idx = store.orders.findIndex((o) => o.id === id);
     if (idx === -1) throw new Error('Pesanan tidak ditemukan');
     store.orders[idx] = { ...store.orders[idx], ...payload };
+    if (payload.status) {
+      const inv = store.invitations.find((i) => i.slug === store.orders[idx].invitationSlug);
+      if (inv) inv.paymentStatus = payload.status;
+    }
     writeStaticStore(store);
     return store.orders[idx];
   },
@@ -464,8 +474,9 @@ const serverApi = {
     customerWhatsapp: string;
     themeId: string;
     themeName: string;
-    packageId: string;
-    packageName: string;
+    basePrice: number;
+    selectedAddonIds: string[];
+    selectedAddonNames: string[];
     totalPrice: number;
     selectedBank: string;
     notes: string;
