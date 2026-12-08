@@ -1,6 +1,7 @@
 import type { BrandSettings, CatalogItem, InvitationData, OrderRecord, RsvpEntry } from '../types';
 import { IS_STATIC_MODE } from './assets';
 import { readStaticStore, slugifyClient, writeStaticStore } from '../data/staticStore';
+import { cloudApi, compressFileToDataUrl, IS_CLOUD_SYNC_ENABLED } from './cloudStore';
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -12,15 +13,6 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     throw new Error(data.error || `Request gagal (${res.status})`);
   }
   return data as T;
-}
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('Gagal membaca file'));
-    reader.readAsDataURL(file);
-  });
 }
 
 function makeId() {
@@ -247,10 +239,7 @@ const staticApi = {
     return { ok: true };
   },
 
-  uploadFile: async (file: File) => {
-    const dataUrl = await readFileAsDataUrl(file);
-    return { url: dataUrl, originalName: file.name, size: file.size };
-  },
+  uploadFile: compressFileToDataUrl,
 
   getOrders: async () =>
     [...(readStaticStore().orders || [])].sort(
@@ -394,7 +383,21 @@ const staticApi = {
     store.orders[idx] = { ...store.orders[idx], ...payload };
     if (payload.status) {
       const inv = store.invitations.find((i) => i.slug === store.orders[idx].invitationSlug);
-      if (inv) inv.paymentStatus = payload.status;
+      if (inv) {
+        inv.paymentStatus = payload.status;
+        inv.updatedAt = new Date().toISOString();
+      } else if (store.orders[idx].invitationDraft) {
+        const now = new Date().toISOString();
+        store.invitations.unshift({
+          ...(store.orders[idx].invitationDraft as InvitationData),
+          id: makeId(),
+          slug: store.orders[idx].invitationSlug,
+          isDemo: false,
+          paymentStatus: payload.status,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
     }
     writeStaticStore(store);
     return store.orders[idx];
@@ -497,4 +500,14 @@ const serverApi = {
     }),
 };
 
-export const api = IS_STATIC_MODE ? staticApi : serverApi;
+export const STORAGE_MODE: 'server' | 'cloud' | 'local' = !IS_STATIC_MODE
+  ? 'server'
+  : IS_CLOUD_SYNC_ENABLED
+  ? 'cloud'
+  : 'local';
+
+export const api = !IS_STATIC_MODE
+  ? serverApi
+  : IS_CLOUD_SYNC_ENABLED
+  ? cloudApi
+  : staticApi;

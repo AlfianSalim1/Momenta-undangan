@@ -17,7 +17,9 @@ import {
 import { api } from '../utils/api';
 import { buildInvitationUrl } from '../utils/assets';
 import {
+  createFallbackPortalInvitation,
   DEFAULT_TUTORIAL_YOUTUBE_URL,
+  extractQueryParam,
   isValidClientLunasToken,
   toEmbedVideoUrl,
 } from '../utils/orderSync';
@@ -159,15 +161,10 @@ interface GeneratedGuestRow {
 export const ClientGuestPortalPage: React.FC = () => {
   const { slug: routeSlug } = useParams<{ slug?: string }>();
   const [searchParams] = useSearchParams();
-  const winSearch = new URLSearchParams(window.location.search);
 
-  const slug =
-    searchParams.get('id')?.trim() ||
-    winSearch.get('id')?.trim() ||
-    routeSlug ||
-    'nadia-rafi';
-  const aksesToken =
-    searchParams.get('akses')?.trim() || winSearch.get('akses')?.trim() || '';
+  const slug = extractQueryParam(searchParams, 'id') || routeSlug || 'nadia-rafi';
+  const aksesToken = extractQueryParam(searchParams, 'akses');
+  const judulParam = extractQueryParam(searchParams, 'judul');
 
   const [invitation, setInvitation] = useState<InvitationData | null>(null);
   const [settings, setSettings] = useState<BrandSettings | null>(null);
@@ -184,18 +181,41 @@ export const ClientGuestPortalPage: React.FC = () => {
   const [showTutorialModal, setShowTutorialModal] = useState(false);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
     setNotFound(false);
     api
       .getInvitation(slug)
       .then((res) => {
+        if (!active) return;
         setInvitation(res.invitation);
         setSettings(res.settings);
         document.title = `Kirim Undangan — ${res.invitation.coupleTitle} | ${res.settings.shortName}`;
       })
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
-  }, [slug]);
+      .catch(async () => {
+        if (!active) return;
+        // If Admin already signed this slug with a valid LUNAS token (?akses=...),
+        // allow the client to use Kirim Undangan on any phone/browser seamlessly!
+        if (slug && isValidClientLunasToken(slug, aksesToken)) {
+          const fallbackSettings = await api.getSettings().catch(() => null);
+          if (!active) return;
+          const fallbackInv = createFallbackPortalInvitation(slug, judulParam);
+          setInvitation(fallbackInv);
+          if (fallbackSettings) setSettings(fallbackSettings);
+          document.title = `Kirim Undangan — ${fallbackInv.coupleTitle} | ${
+            fallbackSettings?.shortName || 'Momenta Photobooth'
+          }`;
+        } else {
+          setNotFound(true);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug, aksesToken, judulParam]);
 
   const isLunasAuthorized = useMemo(() => {
     if (!invitation) return false;

@@ -34,12 +34,14 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import { api } from '../utils/api';
+import { api, STORAGE_MODE } from '../utils/api';
 import { assetUrl, buildInvitationUrl, IS_STATIC_MODE } from '../utils/assets';
+import { exportStaticStoreBackup, importStaticStoreBackup } from '../data/staticStore';
 import {
   buildClientPortalUrl,
   decodeOrderSyncPayload,
   DEFAULT_TUTORIAL_YOUTUBE_URL,
+  extractQueryParam,
   formatRupiah,
   SAMPLE_VIDEO_LOVESTORY_URL,
 } from '../utils/orderSync';
@@ -295,9 +297,7 @@ export const AdminPage: React.FC = () => {
 
     void loadAll().then((loaded) => {
       // Auto-sync incoming order from WhatsApp Link (?importOrder=...) straight into "Buat Undangan Klien Baru"
-      const importToken =
-        searchParams.get('importOrder') ||
-        new URLSearchParams(window.location.search).get('importOrder');
+      const importToken = extractQueryParam(searchParams, 'importOrder');
       if (importToken) {
         const decoded = decodeOrderSyncPayload(importToken);
         if (decoded && decoded.invitationDraft) {
@@ -453,7 +453,9 @@ export const AdminPage: React.FC = () => {
         showToast('Perubahan undangan berhasil disimpan!');
       } else {
         await api.createInvitation(draft);
-        showToast('Undangan klien baru berhasil dibuat!');
+        setActiveTab('invitations');
+        setInvFilter('all');
+        showToast('Undangan klien baru berhasil dibuat & tersimpan!');
       }
       setEditorOpen(false);
       await loadAll();
@@ -547,6 +549,35 @@ export const AdminPage: React.FC = () => {
     a.download = `rekap-rsvp-momenta-${rsvpSlugFilter}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportBackup = () => {
+    try {
+      const json = exportStaticStoreBackup();
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-momenta-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup data undangan (.json) berhasil diunduh!');
+    } catch {
+      showToast('Gagal mengekspor backup');
+    }
+  };
+
+  const handleImportBackup = async (file: File) => {
+    try {
+      const text = await file.text();
+      const res = importStaticStoreBackup(text);
+      await loadAll();
+      showToast(
+        `Backup dipulihkan: ${res.importedInvitations} undangan, ${res.importedOrders} pesanan, ${res.importedRsvps} RSVP!`
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'File backup tidak valid');
+    }
   };
 
   const handleSaveBrandSettings = async (e: React.FormEvent) => {
@@ -798,9 +829,43 @@ export const AdminPage: React.FC = () => {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
-        {IS_STATIC_MODE && (
-          <div className="font-jakarta mb-5 rounded-xl border border-[#D8CCB7] bg-[#FAF6EE] px-4 py-3 text-xs leading-relaxed text-[#5A4B31]">
-            <strong>Mode GitHub Pages Aktif:</strong> Pesanan yang dikirim klien melalui WhatsApp membawa <strong>Link Sinkronisasi Admin</strong> — cukup klik link tersebut dari WA untuk otomatis membuka data pemesan langsung di form <strong>Buat Undangan Klien Baru</strong>.
+        {IS_STATIC_MODE && STORAGE_MODE === 'cloud' && (
+          <div className="font-jakarta mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs leading-relaxed text-emerald-900">
+            <span>
+              <strong>Cloud Database Aktif (Supabase):</strong> Semua undangan klien, pesanan masuk, dan rekap RSVP tersimpan permanen di server cloud dan otomatis sinkron di semua HP &amp; Laptop.
+            </span>
+          </div>
+        )}
+
+        {IS_STATIC_MODE && STORAGE_MODE === 'local' && (
+          <div className="font-jakarta mb-5 flex flex-col gap-3 rounded-xl border border-[#D8CCB7] bg-[#FAF6EE] px-4 py-3.5 text-xs leading-relaxed text-[#5A4B31] sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <strong>Mode Browser Lokal (GitHub Pages):</strong> Data tersimpan permanen di browser perangkat ini (tidak hilang saat refresh/update). Untuk sinkron otomatis lintas HP &amp; Laptop (agar link undangan &amp; RSVP klien bisa dibuka dari HP mana pun), aktifkan <strong>Cloud Database Supabase (Gratis)</strong> atau gunakan tombol Backup/Impor.
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportBackup}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C8B99B] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#1E2421] hover:bg-[#F3EDE0]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Backup Data
+              </button>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1E2421] px-3 py-1.5 text-[11px] font-semibold text-[#F6EFE2] hover:bg-[#2F3934]">
+                <Upload className="h-3.5 w-3.5 text-[#D9BC84]" />
+                Impor Backup
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void handleImportBackup(f);
+                    e.currentTarget.value = '';
+                  }}
+                />
+              </label>
+            </div>
           </div>
         )}
 

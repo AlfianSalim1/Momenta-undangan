@@ -43,9 +43,16 @@ export const DEFAULT_PAYMENT_ACCOUNTS = [
   { bank: 'DANA / E-Wallet', accountNumber: 'xxxx', accountHolder: 'Momenta Photobooth' },
 ];
 
-const STORAGE_KEY = 'momenta_invitation_static_store_v4';
+// Permanent storage key — NEVER bump this key so user-created invitations & orders survive all future deploys.
+const STORAGE_KEY = 'momenta_invitation_store_main';
+const LEGACY_STORAGE_KEYS = [
+  'momenta_invitation_static_store_v4',
+  'momenta_invitation_static_store_v3',
+  'momenta_invitation_static_store_v2',
+  'momenta_invitation_static_store_v1',
+];
 
-function createSeedStore(): StaticStoreData {
+export function createSeedStore(): StaticStoreData {
   const now = Date.now();
   const daysAgo = (d: number, hours = 0) =>
     new Date(now - d * 86400000 - hours * 3600000).toISOString();
@@ -736,48 +743,238 @@ function createSeedStore(): StaticStoreData {
   };
 }
 
+function normalizeStore(parsed: Partial<StaticStoreData>): StaticStoreData {
+  const seed = createSeedStore();
+  const baseSettings = {
+    ...seed.settings,
+    ...(parsed.settings || {}),
+  };
+  if (typeof baseSettings.basePrice !== 'number' || Number.isNaN(baseSettings.basePrice)) {
+    baseSettings.basePrice = DEFAULT_BASE_PRICE;
+  }
+  if (!Array.isArray(baseSettings.addons) || baseSettings.addons.length === 0) {
+    baseSettings.addons = DEFAULT_ADDONS;
+  }
+  if (!Array.isArray(baseSettings.paymentAccounts) || baseSettings.paymentAccounts.length === 0) {
+    baseSettings.paymentAccounts = DEFAULT_PAYMENT_ACCOUNTS;
+  }
+  if (!baseSettings.guestTutorialVideoUrl) {
+    baseSettings.guestTutorialVideoUrl = 'https://youtube.com/shorts/X-0VAbE44tI?feature=share';
+  }
+
+  return {
+    settings: baseSettings,
+    catalog:
+      Array.isArray(parsed.catalog) && parsed.catalog.length > 0 ? parsed.catalog : seed.catalog,
+    invitations:
+      Array.isArray(parsed.invitations) && parsed.invitations.length > 0
+        ? parsed.invitations
+        : seed.invitations,
+    rsvps: Array.isArray(parsed.rsvps) ? parsed.rsvps : seed.rsvps,
+    orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+  };
+}
+
+/**
+ * Rescues any user-created invitations, orders, RSVPs, and customized brand settings
+ * stored under older versioned localStorage keys (v1..v4) so data is never lost on upgrades.
+ */
+function rescueLegacyStores(seed: StaticStoreData): StaticStoreData {
+  const merged: StaticStoreData = {
+    settings: { ...seed.settings },
+    catalog: [...seed.catalog],
+    invitations: [...seed.invitations],
+    rsvps: [...seed.rsvps],
+    orders: [...seed.orders],
+  };
+
+  const existingInvSlugs = new Set(merged.invitations.map((i) => i.slug));
+  const existingOrderIds = new Set(merged.orders.map((o) => o.id));
+  const existingRsvpIds = new Set(merged.rsvps.map((r) => r.id));
+  let rescuedSettings = false;
+
+  for (const legacyKey of LEGACY_STORAGE_KEYS) {
+    try {
+      const raw = window.localStorage.getItem(legacyKey);
+      if (!raw) continue;
+      const old = JSON.parse(raw) as Partial<StaticStoreData>;
+      if (!old) continue;
+
+      // Rescue user-edited brand settings from the newest legacy store
+      if (!rescuedSettings && old.settings) {
+        if (old.settings.whatsappNumber && old.settings.whatsappNumber !== '6281234567890') {
+          merged.settings.whatsappNumber = old.settings.whatsappNumber;
+        }
+        if (old.settings.instagramHandle) {
+          merged.settings.instagramHandle = old.settings.instagramHandle;
+        }
+        if (old.settings.brandName) {
+          merged.settings.brandName = old.settings.brandName;
+        }
+        if (old.settings.shortName) {
+          merged.settings.shortName = old.settings.shortName;
+        }
+        if (
+          Array.isArray(old.settings.paymentAccounts) &&
+          old.settings.paymentAccounts.length > 0
+        ) {
+          merged.settings.paymentAccounts = old.settings.paymentAccounts;
+        }
+        rescuedSettings = true;
+      }
+
+      // Rescue ALL client (non-demo) invitations & custom invitations
+      if (Array.isArray(old.invitations)) {
+        for (const inv of old.invitations) {
+          if (!inv?.slug) continue;
+          if (!existingInvSlugs.has(inv.slug)) {
+            merged.invitations.unshift(inv);
+            existingInvSlugs.add(inv.slug);
+          } else if (!inv.isDemo) {
+            const idx = merged.invitations.findIndex((i) => i.slug === inv.slug);
+            if (idx !== -1) merged.invitations[idx] = inv;
+          }
+        }
+      }
+
+      // Rescue ALL orders
+      if (Array.isArray(old.orders)) {
+        for (const ord of old.orders) {
+          if (ord?.id && !existingOrderIds.has(ord.id)) {
+            merged.orders.push(ord);
+            existingOrderIds.add(ord.id);
+          }
+        }
+      }
+
+      // Rescue ALL custom RSVPs
+      if (Array.isArray(old.rsvps)) {
+        for (const r of old.rsvps) {
+          if (r?.id && !existingRsvpIds.has(r.id)) {
+            merged.rsvps.unshift(r);
+            existingRsvpIds.add(r.id);
+          }
+        }
+      }
+    } catch {
+      // ignore corrupted legacy key
+    }
+  }
+
+  return merged;
+}
+
 export function readStaticStore(): StaticStoreData {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as StaticStoreData;
+      const parsed = JSON.parse(raw) as Partial<StaticStoreData>;
       if (parsed && Array.isArray(parsed.invitations) && Array.isArray(parsed.catalog)) {
-        if (!Array.isArray(parsed.orders)) parsed.orders = [];
-        if (typeof parsed.settings?.basePrice !== 'number') {
-          parsed.settings = { ...parsed.settings, basePrice: DEFAULT_BASE_PRICE };
-        }
-        if (!Array.isArray(parsed.settings?.addons) || parsed.settings.addons.length === 0) {
-          parsed.settings = { ...parsed.settings, addons: DEFAULT_ADDONS };
-        }
-        if (
-          !Array.isArray(parsed.settings?.paymentAccounts) ||
-          parsed.settings.paymentAccounts.length === 0
-        ) {
-          parsed.settings = { ...parsed.settings, paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS };
-        }
-        if (!parsed.settings?.guestTutorialVideoUrl) {
-          parsed.settings = {
-            ...parsed.settings,
-            guestTutorialVideoUrl: 'https://youtube.com/shorts/X-0VAbE44tI?feature=share',
-          };
-        }
-        return parsed;
+        return normalizeStore(parsed);
       }
     }
   } catch {
-    // ignore storage errors
+    // ignore storage parse errors
   }
+
   const seed = createSeedStore();
-  writeStaticStore(seed);
-  return seed;
+  const migrated = rescueLegacyStores(seed);
+  try {
+    writeStaticStore(migrated);
+  } catch {
+    // best-effort initial persistence
+  }
+  return migrated;
 }
 
 export function writeStaticStore(data: StaticStoreData): void {
+  const serialized = JSON.stringify(data);
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    window.localStorage.setItem(STORAGE_KEY, serialized);
   } catch {
-    // ignore quota errors gracefully
+    // Free up space from old legacy version keys and retry once
+    for (const legacyKey of LEGACY_STORAGE_KEYS) {
+      try {
+        window.localStorage.removeItem(legacyKey);
+      } catch {
+        // ignore
+      }
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, serialized);
+    } catch {
+      throw new Error(
+        'Penyimpanan browser penuh! Gunakan ukuran foto lebih kecil atau hubungi admin untuk mengaktifkan Cloud Database (Supabase).'
+      );
+    }
   }
+}
+
+export function exportStaticStoreBackup(): string {
+  const store = readStaticStore();
+  return JSON.stringify(
+    {
+      exportedAt: new Date().toISOString(),
+      app: 'momenta-photobooth',
+      version: 1,
+      data: store,
+    },
+    null,
+    2
+  );
+}
+
+export function importStaticStoreBackup(jsonText: string): {
+  importedInvitations: number;
+  importedOrders: number;
+  importedRsvps: number;
+} {
+  const parsed = JSON.parse(jsonText);
+  const incoming: Partial<StaticStoreData> = parsed?.data || parsed;
+  if (!incoming || !Array.isArray(incoming.invitations)) {
+    throw new Error('Format file backup tidak valid.');
+  }
+
+  const current = readStaticStore();
+  const invMap = new Map(current.invitations.map((i) => [i.slug, i]));
+  let importedInvitations = 0;
+
+  for (const inv of incoming.invitations) {
+    if (!inv?.slug) continue;
+    if (!inv.isDemo || !invMap.has(inv.slug)) {
+      invMap.set(inv.slug, inv);
+      importedInvitations += 1;
+    }
+  }
+
+  const orderMap = new Map(current.orders.map((o) => [o.id, o]));
+  let importedOrders = 0;
+  for (const ord of incoming.orders || []) {
+    if (ord?.id) {
+      orderMap.set(ord.id, ord);
+      importedOrders += 1;
+    }
+  }
+
+  const rsvpMap = new Map(current.rsvps.map((r) => [r.id, r]));
+  let importedRsvps = 0;
+  for (const r of incoming.rsvps || []) {
+    if (r?.id) {
+      rsvpMap.set(r.id, r);
+      importedRsvps += 1;
+    }
+  }
+
+  const nextStore: StaticStoreData = {
+    settings: incoming.settings ? { ...current.settings, ...incoming.settings } : current.settings,
+    catalog: current.catalog,
+    invitations: Array.from(invMap.values()),
+    orders: Array.from(orderMap.values()),
+    rsvps: Array.from(rsvpMap.values()),
+  };
+
+  writeStaticStore(nextStore);
+  return { importedInvitations, importedOrders, importedRsvps };
 }
 
 export function slugifyClient(input: string): string {

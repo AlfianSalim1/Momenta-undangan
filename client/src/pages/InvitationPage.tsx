@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { api } from '../utils/api';
 import { assetUrl } from '../utils/assets';
-import { toEmbedVideoUrl } from '../utils/orderSync';
+import { extractQueryParam, toEmbedVideoUrl } from '../utils/orderSync';
 import { getThemePreset } from '../data/themePresets';
 import { WeddingAudioController } from '../utils/weddingAudio';
 import { MountainsWave } from '../components/MountainsWave';
@@ -94,14 +94,10 @@ function buildGoogleCalendarUrl(inv: InvitationData) {
 export const InvitationPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
-  const windowSearch = new URLSearchParams(window.location.search);
   const guestParam =
-    searchParams.get('to')?.trim() ||
-    searchParams.get('dear')?.trim() ||
-    searchParams.get('kepada')?.trim() ||
-    windowSearch.get('to')?.trim() ||
-    windowSearch.get('dear')?.trim() ||
-    windowSearch.get('kepada')?.trim() ||
+    extractQueryParam(searchParams, 'to') ||
+    extractQueryParam(searchParams, 'dear') ||
+    extractQueryParam(searchParams, 'kepada') ||
     '';
   const guestDisplay = guestParam || 'Tamu Undangan';
 

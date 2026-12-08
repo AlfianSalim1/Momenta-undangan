@@ -1,4 +1,4 @@
-import type { OrderRecord } from '../types';
+import type { InvitationData, OrderRecord } from '../types';
 import { IS_STATIC_MODE } from './assets';
 
 export const SAMPLE_VIDEO_LOVESTORY_URL =
@@ -158,4 +158,87 @@ export function buildAdminImportUrl(order: OrderRecord): string {
 
 export function buildOrderPageUrl(themeId?: string): string {
   return themeId ? `/pesan/${themeId}` : '/pesan';
+}
+
+/**
+ * Safely extracts a query parameter from React Router searchParams, window.location.search,
+ * OR the query portion inside window.location.hash (e.g. #/kirim-undangan/?id=abc&akses=XYZ).
+ */
+export function extractQueryParam(searchParams: URLSearchParams, key: string): string {
+  const fromRouter = searchParams.get(key)?.trim();
+  if (fromRouter) return fromRouter;
+
+  const fromSearch = new URLSearchParams(window.location.search).get(key)?.trim();
+  if (fromSearch) return fromSearch;
+
+  const hash = window.location.hash || '';
+  const qIndex = hash.indexOf('?');
+  if (qIndex !== -1) {
+    const fromHash = new URLSearchParams(hash.slice(qIndex + 1)).get(key)?.trim();
+    if (fromHash) return fromHash;
+  }
+  return '';
+}
+
+export function formatSlugToTitle(slug: string): string {
+  const cleaned = String(slug || '').trim().replace(/^\/+|\/+$/g, '');
+  if (!cleaned) return 'Undangan Klien';
+  const parts = cleaned
+    .split('-')
+    .filter(Boolean)
+    .map((p) => p.charAt(0).toUpperCase() + p.slice(1));
+  if (parts.length === 2) {
+    return `${parts[0]} & ${parts[1]}`;
+  }
+  return parts.join(' ');
+}
+
+/**
+ * Builds a minimal Lunas fallback InvitationData when a client opens a valid
+ * Admin-signed Lunas portal link (?id=<slug>&akses=<token>) on another device
+ * where the invitation is not yet cached in that browser's localStorage.
+ */
+export function createFallbackPortalInvitation(
+  slug: string,
+  customTitle?: string
+): InvitationData {
+  const now = new Date().toISOString();
+  const title = customTitle?.trim() || formatSlugToTitle(slug);
+  return {
+    id: `portal-${slug}`,
+    slug,
+    themeId: 'sage-classic',
+    eventType: 'wedding',
+    isDemo: false,
+    paymentStatus: 'Lunas',
+    coverSubtitleTop: 'The Wedding Of',
+    coverSubtitleTagline: 'We invited you to celebrate our wedding',
+    coupleTitle: title,
+    eventDateDisplay: '',
+    eventIsoDate: now,
+    introHeading: 'Kedua Mempelai',
+    introQuote: '',
+    person1: {
+      name: title,
+      roleLabel: '',
+      parents: '',
+      instagram: '',
+      photo: '/images/couple-kebaya-1.jpg',
+    },
+    person2: null,
+    eventIntroText: '',
+    events: [],
+    coverSlides: ['/images/couple-floral-cover.jpg'],
+    gallery: [],
+    verseText: '',
+    verseRef: '',
+    closingBody: '',
+    closingSignOff: '',
+    musicUrl: '',
+    musicPreset: 'romantic-piano',
+    enableGift: false,
+    gifts: [],
+    createdAt: now,
+    updatedAt: now,
+  };
 }

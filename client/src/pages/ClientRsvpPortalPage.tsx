@@ -15,8 +15,12 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { api } from '../utils/api';
-import { isValidClientLunasToken } from '../utils/orderSync';
+import { api, STORAGE_MODE } from '../utils/api';
+import {
+  createFallbackPortalInvitation,
+  extractQueryParam,
+  isValidClientLunasToken,
+} from '../utils/orderSync';
 import { MomentaLogo } from '../components/MomentaLogo';
 import type { BrandSettings, InvitationData, RsvpEntry } from '../types';
 
@@ -53,21 +57,17 @@ function formatStackedDate(iso: string) {
 export const ClientRsvpPortalPage: React.FC = () => {
   const { slug: routeSlug } = useParams<{ slug?: string }>();
   const [searchParams] = useSearchParams();
-  const winSearch = new URLSearchParams(window.location.search);
 
-  const slug =
-    searchParams.get('id')?.trim() ||
-    winSearch.get('id')?.trim() ||
-    routeSlug ||
-    'nadia-rafi';
-  const aksesToken =
-    searchParams.get('akses')?.trim() || winSearch.get('akses')?.trim() || '';
+  const slug = extractQueryParam(searchParams, 'id') || routeSlug || 'nadia-rafi';
+  const aksesToken = extractQueryParam(searchParams, 'akses');
+  const judulParam = extractQueryParam(searchParams, 'judul');
 
   const [invitation, setInvitation] = useState<InvitationData | null>(null);
   const [settings, setSettings] = useState<BrandSettings | null>(null);
   const [rsvps, setRsvps] = useState<RsvpEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [isFallbackMode, setIsFallbackMode] = useState(false);
 
   // Filter inputs (staged + applied like einve.net/rsvp!)
   const [searchInput, setSearchInput] = useState('');
@@ -94,19 +94,44 @@ export const ClientRsvpPortalPage: React.FC = () => {
   ]);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
     setNotFound(false);
+    setIsFallbackMode(false);
     api
       .getInvitation(slug)
       .then((res) => {
+        if (!active) return;
         setInvitation(res.invitation);
         setRsvps(res.rsvps);
         setSettings(res.settings);
         document.title = `Event RSVP Dashboard — ${res.invitation.coupleTitle}`;
       })
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
-  }, [slug]);
+      .catch(async () => {
+        if (!active) return;
+        if (slug && isValidClientLunasToken(slug, aksesToken)) {
+          const [fallbackSettings, allRsvps] = await Promise.all([
+            api.getSettings().catch(() => null),
+            api.getAllRsvps().catch(() => []),
+          ]);
+          if (!active) return;
+          const fallbackInv = createFallbackPortalInvitation(slug, judulParam);
+          setInvitation(fallbackInv);
+          setRsvps(allRsvps.filter((r) => r.invitationSlug === slug));
+          if (fallbackSettings) setSettings(fallbackSettings);
+          setIsFallbackMode(true);
+          document.title = `Event RSVP Dashboard — ${fallbackInv.coupleTitle}`;
+        } else {
+          setNotFound(true);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug, aksesToken, judulParam]);
 
   const isLunasAuthorized = useMemo(() => {
     if (!invitation) return false;
@@ -420,6 +445,13 @@ export const ClientRsvpPortalPage: React.FC = () => {
             );
           })}
         </section>
+
+        {isFallbackMode && STORAGE_MODE === 'local' && (
+          <div className="mb-6 rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+            <strong>Info Sinkronisasi:</strong> Portal RSVP klien aktif untuk{' '}
+            <strong>/u/{invitation.slug}</strong>. Karena website masih memakai penyimpanan browser lokal (GitHub Pages statis), ucapan tamu dari HP lain baru akan tampil otomatis di sini setelah Admin mengaktifkan <strong>Cloud Database (Supabase Gratis)</strong>.
+          </div>
+        )}
 
         {/* Filter & Pencarian Card */}
         <form
