@@ -26,8 +26,11 @@ import { MomentaLogo } from '../components/MomentaLogo';
 import { PhoneMockup } from '../components/PhoneMockup';
 import { buildInvitationUrl } from '../utils/assets';
 import {
+  buildAddonSpecialWaUrl,
   buildAdminImportUrl,
+  DEFAULT_ADMIN_WA_DISPLAY,
   formatRupiah,
+  resolveAdminWaNumber,
   SAMPLE_VIDEO_LOVESTORY_URL,
   toEmbedVideoUrl,
 } from '../utils/orderSync';
@@ -338,7 +341,7 @@ export const OrderPage: React.FC = () => {
       });
 
       const chosenAccount = settings?.paymentAccounts?.find((a) => a.bank === selectedBank);
-      const adminWa = (settings?.whatsappNumber || '6281234567890').replace(/[^0-9]/g, '');
+      const adminWa = resolveAdminWaNumber(settings?.whatsappNumber);
       const syncLink = buildAdminImportUrl(order);
 
       const eventsSummary = (invitation.events || [])
@@ -352,8 +355,19 @@ export const OrderPage: React.FC = () => {
 
       const addonsLines =
         selectedAddons.length > 0
-          ? selectedAddons.map((a) => `• + ${a.name}: ${formatRupiah(a.price)}`).join('\n')
+          ? selectedAddons
+              .map((a) => `• + ${a.name} (Link Khusus Pengantin): ${formatRupiah(a.price)}`)
+              .join('\n')
           : '• Tidak ada tambahan';
+
+      const addonSpecialBlock =
+        selectedAddons.length > 0
+          ? [
+              ``,
+              `*Permintaan Khusus Link Pengantin (Add-on Terpisah dari Undangan):*`,
+              ...selectedAddons.map((a) => `✨ Mohon aktifkan Link Khusus *${a.name}* untuk *${invitation.coupleTitle}*`),
+            ].join('\n')
+          : null;
 
       const waMessage = [
         `*PESANAN UNDANGAN DIGITAL — ${(settings?.shortName || 'MOMENTA PHOTOBOOTH').toUpperCase()}*`,
@@ -365,7 +379,7 @@ export const OrderPage: React.FC = () => {
         ``,
         `*Rincian Harga*`,
         `• Tema Undangan (${order.themeName}): ${formatRupiah(basePrice)}`,
-        `*Opsi Tambahan:*`,
+        `*Opsi Tambahan (Link Khusus Pengantin):*`,
         addonsLines,
         `• *Total Pembayaran: ${formatRupiah(order.totalPrice)}*`,
         `• Rekening Tujuan: ${selectedBank} (${chosenAccount?.accountNumber || 'xxxx'} a.n. ${chosenAccount?.accountHolder || 'Momenta Photobooth'})`,
@@ -377,9 +391,12 @@ export const OrderPage: React.FC = () => {
         `• Profil 1: ${invitation.person1?.name || '-'}`,
         invitation.person2 ? `• Profil 2: ${invitation.person2.name || '-'}` : null,
         eventsSummary ? `\n*Jadwal Acara*\n${eventsSummary}` : null,
+        addonSpecialBlock,
         order.notes ? `\n*Catatan:* ${order.notes}` : null,
         ``,
-        `Saya akan segera mengirimkan bukti transfer & foto undangan. Setelah dikonfirmasi Lunas, mohon kirimkan link Generator Nama Tamu & link RSVP ya Admin. Terima kasih!`,
+        `Saya akan segera mengirimkan bukti transfer & foto undangan. Setelah dikonfirmasi Lunas, mohon kirimkan link Generator Nama Tamu, link RSVP${
+          selectedAddons.length > 0 ? ', serta Link Khusus Pengantin untuk add-on yang dipilih' : ''
+        } ya Admin. Terima kasih!`,
         ``,
         `---`,
         `[Link Sinkronisasi Admin Studio]:`,
@@ -589,8 +606,8 @@ export const OrderPage: React.FC = () => {
                       Harga Dasar: {formatRupiah(basePrice)}
                     </span>
                   </div>
-                  <p className="font-jakarta mt-1 text-xs text-[#636965]">
-                    Centang fitur tambahan di bawah jika ingin melengkapi undangan Anda (boleh dilewati jika hanya pesan undangan standar 100k).
+                  <p className="font-jakarta mt-1 text-xs leading-relaxed text-[#636965]">
+                    Centang fitur tambahan di bawah jika ingin memesan <strong>Link Khusus Pengantin</strong> (diberikan terpisah dari halaman undangan setelah Lunas — otomatis mengirim pesan khusus ke WA <strong>{DEFAULT_ADMIN_WA_DISPLAY}</strong>).
                   </p>
 
                   <div className="mt-4 space-y-3">
@@ -636,25 +653,47 @@ export const OrderPage: React.FC = () => {
                                   {addon.description}
                                 </p>
 
-                                {addon.id === 'video-lovestory' && (
-                                  <button
-                                    type="button"
-                                    onClick={(ev) => {
-                                      ev.stopPropagation();
-                                      setVideoPreviewUrl(
-                                        addon.sampleUrl || SAMPLE_VIDEO_LOVESTORY_URL
-                                      );
-                                    }}
-                                    className={`font-jakarta mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-[11px] font-bold transition ${
+                                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                                  {addon.id === 'video-lovestory' && (
+                                    <button
+                                      type="button"
+                                      onClick={(ev) => {
+                                        ev.stopPropagation();
+                                        setVideoPreviewUrl(
+                                          addon.sampleUrl || SAMPLE_VIDEO_LOVESTORY_URL
+                                        );
+                                      }}
+                                      className={`font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-[11px] font-bold transition ${
+                                        checked
+                                          ? 'bg-[#C9A96E] text-[#1E2421] hover:bg-[#DEC087]'
+                                          : 'border border-[#C9A96E] bg-white text-[#8E6F3A] hover:bg-[#FAF6EE]'
+                                      }`}
+                                    >
+                                      <Play className="h-3 w-3 fill-current" />
+                                      Tonton Contoh Video
+                                    </button>
+                                  )}
+                                  <a
+                                    href={buildAddonSpecialWaUrl({
+                                      addonName: addon.name,
+                                      addonPrice: addon.price,
+                                      coupleTitle: draft.coupleTitle,
+                                      slug: draft.slug,
+                                      adminWa: settings?.whatsappNumber,
+                                    })}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={(ev) => ev.stopPropagation()}
+                                    className={`font-jakarta inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                                       checked
-                                        ? 'bg-[#C9A96E] text-[#1E2421] hover:bg-[#DEC087]'
-                                        : 'border border-[#C9A96E] bg-white text-[#8E6F3A] hover:bg-[#FAF6EE]'
+                                        ? 'bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30'
+                                        : 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                                     }`}
                                   >
-                                    <Play className="h-3 w-3 fill-current" />
-                                    Tonton Contoh Video Love Story
-                                  </button>
-                                )}
+                                    <MessageCircle className="h-3 w-3" />
+                                    Tanya / Pesan Khusus WA
+                                  </a>
+                                </div>
                               </div>
                             </div>
 

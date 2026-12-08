@@ -1,7 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 
+export type ParticleEffectType =
+  | 'none'
+  | 'petals'
+  | 'sparkles'
+  | 'clouds'
+  | 'confetti'
+  | 'gold-dust';
+
 interface FloatingParticlesProps {
-  effect: 'none' | 'petals' | 'sparkles' | 'clouds';
+  effect: ParticleEffectType;
 }
 
 interface Particle {
@@ -14,13 +22,22 @@ interface Particle {
   vAngle: number;
   opacity: number;
   phase: number;
+  color: string;
 }
+
+const CONFETTI_COLORS = ['#F4B6C2', '#F7D794', '#A8E6CF', '#FFD3B6', '#D5AAFF', '#FFFFFF'];
 
 export const FloatingParticles: React.FC<FloatingParticlesProps> = ({ effect }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     if (effect === 'none') return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -34,8 +51,18 @@ export const FloatingParticles: React.FC<FloatingParticlesProps> = ({ effect }) 
     resize();
     window.addEventListener('resize', resize);
 
-    const count = effect === 'sparkles' ? 48 : effect === 'clouds' ? 14 : 26;
-    const particles: Particle[] = Array.from({ length: count }, () => ({
+    const count =
+      effect === 'sparkles'
+        ? 46
+        : effect === 'gold-dust'
+        ? 34
+        : effect === 'confetti'
+        ? 32
+        : effect === 'clouds'
+        ? 14
+        : 26;
+
+    const particles: Particle[] = Array.from({ length: count }, (_, idx) => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       size:
@@ -43,31 +70,46 @@ export const FloatingParticles: React.FC<FloatingParticlesProps> = ({ effect }) 
           ? 65 + Math.random() * 90
           : effect === 'sparkles'
           ? 2 + Math.random() * 3.5
+          : effect === 'gold-dust'
+          ? 1.5 + Math.random() * 2.6
+          : effect === 'confetti'
+          ? 5 + Math.random() * 6
           : 7 + Math.random() * 8,
       vx:
         effect === 'clouds'
           ? 0.22 + Math.random() * 0.3
+          : effect === 'gold-dust'
+          ? (Math.random() - 0.5) * 0.25
           : (Math.random() - 0.5) * 0.65,
       vy:
         effect === 'clouds'
           ? (Math.random() - 0.5) * 0.08
-          : effect === 'sparkles'
-          ? -0.25 - Math.random() * 0.45
+          : effect === 'sparkles' || effect === 'gold-dust'
+          ? -0.18 - Math.random() * 0.38
+          : effect === 'confetti'
+          ? 0.75 + Math.random() * 0.95
           : 0.55 + Math.random() * 0.85,
       angle: Math.random() * Math.PI * 2,
-      vAngle: (Math.random() - 0.5) * 0.025,
+      vAngle: (Math.random() - 0.5) * (effect === 'confetti' ? 0.06 : 0.025),
       opacity:
         effect === 'clouds'
           ? 0.08 + Math.random() * 0.1
+          : effect === 'gold-dust'
+          ? 0.22 + Math.random() * 0.42
           : 0.35 + Math.random() * 0.45,
       phase: Math.random() * Math.PI * 2,
+      color: CONFETTI_COLORS[idx % CONFETTI_COLORS.length],
     }));
 
     const render = (time: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       for (const p of particles) {
-        p.x += p.vx + (effect === 'petals' ? Math.sin(time * 0.001 + p.phase) * 0.45 : 0);
+        p.x +=
+          p.vx +
+          (effect === 'petals' || effect === 'confetti'
+            ? Math.sin(time * 0.001 + p.phase) * 0.45
+            : 0);
         p.y += p.vy;
         p.angle += p.vAngle;
 
@@ -92,13 +134,17 @@ export const FloatingParticles: React.FC<FloatingParticlesProps> = ({ effect }) 
           ctx.beginPath();
           ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
           ctx.fill();
-        } else if (effect === 'sparkles') {
-          const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(time * 0.002 + p.phase));
+        } else if (effect === 'sparkles' || effect === 'gold-dust') {
+          const twinkle = 0.3 + 0.7 * Math.abs(Math.sin(time * 0.002 + p.phase));
           ctx.globalAlpha = p.opacity * twinkle;
-          ctx.fillStyle = '#F6DC9D';
+          ctx.fillStyle = effect === 'gold-dust' ? '#DFC38D' : '#F6DC9D';
           ctx.beginPath();
           ctx.arc(0, 0, p.size, 0, Math.PI * 2);
           ctx.fill();
+        } else if (effect === 'confetti') {
+          ctx.globalAlpha = p.opacity;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
         } else if (effect === 'clouds') {
           const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, p.size);
           grad.addColorStop(0, `rgba(255,255,255,${p.opacity})`);
@@ -127,8 +173,8 @@ export const FloatingParticles: React.FC<FloatingParticlesProps> = ({ effect }) 
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-20 h-full w-full"
       aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-10 h-full w-full"
     />
   );
 };

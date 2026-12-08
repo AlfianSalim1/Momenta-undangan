@@ -227,8 +227,24 @@ async function getCloudConfig(): Promise<{
   if (!rows?.[0]?.data) {
     return { settings: seed.settings, catalog: seed.catalog };
   }
+  const mergedSettings: BrandSettings = {
+    ...seed.settings,
+    ...(rows[0].data.settings || {}),
+  };
+  if (!mergedSettings.whatsappNumber || mergedSettings.whatsappNumber === '6281234567890') {
+    mergedSettings.whatsappNumber = '62882005581746';
+  }
+  if (Array.isArray(mergedSettings.addons) && mergedSettings.addons.length > 0) {
+    mergedSettings.addons = mergedSettings.addons.map((a) => {
+      const def = seed.settings.addons.find((d) => d.id === a.id);
+      if (def && a.description?.includes('di dalam undangan')) {
+        return { ...a, description: def.description };
+      }
+      return a;
+    });
+  }
   return {
-    settings: { ...seed.settings, ...(rows[0].data.settings || {}) },
+    settings: mergedSettings,
     catalog: rows[0].data.catalog?.length ? rows[0].data.catalog : seed.catalog,
   };
 }

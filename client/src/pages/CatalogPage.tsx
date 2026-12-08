@@ -20,11 +20,15 @@ import type { BrandSettings, CatalogItem } from '../types';
 import { MomentaLogo } from '../components/MomentaLogo';
 import { PhoneMockup } from '../components/PhoneMockup';
 import {
+  buildAddonSpecialWaUrl,
   buildOrderPageUrl,
+  DEFAULT_ADMIN_WA_DISPLAY,
   formatRupiah,
+  resolveAdminWaNumber,
   SAMPLE_VIDEO_LOVESTORY_URL,
   toEmbedVideoUrl,
 } from '../utils/orderSync';
+import { getThemePreset } from '../data/themePresets';
 
 type CategoryTab = 'wedding' | 'animasi' | 'non-wedding';
 
@@ -130,50 +134,56 @@ export const CatalogPage: React.FC = () => {
     return <Film className="h-5 w-5 text-[#D9BC84]" />;
   };
 
-  const renderCard = (item: CatalogItem) => (
-    <article
-      key={item.id}
-      className="group flex flex-col items-center rounded-2xl border border-[#E7E0D3] bg-white px-3.5 pb-5 pt-5 text-center shadow-[0_12px_32px_-20px_rgba(30,36,33,0.22)] transition-all duration-300 hover:border-[#C9A96E] hover:shadow-[0_18px_38px_-18px_rgba(30,36,33,0.28)] sm:px-6 sm:pb-6 sm:pt-7"
-    >
-      <PhoneMockup
-        item={item}
-        onClick={() => navigate(`/u/${item.demoSlug}`)}
-      />
+  const renderCard = (item: CatalogItem) => {
+    const preset = getThemePreset(item.themeId);
+    return (
+      <article
+        key={item.id}
+        className="group flex flex-col items-center rounded-2xl border border-[#E7E0D3] bg-white px-3.5 pb-5 pt-5 text-center shadow-[0_12px_32px_-20px_rgba(30,36,33,0.22)] transition-all duration-300 hover:border-[#C9A96E] hover:shadow-[0_18px_38px_-18px_rgba(30,36,33,0.28)] sm:px-6 sm:pb-6 sm:pt-7"
+      >
+        <PhoneMockup
+          item={item}
+          onClick={() => navigate(`/u/${item.demoSlug}`)}
+        />
 
-      <div className="mt-4 flex min-h-[22px] items-center justify-center">
-        {item.isNew && (
-          <span className="font-jakarta inline-flex items-center gap-1 rounded-full border border-[#C9A96E]/60 bg-[#FAF6EE] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8E6F3A]">
-            <Sparkles className="h-2.5 w-2.5" />
-            Terbaru
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+          {item.isNew && (
+            <span className="font-jakarta inline-flex items-center gap-1 rounded-full border border-[#C9A96E]/60 bg-[#FAF6EE] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8E6F3A]">
+              <Sparkles className="h-2.5 w-2.5" />
+              Terbaru
+            </span>
+          )}
+          <span className="font-jakarta inline-flex items-center rounded-full bg-[#F4F0E8] px-2.5 py-0.5 text-[10px] font-medium text-[#5A5F5B]">
+            {preset.styleBadge}
           </span>
-        )}
-      </div>
+        </div>
 
-      <h3 className="font-cormorant mt-1.5 text-[24px] font-bold leading-tight text-[#1E2421] sm:text-[28px]">
-        {item.subtitle}
-      </h3>
-      <p className="font-jakarta mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#7A7E7B]">
-        {item.label} • {formatRupiah(basePrice)}
-      </p>
+        <h3 className="font-cormorant mt-2 text-[24px] font-bold leading-tight text-[#1E2421] sm:text-[28px]">
+          {item.subtitle}
+        </h3>
+        <p className="font-jakarta mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#7A7E7B]">
+          {item.label} • {formatRupiah(basePrice)}
+        </p>
 
-      <div className="mt-4 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
-        <Link
-          to={`/u/${item.demoSlug}`}
-          className="font-jakarta inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D4CCB8] bg-[#FAF8F4] px-3 py-2.5 text-[12px] font-semibold text-[#1E2421] transition hover:border-[#1E2421] hover:bg-white"
-        >
-          <Eye className="h-3.5 w-3.5 shrink-0" />
-          Lihat Contoh
-        </Link>
-        <Link
-          to={buildOrderPageUrl(item.themeId)}
-          className="font-jakarta inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#1E2421] px-3 py-2.5 text-[12px] font-semibold text-[#F6EFE2] shadow-sm transition hover:bg-[#2F3934]"
-        >
-          <ShoppingBag className="h-3.5 w-3.5 shrink-0 text-[#D9BC84]" />
-          Pesan Tema
-        </Link>
-      </div>
-    </article>
-  );
+        <div className="mt-4 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
+          <Link
+            to={`/u/${item.demoSlug}`}
+            className="font-jakarta inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D4CCB8] bg-[#FAF8F4] px-3 py-2.5 text-[12px] font-semibold text-[#1E2421] transition hover:border-[#1E2421] hover:bg-white"
+          >
+            <Eye className="h-3.5 w-3.5 shrink-0" />
+            Lihat Contoh
+          </Link>
+          <Link
+            to={buildOrderPageUrl(item.themeId)}
+            className="font-jakarta inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#1E2421] px-3 py-2.5 text-[12px] font-semibold text-[#F6EFE2] shadow-sm transition hover:bg-[#2F3934]"
+          >
+            <ShoppingBag className="h-3.5 w-3.5 shrink-0 text-[#D9BC84]" />
+            Pesan Tema
+          </Link>
+        </div>
+      </article>
+    );
+  };
 
   const modalEmbed = videoModalUrl ? toEmbedVideoUrl(videoModalUrl) : null;
 
@@ -350,7 +360,7 @@ export const CatalogPage: React.FC = () => {
                         {featuredWedding.subtitle}
                       </h3>
                       <p className="font-jakarta mt-2 text-[13px] leading-relaxed text-[#5C625E] sm:text-[14px]">
-                        Desain klasik bernuansa hijau sage &amp; krem lembut. Sudah termasuk seluruh fitur lengkap — di demo ini Anda juga bisa langsung mencoba contoh <strong>Virtual Photobooth</strong>, <strong>Galeri Drive Tamu</strong>, dan <strong>Video Love Story</strong>.
+                        Setiap tema hadir dengan <strong>bentuk layout, pasangan font, dan animasi motion berbeda</strong> (Classic Arch, Vogue Editorial, Minimal Polaroid, Celestial Halo, Festive Scallop &amp; Ornate Mihrab) untuk tampilan undangan yang benar-benar eksklusif.
                       </p>
 
                       <div className="mt-4 flex items-baseline gap-2">
@@ -473,51 +483,90 @@ export const CatalogPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 3 Optional Paid Add-ons */}
+          {/* 3 Optional Paid Add-ons (Link Khusus Pengantin — Separate from Invitation!) */}
           <div className="mt-8">
             <h3 className="font-cormorant text-center text-[26px] font-bold text-[#1E2421] sm:text-[30px]">
-              Opsi Tambahan Eksklusif (Opsional)
+              Opsi Tambahan Eksklusif — Link Khusus Pengantin
             </h3>
-            <p className="font-jakarta mt-1 text-center text-xs text-[#636965]">
-              Bisa ditambahkan sesuai kebutuhan acara Anda saat mengisi formulir pemesanan.
+            <p className="font-jakarta mx-auto mt-1 max-w-xl text-center text-xs leading-relaxed text-[#636965]">
+              Seluruh add-on diberikan melalui <strong>link khusus terpisah untuk pengantin</strong> (tidak dicampur di dalam halaman undangan agar tampilan tetap rapi). Pesan langsung lewat formulir atau kirim pesan khusus ke WA <strong>{DEFAULT_ADMIN_WA_DISPLAY}</strong>.
             </p>
 
             <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-              {(settings?.addons || []).map((addon) => (
-                <div
-                  key={addon.id}
-                  className="flex flex-col rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-xs transition hover:border-[#C9A96E]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E2421]">
-                      {renderAddonIcon(addon.id)}
+              {(settings?.addons || []).map((addon) => {
+                const demoPortalPath =
+                  addon.id === 'virtual-photobooth'
+                    ? '/photobooth/?id=nadia-rafi'
+                    : addon.id === 'guest-drive'
+                    ? '/galeri-tamu/?id=nadia-rafi'
+                    : '/video-lovestory/?id=nadia-rafi';
+                const specialWaUrl = buildAddonSpecialWaUrl({
+                  addonName: addon.name,
+                  addonPrice: addon.price,
+                  adminWa: settings?.whatsappNumber,
+                });
+
+                return (
+                  <div
+                    key={addon.id}
+                    className="flex flex-col rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-xs transition hover:border-[#C9A96E]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E2421]">
+                        {renderAddonIcon(addon.id)}
+                      </div>
+                      <span className="font-cormorant text-[26px] font-bold text-[#1E2421]">
+                        + {formatRupiah(addon.price)}
+                      </span>
                     </div>
-                    <span className="font-cormorant text-[26px] font-bold text-[#1E2421]">
-                      + {formatRupiah(addon.price)}
+
+                    <span className="font-jakarta mt-3 inline-flex w-fit items-center rounded-full border border-[#DFD7C8] bg-[#FAF6EE] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8E6F3A]">
+                      Link Khusus Pengantin
                     </span>
+
+                    <h4 className="font-cormorant mt-2 text-[22px] font-bold leading-snug text-[#1E2421]">
+                      + {addon.name}
+                    </h4>
+                    <p className="font-jakarta mt-1.5 flex-1 text-xs leading-relaxed text-[#5C625E]">
+                      {addon.description}
+                    </p>
+
+                    <div className="mt-4 flex flex-col gap-2">
+                      <div className="flex gap-2">
+                        <Link
+                          to={demoPortalPath}
+                          className="font-jakarta inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#C9A96E] bg-[#FAF6EE] px-3 py-2 text-[11px] font-bold text-[#7A5B28] transition hover:bg-[#C9A96E] hover:text-[#1E2421]"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Demo Link Khusus
+                        </Link>
+                        {addon.id === 'video-lovestory' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setVideoModalUrl(addon.sampleUrl || SAMPLE_VIDEO_LOVESTORY_URL)
+                            }
+                            className="font-jakarta inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#D4CCB8] bg-white px-3 py-2 text-[11px] font-semibold text-[#1E2421] transition hover:bg-[#FAF8F4]"
+                            title="Putar cepat contoh video"
+                          >
+                            <Play className="h-3 w-3 fill-current" />
+                            Video
+                          </button>
+                        )}
+                      </div>
+                      <a
+                        href={specialWaUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-jakarta inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:bg-emerald-700"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        Pesan Khusus ke WA ({DEFAULT_ADMIN_WA_DISPLAY})
+                      </a>
+                    </div>
                   </div>
-
-                  <h4 className="font-cormorant mt-4 text-[22px] font-bold leading-snug text-[#1E2421]">
-                    + {addon.name}
-                  </h4>
-                  <p className="font-jakarta mt-1.5 flex-1 text-xs leading-relaxed text-[#5C625E]">
-                    {addon.description}
-                  </p>
-
-                  {addon.id === 'video-lovestory' && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setVideoModalUrl(addon.sampleUrl || SAMPLE_VIDEO_LOVESTORY_URL)
-                      }
-                      className="font-jakarta mt-4 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#C9A96E] bg-[#FAF6EE] px-4 py-2 text-xs font-bold text-[#7A5B28] transition hover:bg-[#C9A96E] hover:text-[#1E2421]"
-                    >
-                      <Play className="h-3.5 w-3.5 fill-current" />
-                      Lihat Contoh Video
-                    </button>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -542,13 +591,13 @@ export const CatalogPage: React.FC = () => {
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <a
-              href={`https://wa.me/${(settings?.whatsappNumber || '6281234567890').replace(/[^0-9]/g, '')}`}
+              href={`https://wa.me/${resolveAdminWaNumber(settings?.whatsappNumber)}`}
               target="_blank"
               rel="noreferrer"
               className="font-jakarta inline-flex items-center gap-1.5 rounded-full border border-[#C9A96E]/50 px-4 py-1.5 text-xs text-[#F5ECD9] transition hover:bg-[#C9A96E] hover:text-[#1E2421]"
             >
               <MessageCircle className="h-3.5 w-3.5" />
-              WhatsApp Admin
+              WhatsApp Admin ({DEFAULT_ADMIN_WA_DISPLAY})
             </a>
             <a
               href={`https://instagram.com/${(settings?.instagramHandle || 'momentaphotobooth').replace(/^@/, '')}`}

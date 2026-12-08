@@ -1,11 +1,22 @@
 import type { InvitationData, OrderRecord } from '../types';
 import { IS_STATIC_MODE } from './assets';
 
+export const DEFAULT_ADMIN_WA = '62882005581746';
+export const DEFAULT_ADMIN_WA_DISPLAY = '0882-0055-81746';
+
 export const SAMPLE_VIDEO_LOVESTORY_URL =
   'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk';
 
 export const DEFAULT_TUTORIAL_YOUTUBE_URL =
   'https://youtube.com/shorts/X-0VAbE44tI?feature=share';
+
+export function resolveAdminWaNumber(raw?: string | null): string {
+  const cleaned = String(raw || '').replace(/[^0-9]/g, '');
+  if (!cleaned || cleaned === '6281234567890') {
+    return DEFAULT_ADMIN_WA;
+  }
+  return cleaned;
+}
 
 export function formatRupiah(amount: number): string {
   return new Intl.NumberFormat('id-ID', {
@@ -97,6 +108,67 @@ export function buildClientPortalUrl(
     return `${origin}${cleanBase}#/${routeSegment}/${qs}`;
   }
   return `${origin}${cleanBase}${routeSegment}/${qs}`;
+}
+
+export type AddonPortalMode = 'photobooth' | 'galeri' | 'video';
+
+/**
+ * Generates a dedicated standalone couple-only link for paid Add-ons
+ * (Virtual Photobooth, Galeri Drive Foto Tamu, Video Love Story) — separate from the main invitation.
+ */
+export function buildAddonPortalUrl(
+  slug: string,
+  mode: AddonPortalMode,
+  includeLunasToken = true
+): string {
+  const origin = window.location.origin;
+  const base = import.meta.env.BASE_URL || '/';
+  const cleanBase = base.endsWith('/') ? base : `${base}/`;
+  const routeMap: Record<AddonPortalMode, string> = {
+    photobooth: 'photobooth',
+    galeri: 'galeri-tamu',
+    video: 'video-lovestory',
+  };
+  const params = new URLSearchParams();
+  params.set('id', slug);
+  if (includeLunasToken) {
+    params.set('akses', generateClientLunasToken(slug));
+  }
+  const qs = `?${params.toString()}`;
+  if (IS_STATIC_MODE) {
+    return `${origin}${cleanBase}#/${routeMap[mode]}/${qs}`;
+  }
+  return `${origin}${cleanBase}${routeMap[mode]}/${qs}`;
+}
+
+/**
+ * Generates the dedicated WhatsApp message to Admin Momenta (0882005581746)
+ * specifically for ordering/activating Virtual Photobooth & Add-on Link Khusus Pengantin.
+ */
+export function buildAddonSpecialWaUrl(options: {
+  addonName: string;
+  addonPrice?: number;
+  coupleTitle?: string;
+  slug?: string;
+  adminWa?: string | null;
+}): string {
+  const targetWa = resolveAdminWaNumber(options.adminWa);
+  const lines = [
+    `Halo Admin Momenta Photobooth 👋😊`,
+    ``,
+    `Saya ingin memesan / mengaktifkan *Link Khusus Pengantin* untuk fitur Add-on berikut:`,
+    `✨ *${options.addonName}*${
+      typeof options.addonPrice === 'number' ? ` (${formatRupiah(options.addonPrice)})` : ''
+    }`,
+    options.coupleTitle ? `💍 Nama Pengantin / Acara: *${options.coupleTitle}*` : null,
+    options.slug ? `🔗 Slug Undangan: /u/${options.slug}` : null,
+    ``,
+    `Mohon dibantu info proses aktivasi & pembuatan link khusus pengantinnya ya kak. Terima kasih! 🙏`,
+  ]
+    .filter((l) => l !== null)
+    .join('\n');
+
+  return `https://wa.me/${targetWa}?text=${encodeURIComponent(lines)}`;
 }
 
 export function encodeOrderSyncPayload(order: OrderRecord): string {

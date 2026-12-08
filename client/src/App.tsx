@@ -6,6 +6,7 @@ import { AdminPage } from './pages/AdminPage';
 import { OrderPage } from './pages/OrderPage';
 import { ClientGuestPortalPage } from './pages/ClientGuestPortalPage';
 import { ClientRsvpPortalPage } from './pages/ClientRsvpPortalPage';
+import { ClientAddonPortalPage } from './pages/ClientAddonPortalPage';
 import { IS_STATIC_MODE } from './utils/assets';
 
 export const App: React.FC = () => {
@@ -24,6 +25,16 @@ export const App: React.FC = () => {
         <Route path="/kirim-undangan/" element={<ClientGuestPortalPage />} />
         <Route path="/rsvp" element={<ClientRsvpPortalPage />} />
         <Route path="/rsvp/" element={<ClientRsvpPortalPage />} />
+        {/* Dedicated Standalone Couple Add-on Links (separate from main invitation!) */}
+        <Route path="/photobooth" element={<ClientAddonPortalPage mode="photobooth" />} />
+        <Route path="/photobooth/" element={<ClientAddonPortalPage mode="photobooth" />} />
+        <Route path="/photobooth/:slug" element={<ClientAddonPortalPage mode="photobooth" />} />
+        <Route path="/galeri-tamu" element={<ClientAddonPortalPage mode="galeri" />} />
+        <Route path="/galeri-tamu/" element={<ClientAddonPortalPage mode="galeri" />} />
+        <Route path="/galeri-tamu/:slug" element={<ClientAddonPortalPage mode="galeri" />} />
+        <Route path="/video-lovestory" element={<ClientAddonPortalPage mode="video" />} />
+        <Route path="/video-lovestory/" element={<ClientAddonPortalPage mode="video" />} />
+        <Route path="/video-lovestory/:slug" element={<ClientAddonPortalPage mode="video" />} />
         {/* Legacy aliases kept working */}
         <Route path="/klien/:slug/tamu" element={<ClientGuestPortalPage />} />
         <Route path="/klien/:slug/rsvp" element={<ClientRsvpPortalPage />} />

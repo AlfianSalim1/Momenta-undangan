@@ -20,6 +20,7 @@ import {
   createFallbackPortalInvitation,
   extractQueryParam,
   isValidClientLunasToken,
+  resolveAdminWaNumber,
 } from '../utils/orderSync';
 import { MomentaLogo } from '../components/MomentaLogo';
 import type { BrandSettings, InvitationData, RsvpEntry } from '../types';
@@ -323,7 +324,7 @@ export const ClientRsvpPortalPage: React.FC = () => {
 
   // Gate if Admin has NOT confirmed Lunas
   if (!isLunasAuthorized) {
-    const adminWa = (settings?.whatsappNumber || '6281234567890').replace(/[^0-9]/g, '');
+    const adminWa = resolveAdminWaNumber(settings?.whatsappNumber);
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F6F1] px-4 py-12 text-center">
         <div className="w-full max-w-md overflow-hidden rounded-3xl border border-[#DFD7C8] bg-white shadow-xl">

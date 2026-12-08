@@ -1,10 +1,54 @@
+import type { ParticleEffectType } from '../components/FloatingParticles';
+
+export type ThemeLayoutVariant =
+  | 'classic-arch'
+  | 'editorial-frame'
+  | 'minimal-polaroid'
+  | 'ethereal-halo'
+  | 'festive-scallop'
+  | 'islamic-dome';
+
+export type ThemeMotionStyle =
+  | 'botanical-bloom'
+  | 'editorial-curtain'
+  | 'polaroid-drift'
+  | 'celestial-shimmer'
+  | 'festive-bounce'
+  | 'crescent-glide';
+
+export type ThemeDividerStyle = 'wave' | 'hairline' | 'arch' | 'scallop' | 'dome';
+
+export type ThemePortraitShape =
+  | 'oval'
+  | 'editorial-rect'
+  | 'polaroid'
+  | 'halo-circle'
+  | 'scallop-arch'
+  | 'dome-arch';
+
+export type ThemeGalleryShape =
+  | 'rounded'
+  | 'sharp-editorial'
+  | 'polaroid-frame'
+  | 'soft-arch'
+  | 'tilted-scrapbook'
+  | 'framed-tile';
+
 export interface ThemePreset {
   id: string;
   name: string;
   category: 'wedding' | 'animasi' | 'non-wedding';
+  layoutVariant: ThemeLayoutVariant;
+  motionStyle: ThemeMotionStyle;
+  styleBadge: string;
+  dividerStyle: ThemeDividerStyle;
+  portraitShape: ThemePortraitShape;
+  galleryShape: ThemeGalleryShape;
   displayFont: string;
+  scriptFont: string;
   bodyFont: string;
   displayItalic?: boolean;
+  displayUppercase?: boolean;
   primaryBg: string;
   secondaryBg: string;
   accentCream: string;
@@ -36,17 +80,24 @@ export interface ThemePreset {
   closingHeadingColor: string;
   logoVariant: 'dark' | 'cream' | 'white' | 'original';
   waveColor: string;
-  particleEffect: 'none' | 'petals' | 'sparkles' | 'clouds';
+  particleEffect: ParticleEffectType;
   ornamentStyle: 'dove' | 'ribbon' | 'crescent';
 }
 
 export const THEME_PRESETS: Record<string, ThemePreset> = {
-  // 1. EXACT CLONE of einve.net/yuni-sury/
+  // 1. Classic Botanical Arch + Ken Burns Bloom
   'sage-classic': {
     id: 'sage-classic',
     name: 'Sage Classic',
     category: 'wedding',
+    layoutVariant: 'classic-arch',
+    motionStyle: 'botanical-bloom',
+    styleBadge: 'Classic Arch • Botanical Bloom',
+    dividerStyle: 'wave',
+    portraitShape: 'oval',
+    galleryShape: 'rounded',
     displayFont: "'Spicy Rice', Georgia, serif",
+    scriptFont: "'Great Vibes', cursive",
     bodyFont: "'Barlow Condensed', system-ui, sans-serif",
     primaryBg: '#748274',
     secondaryBg: '#647264',
@@ -56,7 +107,8 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#748274',
     coverTaglineColor: '#FFFFFF',
     coverDateColor: '#748274',
-    coverOverlay: 'linear-gradient(180deg, rgba(243,237,225,0.34) 0%, rgba(243,237,225,0.22) 55%, rgba(116,130,116,0.38) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(243,237,225,0.34) 0%, rgba(243,237,225,0.22) 55%, rgba(116,130,116,0.38) 100%)',
     coverGrayscale: true,
     coverTextShadow: '0 2px 16px rgba(255,255,255,0.65)',
     buttonBg: '#748274',
@@ -83,12 +135,21 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     ornamentStyle: 'dove',
   },
 
+  // 2. Luxury Editorial Double-Hairline Frame + Curtain Gold Sheen (Cinzel + Alex Brush + Montserrat)
   'noir-gold': {
     id: 'noir-gold',
     name: 'Noir Gold',
     category: 'wedding',
-    displayFont: "'Cormorant Garamond', Georgia, serif",
-    bodyFont: "'Plus Jakarta Sans', system-ui, sans-serif",
+    layoutVariant: 'editorial-frame',
+    motionStyle: 'editorial-curtain',
+    styleBadge: 'Vogue Frame • Curtain Gold',
+    dividerStyle: 'hairline',
+    portraitShape: 'editorial-rect',
+    galleryShape: 'sharp-editorial',
+    displayFont: "'Cinzel', Georgia, serif",
+    scriptFont: "'Alex Brush', cursive",
+    bodyFont: "'Montserrat', system-ui, sans-serif",
+    displayUppercase: true,
     primaryBg: '#161618',
     secondaryBg: '#222124',
     accentCream: '#DFC38D',
@@ -97,38 +158,47 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#F5E6C8',
     coverTaglineColor: '#DFC38D',
     coverDateColor: '#F3EFE6',
-    coverOverlay: 'linear-gradient(180deg, rgba(14,14,16,0.58) 0%, rgba(14,14,16,0.34) 55%, rgba(22,22,24,0.82) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(14,14,16,0.58) 0%, rgba(14,14,16,0.34) 55%, rgba(22,22,24,0.85) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 4px 20px rgba(0,0,0,0.6)',
     buttonBg: '#DFC38D',
     buttonText: '#161618',
     buttonHoverBg: '#FFFFFF',
     buttonHoverText: '#161618',
-    coupleCardBorder: 'rgba(223, 195, 141, 0.28)',
-    coupleCardGlow: '0px 35px 50px -25px rgba(223, 195, 141, 0.45)',
-    countdownTileBg: 'rgba(22, 22, 24, 0.85)',
+    coupleCardBorder: 'rgba(223, 195, 141, 0.34)',
+    coupleCardGlow: '0px 30px 55px -28px rgba(223, 195, 141, 0.45)',
+    countdownTileBg: 'rgba(22, 22, 24, 0.88)',
     countdownTileText: '#DFC38D',
-    eventPanelBg: 'rgba(15, 15, 17, 0.74)',
+    eventPanelBg: 'rgba(15, 15, 17, 0.78)',
     rsvpInputBg: '#F6F1E6',
     rsvpInputText: '#1C1B1A',
     rsvpButtonBg: '#DFC38D',
     rsvpButtonText: '#161618',
     hadirBadgeBg: '#DFC38D',
     hadirBadgeText: '#161618',
-    closingCardBg: 'rgba(14, 14, 16, 0.72)',
-    closingCardGlow: '0px 35px 50px -25px rgba(223, 195, 141, 0.45)',
+    closingCardBg: 'rgba(14, 14, 16, 0.78)',
+    closingCardGlow: '0px 30px 55px -25px rgba(223, 195, 141, 0.45)',
     closingHeadingColor: '#DFC38D',
     logoVariant: 'cream',
     waveColor: '#161618',
-    particleEffect: 'none',
+    particleEffect: 'gold-dust',
     ornamentStyle: 'dove',
   },
 
+  // 3. Romantic Floral Arch + Floating Petals (Playfair Italic + Great Vibes)
   'dusty-rose': {
     id: 'dusty-rose',
     name: 'Dusty Rose',
     category: 'wedding',
+    layoutVariant: 'classic-arch',
+    motionStyle: 'botanical-bloom',
+    styleBadge: 'Floral Arch • Rose Petals',
+    dividerStyle: 'arch',
+    portraitShape: 'oval',
+    galleryShape: 'soft-arch',
     displayFont: "'Playfair Display', Georgia, serif",
+    scriptFont: "'Great Vibes', cursive",
     bodyFont: "'Poppins', system-ui, sans-serif",
     displayItalic: true,
     primaryBg: '#8E626B',
@@ -139,13 +209,14 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#FFFFFF',
     coverTaglineColor: '#FBF3F1',
     coverDateColor: '#FBF3F1',
-    coverOverlay: 'linear-gradient(180deg, rgba(84,52,60,0.45) 0%, rgba(142,98,107,0.34) 55%, rgba(142,98,107,0.68) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(84,52,60,0.45) 0%, rgba(142,98,107,0.34) 55%, rgba(142,98,107,0.68) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 3px 16px rgba(68,36,44,0.45)',
-    buttonBg: '#8E626B',
-    buttonText: '#FBF3F1',
-    buttonHoverBg: '#FBF3F1',
-    buttonHoverText: '#8E626B',
+    buttonBg: '#FBF3F1',
+    buttonText: '#7A515A',
+    buttonHoverBg: '#7A515A',
+    buttonHoverText: '#FBF3F1',
     coupleCardBorder: 'rgba(251, 243, 241, 0.3)',
     coupleCardGlow: '0px 35px 50px -25px #FBF3F1',
     countdownTileBg: '#8E626B',
@@ -162,16 +233,24 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     closingHeadingColor: '#F6DCE0',
     logoVariant: 'white',
     waveColor: '#8E626B',
-    particleEffect: 'none',
+    particleEffect: 'petals',
     ornamentStyle: 'dove',
   },
 
+  // 4. Midnight Formal Editorial (Bodoni Moda + Great Vibes + Plus Jakarta Sans)
   'midnight-navy': {
     id: 'midnight-navy',
     name: 'Midnight Navy',
     category: 'wedding',
-    displayFont: "'Fraunces', Georgia, serif",
-    bodyFont: "'Poppins', system-ui, sans-serif",
+    layoutVariant: 'editorial-frame',
+    motionStyle: 'editorial-curtain',
+    styleBadge: 'Royal Editorial • Curtain',
+    dividerStyle: 'hairline',
+    portraitShape: 'editorial-rect',
+    galleryShape: 'sharp-editorial',
+    displayFont: "'Bodoni Moda', Georgia, serif",
+    scriptFont: "'Great Vibes', cursive",
+    bodyFont: "'Plus Jakarta Sans', system-ui, sans-serif",
     primaryBg: '#263847',
     secondaryBg: '#1D2C39',
     accentCream: '#F4EFE4',
@@ -180,38 +259,47 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#F4EFE4',
     coverTaglineColor: '#DCE5EC',
     coverDateColor: '#F4EFE4',
-    coverOverlay: 'linear-gradient(180deg, rgba(28,44,58,0.68) 0%, rgba(38,56,71,0.44) 55%, rgba(38,56,71,0.78) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(28,44,58,0.68) 0%, rgba(38,56,71,0.44) 55%, rgba(38,56,71,0.82) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 3px 18px rgba(15,24,33,0.55)',
-    buttonBg: '#1D2C39',
-    buttonText: '#F4EFE4',
-    buttonHoverBg: '#F4EFE4',
-    buttonHoverText: '#1D2C39',
-    coupleCardBorder: 'rgba(244, 239, 228, 0.25)',
+    buttonBg: '#F4EFE4',
+    buttonText: '#1D2C39',
+    buttonHoverBg: '#1D2C39',
+    buttonHoverText: '#F4EFE4',
+    coupleCardBorder: 'rgba(244, 239, 228, 0.28)',
     coupleCardGlow: '0px 35px 50px -25px rgba(244, 239, 228, 0.55)',
-    countdownTileBg: '#263847',
+    countdownTileBg: '#1D2C39',
     countdownTileText: '#F4EFE4',
-    eventPanelBg: 'rgba(22, 34, 45, 0.72)',
+    eventPanelBg: 'rgba(22, 34, 45, 0.74)',
     rsvpInputBg: '#F4EFE4',
     rsvpInputText: '#1D2C39',
     rsvpButtonBg: '#F4EFE4',
     rsvpButtonText: '#263847',
     hadirBadgeBg: '#F4EFE4',
     hadirBadgeText: '#263847',
-    closingCardBg: 'rgba(18, 29, 39, 0.68)',
+    closingCardBg: 'rgba(18, 29, 39, 0.72)',
     closingCardGlow: '0px 35px 50px -25px rgba(244, 239, 228, 0.6)',
     closingHeadingColor: '#D6E2EC',
     logoVariant: 'white',
     waveColor: '#263847',
-    particleEffect: 'none',
+    particleEffect: 'gold-dust',
     ornamentStyle: 'dove',
   },
 
+  // 5. Modern Minimalist Polaroid Scrapbook (DM Serif Display + Sacramento + Plus Jakarta)
   'ivory-editorial': {
     id: 'ivory-editorial',
     name: 'Ivory Editorial',
     category: 'wedding',
-    displayFont: "'Fraunces', Georgia, serif",
+    layoutVariant: 'minimal-polaroid',
+    motionStyle: 'polaroid-drift',
+    styleBadge: 'Minimal Polaroid • Drift',
+    dividerStyle: 'arch',
+    portraitShape: 'polaroid',
+    galleryShape: 'polaroid-frame',
+    displayFont: "'DM Serif Display', Georgia, serif",
+    scriptFont: "'Sacramento', cursive",
     bodyFont: "'Plus Jakarta Sans', system-ui, sans-serif",
     primaryBg: '#5C5650',
     secondaryBg: '#4A4540',
@@ -221,7 +309,8 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#FFFFFF',
     coverTaglineColor: '#F9F6F0',
     coverDateColor: '#F9F6F0',
-    coverOverlay: 'linear-gradient(180deg, rgba(64,58,52,0.52) 0%, rgba(64,58,52,0.28) 55%, rgba(92,86,80,0.68) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(64,58,52,0.52) 0%, rgba(64,58,52,0.28) 55%, rgba(92,86,80,0.72) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 3px 16px rgba(36,32,28,0.45)',
     buttonBg: '#F9F6F0',
@@ -232,14 +321,14 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coupleCardGlow: '0px 35px 50px -25px #F9F6F0',
     countdownTileBg: '#5C5650',
     countdownTileText: '#F9F6F0',
-    eventPanelBg: 'rgba(54, 49, 44, 0.66)',
+    eventPanelBg: 'rgba(54, 49, 44, 0.68)',
     rsvpInputBg: '#F9F6F0',
     rsvpInputText: '#3A3530',
     rsvpButtonBg: '#F9F6F0',
     rsvpButtonText: '#4A4540',
     hadirBadgeBg: '#F9F6F0',
     hadirBadgeText: '#4A4540',
-    closingCardBg: 'rgba(42, 38, 34, 0.62)',
+    closingCardBg: 'rgba(42, 38, 34, 0.64)',
     closingCardGlow: '0px 35px 50px -25px rgba(249, 246, 240, 0.68)',
     closingHeadingColor: '#EAE1D3',
     logoVariant: 'cream',
@@ -248,12 +337,21 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     ornamentStyle: 'dove',
   },
 
+  // 6. Terracotta Boho Arch & Polaroid (Italiana + Sacramento + Poppins)
   'terracotta-boho': {
     id: 'terracotta-boho',
     name: 'Terracotta Boho',
     category: 'wedding',
-    displayFont: "'Playfair Display', Georgia, serif",
-    bodyFont: "'Barlow Condensed', system-ui, sans-serif",
+    layoutVariant: 'minimal-polaroid',
+    motionStyle: 'polaroid-drift',
+    styleBadge: 'Boho Polaroid • Warm Drift',
+    dividerStyle: 'arch',
+    portraitShape: 'polaroid',
+    galleryShape: 'polaroid-frame',
+    displayFont: "'Italiana', Georgia, serif",
+    scriptFont: "'Sacramento', cursive",
+    bodyFont: "'Poppins', system-ui, sans-serif",
+    displayUppercase: true,
     primaryBg: '#9B5B46',
     secondaryBg: '#834A37',
     accentCream: '#F7EDE2',
@@ -262,16 +360,17 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#F7EDE2',
     coverTaglineColor: '#FFFFFF',
     coverDateColor: '#F7EDE2',
-    coverOverlay: 'linear-gradient(180deg, rgba(102,52,36,0.52) 0%, rgba(155,91,70,0.3) 55%, rgba(155,91,70,0.72) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(102,52,36,0.52) 0%, rgba(155,91,70,0.3) 55%, rgba(155,91,70,0.74) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 3px 16px rgba(68,30,18,0.48)',
-    buttonBg: '#9B5B46',
-    buttonText: '#F7EDE2',
-    buttonHoverBg: '#F7EDE2',
-    buttonHoverText: '#9B5B46',
+    buttonBg: '#F7EDE2',
+    buttonText: '#834A37',
+    buttonHoverBg: '#834A37',
+    buttonHoverText: '#F7EDE2',
     coupleCardBorder: 'rgba(247, 237, 226, 0.3)',
     coupleCardGlow: '0px 35px 50px -25px #F7EDE2',
-    countdownTileBg: '#9B5B46',
+    countdownTileBg: '#834A37',
     countdownTileText: '#FFFFFF',
     eventPanelBg: 'rgba(84, 46, 34, 0.68)',
     rsvpInputBg: '#F7EDE2',
@@ -280,21 +379,30 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     rsvpButtonText: '#834A37',
     hadirBadgeBg: '#F7EDE2',
     hadirBadgeText: '#834A37',
-    closingCardBg: 'rgba(72, 37, 26, 0.64)',
+    closingCardBg: 'rgba(72, 37, 26, 0.66)',
     closingCardGlow: '0px 35px 50px -25px rgba(247, 237, 226, 0.68)',
     closingHeadingColor: '#F2D6C3',
     logoVariant: 'cream',
     waveColor: '#9B5B46',
-    particleEffect: 'none',
+    particleEffect: 'gold-dust',
     ornamentStyle: 'dove',
   },
 
+  // 7. Emerald Royal Crest Frame (Cinzel + Alex Brush + Montserrat)
   'emerald-royal': {
     id: 'emerald-royal',
     name: 'Emerald Royal',
     category: 'wedding',
-    displayFont: "'Cormorant Garamond', Georgia, serif",
-    bodyFont: "'Plus Jakarta Sans', system-ui, sans-serif",
+    layoutVariant: 'editorial-frame',
+    motionStyle: 'editorial-curtain',
+    styleBadge: 'Royal Crest • Gold Sheen',
+    dividerStyle: 'hairline',
+    portraitShape: 'editorial-rect',
+    galleryShape: 'sharp-editorial',
+    displayFont: "'Cinzel', Georgia, serif",
+    scriptFont: "'Alex Brush', cursive",
+    bodyFont: "'Montserrat', system-ui, sans-serif",
+    displayUppercase: true,
     primaryBg: '#1F3D35',
     secondaryBg: '#162D27',
     accentCream: '#E5CFA1',
@@ -303,39 +411,49 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#E5CFA1',
     coverTaglineColor: '#F3F6F4',
     coverDateColor: '#E5CFA1',
-    coverOverlay: 'linear-gradient(180deg, rgba(16,38,32,0.62) 0%, rgba(31,61,53,0.38) 55%, rgba(31,61,53,0.82) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(16,38,32,0.62) 0%, rgba(31,61,53,0.38) 55%, rgba(31,61,53,0.84) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 3px 18px rgba(8,22,18,0.55)',
     buttonBg: '#E5CFA1',
     buttonText: '#162D27',
     buttonHoverBg: '#FFFFFF',
     buttonHoverText: '#162D27',
-    coupleCardBorder: 'rgba(229, 207, 161, 0.28)',
+    coupleCardBorder: 'rgba(229, 207, 161, 0.32)',
     coupleCardGlow: '0px 35px 50px -25px rgba(229, 207, 161, 0.5)',
-    countdownTileBg: '#1F3D35',
+    countdownTileBg: '#162D27',
     countdownTileText: '#E5CFA1',
-    eventPanelBg: 'rgba(18, 38, 33, 0.74)',
+    eventPanelBg: 'rgba(18, 38, 33, 0.76)',
     rsvpInputBg: '#F6F2E9',
     rsvpInputText: '#162D27',
     rsvpButtonBg: '#E5CFA1',
     rsvpButtonText: '#162D27',
     hadirBadgeBg: '#E5CFA1',
     hadirBadgeText: '#162D27',
-    closingCardBg: 'rgba(14, 30, 26, 0.72)',
+    closingCardBg: 'rgba(14, 30, 26, 0.76)',
     closingCardGlow: '0px 35px 50px -25px rgba(229, 207, 161, 0.52)',
     closingHeadingColor: '#E5CFA1',
     logoVariant: 'cream',
     waveColor: '#1F3D35',
-    particleEffect: 'none',
+    particleEffect: 'gold-dust',
     ornamentStyle: 'dove',
   },
 
+  // 8. Mocha Minimalist Polaroid (DM Serif Display Italic + Great Vibes + Plus Jakarta)
   'mocha-minimalist': {
     id: 'mocha-minimalist',
     name: 'Mocha Minimalist',
     category: 'wedding',
-    displayFont: "'Fraunces', Georgia, serif",
-    bodyFont: "'Poppins', system-ui, sans-serif",
+    layoutVariant: 'minimal-polaroid',
+    motionStyle: 'polaroid-drift',
+    styleBadge: 'Warm Polaroid • Soft Drift',
+    dividerStyle: 'arch',
+    portraitShape: 'polaroid',
+    galleryShape: 'polaroid-frame',
+    displayFont: "'DM Serif Display', Georgia, serif",
+    scriptFont: "'Great Vibes', cursive",
+    bodyFont: "'Plus Jakarta Sans', system-ui, sans-serif",
+    displayItalic: true,
     primaryBg: '#6F5E53',
     secondaryBg: '#5C4D43',
     accentCream: '#F7F1E9',
@@ -344,16 +462,17 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#FFFFFF',
     coverTaglineColor: '#F7F1E9',
     coverDateColor: '#F7F1E9',
-    coverOverlay: 'linear-gradient(180deg, rgba(72,58,48,0.5) 0%, rgba(111,94,83,0.32) 55%, rgba(111,94,83,0.72) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(72,58,48,0.5) 0%, rgba(111,94,83,0.32) 55%, rgba(111,94,83,0.72) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 3px 16px rgba(45,35,28,0.45)',
-    buttonBg: '#6F5E53',
-    buttonText: '#F7F1E9',
-    buttonHoverBg: '#F7F1E9',
-    buttonHoverText: '#5C4D43',
+    buttonBg: '#F7F1E9',
+    buttonText: '#5C4D43',
+    buttonHoverBg: '#5C4D43',
+    buttonHoverText: '#F7F1E9',
     coupleCardBorder: 'rgba(247, 241, 233, 0.28)',
     coupleCardGlow: '0px 35px 50px -25px #F7F1E9',
-    countdownTileBg: '#6F5E53',
+    countdownTileBg: '#5C4D43',
     countdownTileText: '#FFFFFF',
     eventPanelBg: 'rgba(66, 54, 46, 0.68)',
     rsvpInputBg: '#F7F1E9',
@@ -371,12 +490,21 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     ornamentStyle: 'dove',
   },
 
+  // 9. High-Fashion Magazine Monochrome Vogue (Bodoni Moda Italic + Montserrat)
   'monochrome-vogue': {
     id: 'monochrome-vogue',
     name: 'Monochrome Vogue',
     category: 'wedding',
-    displayFont: "'Playfair Display', Georgia, serif",
+    layoutVariant: 'editorial-frame',
+    motionStyle: 'editorial-curtain',
+    styleBadge: 'Magazine Vogue • Curtain',
+    dividerStyle: 'hairline',
+    portraitShape: 'editorial-rect',
+    galleryShape: 'sharp-editorial',
+    displayFont: "'Bodoni Moda', Georgia, serif",
+    scriptFont: "'Montserrat', sans-serif",
     bodyFont: "'Barlow Condensed', system-ui, sans-serif",
+    displayItalic: true,
     primaryBg: '#232323',
     secondaryBg: '#171717',
     accentCream: '#F4F4F4',
@@ -385,25 +513,26 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#FFFFFF',
     coverTaglineColor: '#E2E2E2',
     coverDateColor: '#FFFFFF',
-    coverOverlay: 'linear-gradient(180deg, rgba(16,16,16,0.58) 0%, rgba(16,16,16,0.34) 55%, rgba(35,35,35,0.85) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(16,16,16,0.58) 0%, rgba(16,16,16,0.34) 55%, rgba(35,35,35,0.88) 100%)',
     coverGrayscale: true,
     coverTextShadow: '0 3px 18px rgba(0,0,0,0.65)',
     buttonBg: '#FFFFFF',
     buttonText: '#171717',
     buttonHoverBg: '#353535',
     buttonHoverText: '#FFFFFF',
-    coupleCardBorder: 'rgba(255, 255, 255, 0.22)',
+    coupleCardBorder: 'rgba(255, 255, 255, 0.25)',
     coupleCardGlow: '0px 35px 50px -25px rgba(255, 255, 255, 0.45)',
-    countdownTileBg: '#2C2C2C',
+    countdownTileBg: '#171717',
     countdownTileText: '#FFFFFF',
-    eventPanelBg: 'rgba(18, 18, 18, 0.72)',
+    eventPanelBg: 'rgba(18, 18, 18, 0.76)',
     rsvpInputBg: '#F4F4F4',
     rsvpInputText: '#1C1C1C',
     rsvpButtonBg: '#FFFFFF',
     rsvpButtonText: '#171717',
     hadirBadgeBg: '#FFFFFF',
     hadirBadgeText: '#171717',
-    closingCardBg: 'rgba(14, 14, 14, 0.72)',
+    closingCardBg: 'rgba(14, 14, 14, 0.78)',
     closingCardGlow: '0px 35px 50px -25px rgba(255, 255, 255, 0.5)',
     closingHeadingColor: '#D6D6D6',
     logoVariant: 'white',
@@ -412,12 +541,19 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     ornamentStyle: 'dove',
   },
 
-  // ANIMASI (3)
+  // 10. ANIMASI — Blooming Botanical (Classic Arch + Petals + Ken Burns Bloom)
   'animasi-botanical': {
     id: 'animasi-botanical',
     name: 'Blooming Botanical',
     category: 'animasi',
+    layoutVariant: 'classic-arch',
+    motionStyle: 'botanical-bloom',
+    styleBadge: 'Motion Arch • Floating Petals',
+    dividerStyle: 'wave',
+    portraitShape: 'oval',
+    galleryShape: 'soft-arch',
     displayFont: "'Playfair Display', Georgia, serif",
+    scriptFont: "'Great Vibes', cursive",
     bodyFont: "'Poppins', system-ui, sans-serif",
     displayItalic: true,
     primaryBg: '#6B7D6E',
@@ -428,7 +564,8 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#FFFFFF',
     coverTaglineColor: '#F4F1E8',
     coverDateColor: '#F4F1E8',
-    coverOverlay: 'linear-gradient(180deg, rgba(64,82,67,0.52) 0%, rgba(107,125,110,0.34) 55%, rgba(107,125,110,0.75) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(64,82,67,0.52) 0%, rgba(107,125,110,0.34) 55%, rgba(107,125,110,0.75) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 3px 16px rgba(32,46,34,0.48)',
     buttonBg: '#F4F1E8',
@@ -455,11 +592,19 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     ornamentStyle: 'dove',
   },
 
+  // 11. ANIMASI — Golden Sparkle (Ethereal Double-Halo Rotating Ring + Celestial Shimmer)
   'animasi-sparkle': {
     id: 'animasi-sparkle',
     name: 'Golden Sparkle',
     category: 'animasi',
+    layoutVariant: 'ethereal-halo',
+    motionStyle: 'celestial-shimmer',
+    styleBadge: 'Celestial Halo • Starlight Shimmer',
+    dividerStyle: 'arch',
+    portraitShape: 'halo-circle',
+    galleryShape: 'soft-arch',
     displayFont: "'Cormorant Garamond', Georgia, serif",
+    scriptFont: "'Alex Brush', cursive",
     bodyFont: "'Plus Jakarta Sans', system-ui, sans-serif",
     primaryBg: '#1D1D2C',
     secondaryBg: '#141422',
@@ -469,7 +614,8 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#F1D49B',
     coverTaglineColor: '#FFFFFF',
     coverDateColor: '#F1D49B',
-    coverOverlay: 'linear-gradient(180deg, rgba(16,16,32,0.62) 0%, rgba(29,29,44,0.4) 55%, rgba(29,29,44,0.84) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(16,16,32,0.65) 0%, rgba(29,29,44,0.42) 55%, rgba(29,29,44,0.88) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 3px 18px rgba(10,10,22,0.65)',
     buttonBg: '#F1D49B',
@@ -496,11 +642,19 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     ornamentStyle: 'dove',
   },
 
+  // 12. ANIMASI — Pastel Clouds (Ethereal Dreamy Halo + Floating Mist)
   'animasi-clouds': {
     id: 'animasi-clouds',
     name: 'Pastel Clouds',
     category: 'animasi',
+    layoutVariant: 'ethereal-halo',
+    motionStyle: 'celestial-shimmer',
+    styleBadge: 'Dreamy Halo • Floating Clouds',
+    dividerStyle: 'wave',
+    portraitShape: 'halo-circle',
+    galleryShape: 'soft-arch',
     displayFont: "'Fraunces', Georgia, serif",
+    scriptFont: "'Sacramento', cursive",
     bodyFont: "'Poppins', system-ui, sans-serif",
     primaryBg: '#7E7A93',
     secondaryBg: '#6B6680',
@@ -510,7 +664,8 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#FFFFFF',
     coverTaglineColor: '#F7F3FA',
     coverDateColor: '#F7F3FA',
-    coverOverlay: 'linear-gradient(180deg, rgba(84,78,108,0.5) 0%, rgba(126,122,147,0.34) 55%, rgba(126,122,147,0.74) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(84,78,108,0.5) 0%, rgba(126,122,147,0.34) 55%, rgba(126,122,147,0.74) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 3px 16px rgba(56,50,76,0.48)',
     buttonBg: '#F7F3FA',
@@ -537,14 +692,20 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     ornamentStyle: 'dove',
   },
 
-  // NON WEDDING — Birthday (2)
+  // 13. NON WEDDING — Birthday Blush (Festive Scallop + Fredoka + Confetti Bounce)
   'birthday-blush': {
     id: 'birthday-blush',
     name: 'Blush Ribbon',
     category: 'non-wedding',
-    displayFont: "'Playfair Display', Georgia, serif",
+    layoutVariant: 'festive-scallop',
+    motionStyle: 'festive-bounce',
+    styleBadge: 'Festive Scallop • Confetti Bounce',
+    dividerStyle: 'scallop',
+    portraitShape: 'scallop-arch',
+    galleryShape: 'tilted-scrapbook',
+    displayFont: "'Fredoka', system-ui, sans-serif",
+    scriptFont: "'Sacramento', cursive",
     bodyFont: "'Poppins', system-ui, sans-serif",
-    displayItalic: true,
     primaryBg: '#C87D93',
     secondaryBg: '#B3697F',
     accentCream: '#FFF5F8',
@@ -553,7 +714,8 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#B55D77',
     coverTaglineColor: '#8F4C60',
     coverDateColor: '#9D5369',
-    coverOverlay: 'linear-gradient(180deg, rgba(255,247,249,0.22) 0%, rgba(255,245,248,0.15) 60%, rgba(200,125,147,0.32) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(255,247,249,0.22) 0%, rgba(255,245,248,0.15) 60%, rgba(200,125,147,0.32) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 2px 12px rgba(255,255,255,0.85)',
     buttonBg: '#C87D93',
@@ -576,15 +738,23 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     closingHeadingColor: '#FFDCE7',
     logoVariant: 'white',
     waveColor: '#C87D93',
-    particleEffect: 'petals',
+    particleEffect: 'confetti',
     ornamentStyle: 'ribbon',
   },
 
+  // 14. NON WEDDING — Birthday Gold (Festive Ribbon + Fraunces + Sparkle Bounce)
   'birthday-gold': {
     id: 'birthday-gold',
     name: 'Sweet Gold Party',
     category: 'non-wedding',
+    layoutVariant: 'festive-scallop',
+    motionStyle: 'festive-bounce',
+    styleBadge: 'Party Ribbon • Gold Bounce',
+    dividerStyle: 'scallop',
+    portraitShape: 'scallop-arch',
+    galleryShape: 'tilted-scrapbook',
     displayFont: "'Fraunces', Georgia, serif",
+    scriptFont: "'Great Vibes', cursive",
     bodyFont: "'Plus Jakarta Sans', system-ui, sans-serif",
     primaryBg: '#9A784B',
     secondaryBg: '#82633B',
@@ -594,7 +764,8 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#7D5C31',
     coverTaglineColor: '#6E512B',
     coverDateColor: '#7D5C31',
-    coverOverlay: 'linear-gradient(180deg, rgba(255,249,239,0.2) 0%, rgba(255,249,239,0.12) 60%, rgba(154,120,75,0.34) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(255,249,239,0.2) 0%, rgba(255,249,239,0.12) 60%, rgba(154,120,75,0.34) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 2px 12px rgba(255,255,255,0.85)',
     buttonBg: '#9A784B',
@@ -621,12 +792,19 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     ornamentStyle: 'ribbon',
   },
 
-  // NON WEDDING — Khitan & Aqiqah (2)
+  // 15. NON WEDDING — Khitan Sky (Ornate Islamic Mihrab Dome + Crescent Glide)
   'khitan-sky': {
     id: 'khitan-sky',
     name: 'Sky Crescent',
     category: 'non-wedding',
-    displayFont: "'Fraunces', Georgia, serif",
+    layoutVariant: 'islamic-dome',
+    motionStyle: 'crescent-glide',
+    styleBadge: 'Ornate Mihrab • Crescent Glide',
+    dividerStyle: 'dome',
+    portraitShape: 'dome-arch',
+    galleryShape: 'framed-tile',
+    displayFont: "'Cinzel', Georgia, serif",
+    scriptFont: "'Great Vibes', cursive",
     bodyFont: "'Poppins', system-ui, sans-serif",
     primaryBg: '#4A7696',
     secondaryBg: '#3B627F',
@@ -636,7 +814,8 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#2E5674',
     coverTaglineColor: '#3E6582',
     coverDateColor: '#2E5674',
-    coverOverlay: 'linear-gradient(180deg, rgba(244,249,253,0.2) 0%, rgba(244,249,253,0.12) 60%, rgba(74,118,150,0.34) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(244,249,253,0.2) 0%, rgba(244,249,253,0.12) 60%, rgba(74,118,150,0.34) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 2px 12px rgba(255,255,255,0.85)',
     buttonBg: '#4A7696',
@@ -663,11 +842,19 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     ornamentStyle: 'crescent',
   },
 
+  // 16. NON WEDDING — Khitan Olive (Ornate Islamic Dome + Swaying Lantern + Gold Dust)
   'khitan-olive': {
     id: 'khitan-olive',
     name: 'Olive Mubarak',
     category: 'non-wedding',
+    layoutVariant: 'islamic-dome',
+    motionStyle: 'crescent-glide',
+    styleBadge: 'Mihrab Dome • Lantern Sway',
+    dividerStyle: 'dome',
+    portraitShape: 'dome-arch',
+    galleryShape: 'framed-tile',
     displayFont: "'Cormorant Garamond', Georgia, serif",
+    scriptFont: "'Alex Brush', cursive",
     bodyFont: "'Plus Jakarta Sans', system-ui, sans-serif",
     primaryBg: '#5A6B52',
     secondaryBg: '#495842',
@@ -677,7 +864,8 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     coverHeadingColor: '#FFFFFF',
     coverTaglineColor: '#F5F2E6',
     coverDateColor: '#F5F2E6',
-    coverOverlay: 'linear-gradient(180deg, rgba(64,78,57,0.52) 0%, rgba(90,107,82,0.34) 55%, rgba(90,107,82,0.74) 100%)',
+    coverOverlay:
+      'linear-gradient(180deg, rgba(64,78,57,0.52) 0%, rgba(90,107,82,0.34) 55%, rgba(90,107,82,0.74) 100%)',
     coverGrayscale: false,
     coverTextShadow: '0 3px 16px rgba(34,44,30,0.5)',
     buttonBg: '#F5F2E6',
@@ -700,7 +888,7 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     closingHeadingColor: '#E8E3CE',
     logoVariant: 'cream',
     waveColor: '#5A6B52',
-    particleEffect: 'none',
+    particleEffect: 'gold-dust',
     ornamentStyle: 'crescent',
   },
 };

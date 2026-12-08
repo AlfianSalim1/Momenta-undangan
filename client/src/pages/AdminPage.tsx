@@ -38,6 +38,8 @@ import { api, STORAGE_MODE } from '../utils/api';
 import { assetUrl, buildInvitationUrl, IS_STATIC_MODE } from '../utils/assets';
 import { exportStaticStoreBackup, importStaticStoreBackup } from '../data/staticStore';
 import {
+  buildAddonPortalUrl,
+  buildAddonSpecialWaUrl,
   buildClientPortalUrl,
   decodeOrderSyncPayload,
   DEFAULT_TUTORIAL_YOUTUBE_URL,
@@ -633,11 +635,53 @@ export const AdminPage: React.FC = () => {
     });
   };
 
-  const buildLunasClientMessage = (slug: string) => {
+  const buildLunasClientMessage = (
+    slug: string,
+    addonFlags?: {
+      enableVirtualPhotobooth?: boolean;
+      enableGuestDrive?: boolean;
+      enableVideoLoveStory?: boolean;
+    }
+  ) => {
+    const matchedInv = invitations.find((i) => i.slug === slug);
+    const hasPhotobooth = Boolean(
+      addonFlags?.enableVirtualPhotobooth ?? matchedInv?.enableVirtualPhotobooth
+    );
+    const hasGuestDrive = Boolean(
+      addonFlags?.enableGuestDrive ?? matchedInv?.enableGuestDrive
+    );
+    const hasVideoLove = Boolean(
+      addonFlags?.enableVideoLoveStory ?? matchedInv?.enableVideoLoveStory
+    );
+
     const guestPortalUrl = buildClientPortalUrl(slug, 'tamu', true);
     const rsvpPortalUrl = buildClientPortalUrl(slug, 'rsvp', true);
     const tutorialUrl =
       settings?.guestTutorialVideoUrl || DEFAULT_TUTORIAL_YOUTUBE_URL;
+
+    const addonLines: string[] = [];
+    if (hasPhotobooth) {
+      addonLines.push(
+        `📸 Link Khusus Virtual Photobooth`,
+        buildAddonPortalUrl(slug, 'photobooth', true),
+        ``
+      );
+    }
+    if (hasGuestDrive) {
+      addonLines.push(
+        `📁 Link Khusus Galeri Drive Foto Tamu`,
+        buildAddonPortalUrl(slug, 'galeri', true),
+        ``
+      );
+    }
+    if (hasVideoLove) {
+      addonLines.push(
+        `🎬 Link Khusus Video Love Story`,
+        buildAddonPortalUrl(slug, 'video', true),
+        ``
+      );
+    }
+
     return [
       `Hallo kak, untuk undangannya sudah selesai ya 😊🙏`,
       ``,
@@ -655,13 +699,22 @@ export const AdminPage: React.FC = () => {
       `📊 Cek Jumlah Kehadiran Tamu`,
       rsvpPortalUrl,
       ``,
+      ...addonLines,
       `⚠️ Informasi Penting`,
       `Untuk Next order format / revisi mohon untuk dikirim maksimal H-2 minggu sebelum acara, agar dapat diproses dengan baik dan menghindari kendala saat hari-H.`,
     ].join('\n');
   };
 
-  const buildLunasClientWaLink = (slug: string, customerWhatsapp?: string) => {
-    const msg = buildLunasClientMessage(slug);
+  const buildLunasClientWaLink = (
+    slug: string,
+    customerWhatsapp?: string,
+    addonFlags?: {
+      enableVirtualPhotobooth?: boolean;
+      enableGuestDrive?: boolean;
+      enableVideoLoveStory?: boolean;
+    }
+  ) => {
+    const msg = buildLunasClientMessage(slug, addonFlags);
     const waClean = String(customerWhatsapp || '').replace(/[^0-9]/g, '');
     const waNormalized = waClean.startsWith('0') ? `62${waClean.slice(1)}` : waClean;
     return waNormalized
@@ -1046,65 +1099,139 @@ export const AdminPage: React.FC = () => {
 
                       {/* Portal Klien Lunas Bar */}
                       {isLunas ? (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/75 px-3.5 py-2.5">
-                          <span className="font-jakarta inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                            <CheckCircle2 className="h-4 w-4" />
-                            Lunas — Link Khusus Klien Aktif:
-                          </span>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => copyText(`ord-tamu-${order.id}`, guestPortalUrl)}
-                              className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
-                            >
-                              {copiedKey === `ord-tamu-${order.id}` ? (
-                                <Check className="h-3 w-3" />
-                              ) : (
-                                <Link2 className="h-3 w-3" />
+                        <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/75 px-3.5 py-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-jakarta inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                              <CheckCircle2 className="h-4 w-4" />
+                              Lunas — Link Khusus Klien Aktif:
+                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => copyText(`ord-tamu-${order.id}`, guestPortalUrl)}
+                                className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                              >
+                                {copiedKey === `ord-tamu-${order.id}` ? (
+                                  <Check className="h-3 w-3" />
+                                ) : (
+                                  <Link2 className="h-3 w-3" />
+                                )}
+                                Salin Link Generator Tamu
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => copyText(`ord-rsvp-${order.id}`, rsvpPortalUrl)}
+                                className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                              >
+                                {copiedKey === `ord-rsvp-${order.id}` ? (
+                                  <Check className="h-3 w-3" />
+                                ) : (
+                                  <MessageSquareHeart className="h-3 w-3" />
+                                )}
+                                Salin Link RSVP
+                              </button>
+                              {order.selectedAddonIds?.includes('virtual-photobooth') && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    copyText(
+                                      `ord-pb-${order.id}`,
+                                      buildAddonPortalUrl(order.invitationSlug, 'photobooth', true)
+                                    )
+                                  }
+                                  className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                                >
+                                  {copiedKey === `ord-pb-${order.id}` ? (
+                                    <Check className="h-3 w-3" />
+                                  ) : (
+                                    <Camera className="h-3 w-3" />
+                                  )}
+                                  Link Photobooth
+                                </button>
                               )}
-                              Salin Link Generator Tamu
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => copyText(`ord-rsvp-${order.id}`, rsvpPortalUrl)}
-                              className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
-                            >
-                              {copiedKey === `ord-rsvp-${order.id}` ? (
-                                <Check className="h-3 w-3" />
-                              ) : (
-                                <MessageSquareHeart className="h-3 w-3" />
+                              {order.selectedAddonIds?.includes('guest-drive') && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    copyText(
+                                      `ord-drv-${order.id}`,
+                                      buildAddonPortalUrl(order.invitationSlug, 'galeri', true)
+                                    )
+                                  }
+                                  className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                                >
+                                  {copiedKey === `ord-drv-${order.id}` ? (
+                                    <Check className="h-3 w-3" />
+                                  ) : (
+                                    <FolderUp className="h-3 w-3" />
+                                  )}
+                                  Link Galeri Drive
+                                </button>
                               )}
-                              Salin Link RSVP
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                copyText(
-                                  `ord-msg-${order.id}`,
-                                  buildLunasClientMessage(order.invitationSlug)
-                                )
-                              }
-                              className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
-                            >
-                              {copiedKey === `ord-msg-${order.id}` ? (
-                                <Check className="h-3 w-3" />
-                              ) : (
-                                <Copy className="h-3 w-3" />
+                              {order.selectedAddonIds?.includes('video-lovestory') && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    copyText(
+                                      `ord-vid-${order.id}`,
+                                      buildAddonPortalUrl(order.invitationSlug, 'video', true)
+                                    )
+                                  }
+                                  className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                                >
+                                  {copiedKey === `ord-vid-${order.id}` ? (
+                                    <Check className="h-3 w-3" />
+                                  ) : (
+                                    <Film className="h-3 w-3" />
+                                  )}
+                                  Link Video Love Story
+                                </button>
                               )}
-                              Salin Pesan Selesai
-                            </button>
-                            <a
-                              href={buildLunasClientWaLink(
-                                order.invitationSlug,
-                                order.customerWhatsapp
-                              )}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" />
-                              Kirim WA Klien
-                            </a>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  copyText(
+                                    `ord-msg-${order.id}`,
+                                    buildLunasClientMessage(order.invitationSlug, {
+                                      enableVirtualPhotobooth:
+                                        order.selectedAddonIds?.includes('virtual-photobooth'),
+                                      enableGuestDrive:
+                                        order.selectedAddonIds?.includes('guest-drive'),
+                                      enableVideoLoveStory:
+                                        order.selectedAddonIds?.includes('video-lovestory'),
+                                    })
+                                  )
+                                }
+                                className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                              >
+                                {copiedKey === `ord-msg-${order.id}` ? (
+                                  <Check className="h-3 w-3" />
+                                ) : (
+                                  <Copy className="h-3 w-3" />
+                                )}
+                                Salin Pesan Selesai
+                              </button>
+                              <a
+                                href={buildLunasClientWaLink(
+                                  order.invitationSlug,
+                                  order.customerWhatsapp,
+                                  {
+                                    enableVirtualPhotobooth:
+                                      order.selectedAddonIds?.includes('virtual-photobooth'),
+                                    enableGuestDrive:
+                                      order.selectedAddonIds?.includes('guest-drive'),
+                                    enableVideoLoveStory:
+                                      order.selectedAddonIds?.includes('video-lovestory'),
+                                  }
+                                )}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
+                              >
+                                <MessageCircle className="h-3.5 w-3.5" />
+                                Kirim WA Klien
+                              </a>
+                            </div>
                           </div>
                         </div>
                       ) : (
@@ -1191,7 +1318,7 @@ export const AdminPage: React.FC = () => {
                               {inv.isDemo ? 'Demo' : 'Klien'}
                             </span>
                             <span className="font-jakarta rounded-full bg-[#FAF6EE] px-2.5 py-0.5 text-[11px] font-medium text-[#8E6F3A]">
-                              {preset.name}
+                              {preset.name} • {preset.styleBadge}
                             </span>
                             <span
                               className={`font-jakarta rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
@@ -1244,10 +1371,61 @@ export const AdminPage: React.FC = () => {
                               <MessageSquareHeart className="h-3.5 w-3.5" />
                               Cek RSVP
                             </a>
+                            {inv.enableVirtualPhotobooth && (
+                              <a
+                                href={buildAddonPortalUrl(inv.slug, 'photobooth', true)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100"
+                                title="Buka Link Khusus Pengantin — Virtual Photobooth"
+                              >
+                                <Camera className="h-3.5 w-3.5" />
+                                Photobooth
+                              </a>
+                            )}
+                            {inv.enableGuestDrive && (
+                              <a
+                                href={buildAddonPortalUrl(inv.slug, 'galeri', true)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100"
+                                title="Buka Link Khusus Pengantin — Galeri Drive Tamu"
+                              >
+                                <FolderUp className="h-3.5 w-3.5" />
+                                Galeri Drive
+                              </a>
+                            )}
+                            {inv.enableVideoLoveStory && (
+                              <a
+                                href={buildAddonPortalUrl(inv.slug, 'video', true)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100"
+                                title="Buka Link Khusus Pengantin — Video Love Story"
+                              >
+                                <Film className="h-3.5 w-3.5" />
+                                Video Story
+                              </a>
+                            )}
+                            <a
+                              href={buildAddonSpecialWaUrl({
+                                addonName: 'Virtual Photobooth / Add-on Khusus Pengantin',
+                                coupleTitle: inv.coupleTitle,
+                                slug: inv.slug,
+                                adminWa: settings?.whatsappNumber,
+                              })}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                              title="Kirim pesan khusus Add-on ke WA 0882-0055-81746"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              WA Add-on
+                            </a>
                             <button
                               type="button"
                               onClick={() =>
-                                copyText(`inv-wa-${inv.slug}`, buildLunasClientMessage(inv.slug))
+                                copyText(`inv-wa-${inv.slug}`, buildLunasClientMessage(inv.slug, inv))
                               }
                               className="font-jakarta inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#1E2421] px-2.5 py-1.5 text-xs font-semibold text-[#DFC38D] hover:bg-[#2F3934]"
                               title="Salin format pesan WA Selesai untuk dikirim ke klien"
@@ -1895,7 +2073,7 @@ export const AdminPage: React.FC = () => {
 
                   <div className="space-y-2 border-t border-[#EFE9DD] pt-2.5">
                     <p className="font-jakarta text-[11px] font-bold uppercase tracking-wider text-[#8E6F3A]">
-                      Opsi Tambahan (Add-ons) Aktif di Undangan Ini:
+                      Opsi Tambahan — Aktifkan Link Khusus Pengantin (Terpisah dari Undangan):
                     </p>
                     <label className="font-jakarta flex cursor-pointer items-center gap-2 text-xs font-medium text-[#1E2421]">
                       <input
@@ -2094,7 +2272,7 @@ export const AdminPage: React.FC = () => {
 
                   <div className="space-y-2 border-t border-[#EFE9DD] pt-2.5">
                     <p className="font-jakarta text-[11px] font-bold uppercase tracking-wider text-[#8E6F3A]">
-                      Opsi Tambahan (Add-ons) Aktif di Undangan Ini:
+                      Opsi Tambahan — Aktifkan Link Khusus Pengantin (Terpisah dari Undangan):
                     </p>
                     <label className="font-jakarta flex cursor-pointer items-center gap-2 text-xs font-medium text-[#1E2421]">
                       <input

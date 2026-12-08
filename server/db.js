@@ -15,21 +15,21 @@ const DEFAULT_ADDONS = [
     name: 'Virtual Photobooth',
     price: 50000,
     description:
-      'Tamu bisa berfoto selfie atau unggah foto langsung di dalam undangan dengan bingkai eksklusif Momenta Photobooth & nama pasangan, lalu unduh ke HP.',
+      'Diberikan melalui Link Khusus Pengantin terpisah (tidak muncul di dalam undangan). Tamu bisa selfie atau unggah foto dengan bingkai eksklusif Momenta & nama pasangan, lalu unduh ke HP.',
   },
   {
     id: 'guest-drive',
     name: 'Galeri Drive Foto dari HP Tamu',
     price: 50000,
     description:
-      'Tamu dapat mengunggah foto momen candid langsung dari HP mereka ke folder Google Drive acara pengantin secara praktis.',
+      'Diberikan melalui Link Khusus Pengantin terpisah agar tamu mudah mengunggah foto & video momen candid dari HP mereka langsung ke Google Drive acara pengantin.',
   },
   {
     id: 'video-lovestory',
     name: 'Video Love Story',
     price: 35000,
     description:
-      'Video animasi / cinematic kisah cinta pasangan yang dapat diputar langsung di dalam halaman undangan digital.',
+      'Diberikan melalui Link Khusus Pengantin terpisah berisi pemutaran video animasi / cinematic kisah cinta pasangan dalam kualitas HD.',
     sampleUrl:
       'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk',
   },
@@ -73,7 +73,7 @@ function createSeedData() {
     shortName: 'Momenta Photobooth',
     catalogHeading: 'PILIHAN TEMA',
     catalogSubtitle: 'Tekan Tombol di bawah untuk melihat katalog undangan kami.',
-    whatsappNumber: '6281234567890',
+    whatsappNumber: '62882005581746',
     instagramHandle: 'momentaphotobooth',
     whatsappOrderTemplate:
       'Halo Momenta Photobooth, saya tertarik memesan undangan digital tema {themeName} ({demoLabel}). Mohon info harga & cara pemesanannya ya!',
