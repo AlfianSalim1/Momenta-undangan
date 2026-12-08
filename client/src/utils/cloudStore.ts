@@ -3,6 +3,8 @@ import { createSeedStore, slugifyClient } from '../data/staticStore';
 
 const SUPABASE_URL = String(import.meta.env.VITE_SUPABASE_URL || '')
   .trim()
+  .replace(/\/+$/, '')
+  .replace(/\/rest\/v1$/i, '')
   .replace(/\/+$/, '');
 const SUPABASE_ANON_KEY = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
