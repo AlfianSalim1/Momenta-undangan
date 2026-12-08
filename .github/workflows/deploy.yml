@@ -47,7 +47,7 @@ jobs:
         working-directory: client
         env:
           VITE_STATIC_MODE: 'true'
-          VITE_BASE_PATH: ${{ steps.base.outputs.path }}
+          VITE_BASE_PATH: '/'
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
