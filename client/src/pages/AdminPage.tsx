@@ -42,9 +42,9 @@ import {
   buildAddonSpecialWaUrl,
   buildClientPortalUrl,
   decodeOrderSyncPayload,
-  DEFAULT_TUTORIAL_YOUTUBE_URL,
   extractQueryParam,
   formatRupiah,
+  resolveTutorialVideoUrl,
   SAMPLE_VIDEO_LOVESTORY_URL,
 } from '../utils/orderSync';
 import { THEME_LIST, getThemePreset } from '../data/themePresets';
@@ -656,31 +656,22 @@ export const AdminPage: React.FC = () => {
 
     const guestPortalUrl = buildClientPortalUrl(slug, 'tamu', true);
     const rsvpPortalUrl = buildClientPortalUrl(slug, 'rsvp', true);
-    const tutorialUrl =
-      settings?.guestTutorialVideoUrl || DEFAULT_TUTORIAL_YOUTUBE_URL;
+    const tutorialUrl = resolveTutorialVideoUrl(settings?.guestTutorialVideoUrl);
 
-    const addonLines: string[] = [];
-    if (hasPhotobooth) {
-      addonLines.push(
-        `📸 Link Khusus Virtual Photobooth`,
-        buildAddonPortalUrl(slug, 'photobooth', true),
-        ``
-      );
-    }
-    if (hasGuestDrive) {
-      addonLines.push(
-        `📁 Link Khusus Galeri Drive Foto Tamu`,
-        buildAddonPortalUrl(slug, 'galeri', true),
-        ``
-      );
-    }
-    if (hasVideoLove) {
-      addonLines.push(
-        `🎬 Link Khusus Video Love Story`,
-        buildAddonPortalUrl(slug, 'video', true),
-        ``
-      );
-    }
+    const selectedAddonLabels: string[] = [];
+    if (hasPhotobooth) selectedAddonLabels.push('* Virtual Photobooth');
+    if (hasGuestDrive) selectedAddonLabels.push('* Galeri Drive Foto dari HP Tamu');
+    if (hasVideoLove) selectedAddonLabels.push('* Video Love Story');
+
+    const addonNoteLines: string[] =
+      selectedAddonLabels.length > 0
+        ? [
+            ``,
+            `✨ Add-on Tambahan:`,
+            ...selectedAddonLabels,
+            `(Link khusus add-on akan diberikan secara mandiri oleh Admin melalui WhatsApp ya kak 🙏)`,
+          ]
+        : [];
 
     return [
       `Hallo kak, untuk undangannya sudah selesai ya 😊🙏`,
@@ -699,9 +690,9 @@ export const AdminPage: React.FC = () => {
       `📊 Cek Jumlah Kehadiran Tamu`,
       rsvpPortalUrl,
       ``,
-      ...addonLines,
       `⚠️ Informasi Penting`,
       `Untuk Next order format / revisi mohon untuk dikirim maksimal H-2 minggu sebelum acara, agar dapat diproses dengan baik dan menghindari kendala saat hari-H.`,
+      ...addonNoteLines,
     ].join('\n');
   };
 

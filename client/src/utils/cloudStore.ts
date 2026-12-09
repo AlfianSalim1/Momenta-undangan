@@ -234,6 +234,13 @@ async function getCloudConfig(): Promise<{
   if (!mergedSettings.whatsappNumber || mergedSettings.whatsappNumber === '6281234567890') {
     mergedSettings.whatsappNumber = '62882005581746';
   }
+  if (
+    !mergedSettings.guestTutorialVideoUrl ||
+    mergedSettings.guestTutorialVideoUrl.includes('X-0VAbE44tI')
+  ) {
+    mergedSettings.guestTutorialVideoUrl =
+      'https://drive.google.com/file/d/1lhkm-iZ0K9Ln0ZjzLLAHEdRIytExQPVe/view?usp=drivesdk';
+  }
   if (Array.isArray(mergedSettings.addons) && mergedSettings.addons.length > 0) {
     mergedSettings.addons = mergedSettings.addons.map((a) => {
       const def = seed.settings.addons.find((d) => d.id === a.id);

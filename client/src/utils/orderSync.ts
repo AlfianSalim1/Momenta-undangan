@@ -13,8 +13,18 @@ export const VIDEO_EXPLAIN_PHOTOBOOTH_URL =
 export const SAMPLE_VIDEO_LOVESTORY_URL =
   'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk';
 
-export const DEFAULT_TUTORIAL_YOUTUBE_URL =
-  'https://youtube.com/shorts/X-0VAbE44tI?feature=share';
+export const DEFAULT_TUTORIAL_VIDEO_URL =
+  'https://drive.google.com/file/d/1lhkm-iZ0K9Ln0ZjzLLAHEdRIytExQPVe/view?usp=drivesdk';
+
+export const DEFAULT_TUTORIAL_YOUTUBE_URL = DEFAULT_TUTORIAL_VIDEO_URL;
+
+export function resolveTutorialVideoUrl(raw?: string | null): string {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed || trimmed.includes('X-0VAbE44tI')) {
+    return DEFAULT_TUTORIAL_VIDEO_URL;
+  }
+  return trimmed;
+}
 
 export function getAddonExplanationVideoUrl(addonId: string, customSampleUrl?: string): string {
   if (addonId === 'virtual-photobooth') return VIDEO_EXPLAIN_PHOTOBOOTH_URL;

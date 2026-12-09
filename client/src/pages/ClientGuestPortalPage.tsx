@@ -19,10 +19,10 @@ import { buildInvitationUrl } from '../utils/assets';
 import {
   buildClientPortalUrl,
   createFallbackPortalInvitation,
-  DEFAULT_TUTORIAL_YOUTUBE_URL,
   extractQueryParam,
   isValidClientLunasToken,
   resolveAdminWaNumber,
+  resolveTutorialVideoUrl,
   toEmbedVideoUrl,
 } from '../utils/orderSync';
 import { MomentaLogo } from '../components/MomentaLogo';
@@ -342,9 +342,8 @@ export const ClientGuestPortalPage: React.FC = () => {
     );
   }
 
-  const tutorialYoutubeUrl =
-    settings?.guestTutorialVideoUrl || DEFAULT_TUTORIAL_YOUTUBE_URL;
-  const tutorialEmbed = toEmbedVideoUrl(tutorialYoutubeUrl);
+  const tutorialVideoUrl = resolveTutorialVideoUrl(settings?.guestTutorialVideoUrl);
+  const tutorialEmbed = toEmbedVideoUrl(tutorialVideoUrl);
   const rsvpPortalHref = buildClientPortalUrl(invitation.slug, 'rsvp', Boolean(aksesToken));
 
   return (
@@ -412,7 +411,7 @@ export const ClientGuestPortalPage: React.FC = () => {
             <span className="h-[1px] w-16 bg-gradient-to-l from-transparent to-[#C9A96E] sm:w-24" />
           </div>
 
-          {/* YouTube Tutorial Quick Bar */}
+          {/* Tutorial Video Quick Bar */}
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
@@ -423,13 +422,13 @@ export const ClientGuestPortalPage: React.FC = () => {
               Tonton Video Tutorial Pengisian Nama Tamu
             </button>
             <a
-              href={tutorialYoutubeUrl}
+              href={tutorialVideoUrl}
               target="_blank"
               rel="noreferrer"
               className="font-jakarta inline-flex items-center gap-1.5 rounded-full border border-[#C9A96E]/60 px-4 py-2.5 text-xs font-semibold text-[#F5ECD9] transition hover:bg-white/10"
             >
               <ExternalLink className="h-3.5 w-3.5 text-[#D9BC84]" />
-              Buka di YouTube
+              Buka di Google Drive
             </a>
           </div>
         </div>
@@ -754,14 +753,14 @@ export const ClientGuestPortalPage: React.FC = () => {
         </div>
       </footer>
 
-      {/* YouTube Shorts Tutorial Modal */}
+      {/* Video Tutorial Modal (Google Drive) */}
       {showTutorialModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
           onClick={() => setShowTutorialModal(false)}
         >
           <div
-            className="w-full max-w-md overflow-hidden rounded-2xl border border-[#C9A96E]/50 bg-[#1E2421] shadow-2xl"
+            className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#C9A96E]/50 bg-[#1E2421] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-[#F6EFE2]">
@@ -776,22 +775,22 @@ export const ClientGuestPortalPage: React.FC = () => {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="aspect-[9/16] max-h-[75vh] w-full bg-black">
+            <div className="aspect-video max-h-[75vh] w-full bg-black">
               <iframe
                 src={tutorialEmbed.src}
                 title="Tutorial Pengisian Nama Tamu"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allow="autoplay; fullscreen"
                 className="h-full w-full border-0"
               />
             </div>
             <div className="flex items-center justify-between px-4 py-3 text-xs text-white/75">
               <a
-                href={tutorialYoutubeUrl}
+                href={tutorialVideoUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="underline hover:text-[#DFC38D]"
               >
-                Buka langsung di YouTube
+                Buka video di Google Drive
               </a>
               <button
                 type="button"

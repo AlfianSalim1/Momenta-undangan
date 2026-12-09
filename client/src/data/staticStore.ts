@@ -71,7 +71,8 @@ export function createSeedStore(): StaticStoreData {
     basePrice: DEFAULT_BASE_PRICE,
     addons: DEFAULT_ADDONS,
     paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS,
-    guestTutorialVideoUrl: 'https://youtube.com/shorts/X-0VAbE44tI?feature=share',
+    guestTutorialVideoUrl:
+      'https://drive.google.com/file/d/1lhkm-iZ0K9Ln0ZjzLLAHEdRIytExQPVe/view?usp=drivesdk',
   };
 
   const defaultGallery = [
@@ -769,8 +770,12 @@ function normalizeStore(parsed: Partial<StaticStoreData>): StaticStoreData {
   if (!Array.isArray(baseSettings.paymentAccounts) || baseSettings.paymentAccounts.length === 0) {
     baseSettings.paymentAccounts = DEFAULT_PAYMENT_ACCOUNTS;
   }
-  if (!baseSettings.guestTutorialVideoUrl) {
-    baseSettings.guestTutorialVideoUrl = 'https://youtube.com/shorts/X-0VAbE44tI?feature=share';
+  if (
+    !baseSettings.guestTutorialVideoUrl ||
+    baseSettings.guestTutorialVideoUrl.includes('X-0VAbE44tI')
+  ) {
+    baseSettings.guestTutorialVideoUrl =
+      'https://drive.google.com/file/d/1lhkm-iZ0K9Ln0ZjzLLAHEdRIytExQPVe/view?usp=drivesdk';
   }
 
   return {
