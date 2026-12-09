@@ -30,6 +30,8 @@ import {
   buildAdminImportUrl,
   DEFAULT_ADMIN_WA_DISPLAY,
   formatRupiah,
+  getAddonExampleRoute,
+  getAddonExplanationVideoUrl,
   resolveAdminWaNumber,
   SAMPLE_VIDEO_LOVESTORY_URL,
   toEmbedVideoUrl,
@@ -179,7 +181,12 @@ export const OrderPage: React.FC = () => {
     createInitialOrderDraft(initialTheme)
   );
 
-  const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
+  const [videoPreview, setVideoPreview] = useState<{
+    addonId: string;
+    url: string;
+    title: string;
+    price: number;
+  } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedBank, setCopiedBank] = useState<string | null>(null);
@@ -423,7 +430,7 @@ export const OrderPage: React.FC = () => {
     return <Film className="h-4 w-4" />;
   };
 
-  const modalEmbed = videoPreviewUrl ? toEmbedVideoUrl(videoPreviewUrl) : null;
+  const modalEmbed = videoPreview ? toEmbedVideoUrl(videoPreview.url) : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8F6F1] text-[#1E2421]">
@@ -676,25 +683,40 @@ export const OrderPage: React.FC = () => {
                                 </p>
 
                                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                                  {addon.id === 'video-lovestory' && (
-                                    <button
-                                      type="button"
-                                      onClick={(ev) => {
-                                        ev.stopPropagation();
-                                        setVideoPreviewUrl(
-                                          addon.sampleUrl || SAMPLE_VIDEO_LOVESTORY_URL
-                                        );
-                                      }}
-                                      className={`font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-[11px] font-bold transition ${
-                                        checked
-                                          ? 'bg-[#C9A96E] text-[#1E2421] hover:bg-[#DEC087]'
-                                          : 'border border-[#C9A96E] bg-white text-[#8E6F3A] hover:bg-[#FAF6EE]'
-                                      }`}
-                                    >
-                                      <Play className="h-3 w-3 fill-current" />
-                                      Tonton Contoh Video
-                                    </button>
-                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={(ev) => {
+                                      ev.stopPropagation();
+                                      setVideoPreview({
+                                        addonId: addon.id,
+                                        url: getAddonExplanationVideoUrl(addon.id, addon.sampleUrl),
+                                        title: `Video Penjelasan — ${addon.name}`,
+                                        price: addon.price,
+                                      });
+                                    }}
+                                    className={`font-jakarta inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                                      checked
+                                        ? 'bg-[#C9A96E] text-[#1E2421] hover:bg-[#DEC087]'
+                                        : 'border border-[#C9A96E] bg-white text-[#8E6F3A] hover:bg-[#FAF6EE]'
+                                    }`}
+                                  >
+                                    <Play className="h-3 w-3 fill-current" />
+                                    Video Penjelasan
+                                  </button>
+                                  <Link
+                                    to={getAddonExampleRoute(addon.id)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={(ev) => ev.stopPropagation()}
+                                    className={`font-jakarta inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                                      checked
+                                        ? 'border border-white/25 bg-white/10 text-[#F6EFE2] hover:bg-white/20'
+                                        : 'bg-[#1E2421] text-[#F6EFE2] hover:bg-[#2F3934]'
+                                    }`}
+                                  >
+                                    <ExternalLink className="h-3 w-3 text-[#DFC38D]" />
+                                    Link Contoh
+                                  </Link>
                                   <a
                                     href={buildAddonSpecialWaUrl({
                                       addonName: addon.name,
@@ -713,7 +735,7 @@ export const OrderPage: React.FC = () => {
                                     }`}
                                   >
                                     <MessageCircle className="h-3 w-3" />
-                                    Tanya / Pesan Khusus WA
+                                    Pesan Khusus WA
                                   </a>
                                 </div>
                               </div>
@@ -1335,11 +1357,11 @@ export const OrderPage: React.FC = () => {
         )}
       </main>
 
-      {/* Video Sample Preview Modal */}
-      {videoPreviewUrl && modalEmbed && (
+      {/* Video Penjelasan Preview Modal */}
+      {videoPreview && modalEmbed && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
-          onClick={() => setVideoPreviewUrl(null)}
+          onClick={() => setVideoPreview(null)}
         >
           <div
             className="w-full max-w-3xl overflow-hidden rounded-2xl border border-[#C9A96E]/50 bg-[#1E2421] shadow-2xl"
@@ -1349,12 +1371,12 @@ export const OrderPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Film className="h-4 w-4 text-[#D9BC84]" />
                 <span className="font-cormorant text-xl font-bold">
-                  Contoh Video Love Story (+ Rp 35.000)
+                  {videoPreview.title} (+ {formatRupiah(videoPreview.price)})
                 </span>
               </div>
               <button
                 type="button"
-                onClick={() => setVideoPreviewUrl(null)}
+                onClick={() => setVideoPreview(null)}
                 className="cursor-pointer rounded-full p-1.5 text-white/75 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" />
@@ -1366,7 +1388,7 @@ export const OrderPage: React.FC = () => {
               ) : (
                 <iframe
                   src={modalEmbed.src}
-                  title="Contoh Video Love Story"
+                  title={videoPreview.title}
                   allow="autoplay; fullscreen"
                   className="h-full w-full border-0"
                 />
@@ -1374,7 +1396,7 @@ export const OrderPage: React.FC = () => {
             </div>
             <div className="flex items-center justify-between px-5 py-3 text-xs text-white/75">
               <a
-                href={videoPreviewUrl}
+                href={videoPreview.url}
                 target="_blank"
                 rel="noreferrer"
                 className="underline hover:text-[#D9BC84]"
@@ -1384,14 +1406,14 @@ export const OrderPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  if (!selectedAddonIds.includes('video-lovestory')) {
-                    toggleAddon('video-lovestory');
+                  if (!selectedAddonIds.includes(videoPreview.addonId)) {
+                    toggleAddon(videoPreview.addonId);
                   }
-                  setVideoPreviewUrl(null);
+                  setVideoPreview(null);
                 }}
                 className="cursor-pointer rounded-lg bg-[#C9A96E] px-4 py-1.5 font-bold text-[#1E2421]"
               >
-                Tambahkan ke Pesanan (+Rp 35.000)
+                Tambahkan ke Pesanan (+{formatRupiah(videoPreview.price)})
               </button>
             </div>
           </div>

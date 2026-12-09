@@ -7,6 +7,7 @@ import { OrderPage } from './pages/OrderPage';
 import { ClientGuestPortalPage } from './pages/ClientGuestPortalPage';
 import { ClientRsvpPortalPage } from './pages/ClientRsvpPortalPage';
 import { ClientAddonPortalPage } from './pages/ClientAddonPortalPage';
+import { MomentaSheetPage } from './pages/MomentaSheetPage';
 import { IS_STATIC_MODE } from './utils/assets';
 
 export const App: React.FC = () => {
@@ -25,6 +26,14 @@ export const App: React.FC = () => {
         <Route path="/kirim-undangan/" element={<ClientGuestPortalPage />} />
         <Route path="/rsvp" element={<ClientRsvpPortalPage />} />
         <Route path="/rsvp/" element={<ClientRsvpPortalPage />} />
+        {/* Integrated Momenta Parent Sheets (contohgalery & Fotoboothmomenta inside momenta.biz.id!) */}
+        <Route path="/galeri-contoh" element={<MomentaSheetPage sheet="galeri-contoh" />} />
+        <Route path="/galeri-contoh/" element={<MomentaSheetPage sheet="galeri-contoh" />} />
+        <Route path="/galerycontoh" element={<MomentaSheetPage sheet="galeri-contoh" />} />
+        <Route path="/contohgalery" element={<MomentaSheetPage sheet="galeri-contoh" />} />
+        <Route path="/photobooth-contoh" element={<MomentaSheetPage sheet="fotobooth-momenta" />} />
+        <Route path="/photobooth-contoh/" element={<MomentaSheetPage sheet="fotobooth-momenta" />} />
+        <Route path="/fotoboothmomenta" element={<MomentaSheetPage sheet="fotobooth-momenta" />} />
         {/* Dedicated Standalone Couple Add-on Links (separate from main invitation!) */}
         <Route path="/photobooth" element={<ClientAddonPortalPage mode="photobooth" />} />
         <Route path="/photobooth/" element={<ClientAddonPortalPage mode="photobooth" />} />

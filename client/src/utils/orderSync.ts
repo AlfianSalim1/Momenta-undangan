@@ -4,11 +4,29 @@ import { IS_STATIC_MODE } from './assets';
 export const DEFAULT_ADMIN_WA = '62882005581746';
 export const DEFAULT_ADMIN_WA_DISPLAY = '0882-0055-81746';
 
+export const VIDEO_EXPLAIN_GALERI_URL =
+  'https://drive.google.com/file/d/10SnoXkpNCg2B9bt5mbpiiH5TV9SYf2hR/view?usp=drivesdk';
+
+export const VIDEO_EXPLAIN_PHOTOBOOTH_URL =
+  'https://drive.google.com/file/d/1Ae9kHgU0_Wk1zLYyvHNiVcma4baEi7cJ/view?usp=drivesdk';
+
 export const SAMPLE_VIDEO_LOVESTORY_URL =
   'https://drive.google.com/file/d/1WuxLdm6Cz6FO6UTRBcQDjAd_A8csVzCx/view?usp=drivesdk';
 
 export const DEFAULT_TUTORIAL_YOUTUBE_URL =
   'https://youtube.com/shorts/X-0VAbE44tI?feature=share';
+
+export function getAddonExplanationVideoUrl(addonId: string, customSampleUrl?: string): string {
+  if (addonId === 'virtual-photobooth') return VIDEO_EXPLAIN_PHOTOBOOTH_URL;
+  if (addonId === 'guest-drive') return VIDEO_EXPLAIN_GALERI_URL;
+  return customSampleUrl || SAMPLE_VIDEO_LOVESTORY_URL;
+}
+
+export function getAddonExampleRoute(addonId: string): string {
+  if (addonId === 'virtual-photobooth') return '/photobooth-contoh';
+  if (addonId === 'guest-drive') return '/galeri-contoh';
+  return '/video-lovestory/?id=nadia-rafi';
+}
 
 export function resolveAdminWaNumber(raw?: string | null): string {
   const cleaned = String(raw || '').replace(/[^0-9]/g, '');

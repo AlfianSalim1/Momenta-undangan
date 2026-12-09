@@ -4,10 +4,12 @@ import {
   Camera,
   Check,
   Crown,
+  ExternalLink,
   Eye,
   Film,
   FolderUp,
   Instagram,
+  Layers,
   Lock,
   MessageCircle,
   Play,
@@ -24,8 +26,9 @@ import {
   buildOrderPageUrl,
   DEFAULT_ADMIN_WA_DISPLAY,
   formatRupiah,
+  getAddonExampleRoute,
+  getAddonExplanationVideoUrl,
   resolveAdminWaNumber,
-  SAMPLE_VIDEO_LOVESTORY_URL,
   toEmbedVideoUrl,
 } from '../utils/orderSync';
 import { getThemePreset } from '../data/themePresets';
@@ -70,7 +73,7 @@ export const CatalogPage: React.FC = () => {
   const [items, setItems] = useState<CatalogItem[]>([]);
   const [settings, setSettings] = useState<BrandSettings | null>(null);
   const [loading, setLoading] = useState(true);
-  const [videoModalUrl, setVideoModalUrl] = useState<string | null>(null);
+  const [videoModal, setVideoModal] = useState<{ url: string; title: string } | null>(null);
 
   useEffect(() => {
     document.title = 'Katalog Undangan Digital — Momenta Photobooth';
@@ -185,7 +188,7 @@ export const CatalogPage: React.FC = () => {
     );
   };
 
-  const modalEmbed = videoModalUrl ? toEmbedVideoUrl(videoModalUrl) : null;
+  const modalEmbed = videoModal ? toEmbedVideoUrl(videoModal.url) : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8F6F1] text-[#1E2421]">
@@ -218,13 +221,25 @@ export const CatalogPage: React.FC = () => {
           <nav className="flex items-center gap-2 sm:gap-3">
             <a
               href="#katalog"
-              className="font-jakarta hidden text-xs font-medium text-[#E5DFD2] transition hover:text-[#D9BC84] sm:inline-block"
+              className="font-jakarta hidden text-xs font-medium text-[#E5DFD2] transition hover:text-[#D9BC84] md:inline-block"
             >
               Katalog
             </a>
+            <Link
+              to="/galeri-contoh"
+              className="font-jakarta hidden text-xs font-medium text-[#E5DFD2] transition hover:text-[#D9BC84] sm:inline-block"
+            >
+              Contoh Galeri
+            </Link>
+            <Link
+              to="/photobooth-contoh"
+              className="font-jakarta hidden text-xs font-medium text-[#E5DFD2] transition hover:text-[#D9BC84] sm:inline-block"
+            >
+              Contoh Photobooth
+            </Link>
             <a
               href="#harga"
-              className="font-jakarta hidden text-xs font-medium text-[#E5DFD2] transition hover:text-[#D9BC84] sm:inline-block"
+              className="font-jakarta hidden text-xs font-medium text-[#E5DFD2] transition hover:text-[#D9BC84] lg:inline-block"
             >
               Harga &amp; Add-ons
             </a>
@@ -244,6 +259,33 @@ export const CatalogPage: React.FC = () => {
               <span className="hidden sm:inline">Admin</span>
             </Link>
           </nav>
+        </div>
+
+        {/* Unified Momenta Multi-Sheet Strip (Undangan | Galeri Contoh | Photobooth Contoh) */}
+        <div className="relative z-10 border-b border-white/10 bg-black/20 px-4 py-2">
+          <div className="mx-auto flex max-w-5xl items-center justify-center gap-1.5 overflow-x-auto">
+            <Link
+              to="/"
+              className="font-jakarta inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#C9A96E] px-3.5 py-1 text-[11px] font-bold text-[#1E2421] shadow-xs"
+            >
+              <Layers className="h-3 w-3" />
+              Undangan Digital
+            </Link>
+            <Link
+              to="/galeri-contoh"
+              className="font-jakarta inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-[11px] font-semibold text-[#F3EDE1] transition hover:border-[#C9A96E]/70 hover:bg-white/10"
+            >
+              <FolderUp className="h-3 w-3 text-[#D9BC84]" />
+              Contoh Galeri Drive
+            </Link>
+            <Link
+              to="/photobooth-contoh"
+              className="font-jakarta inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-[11px] font-semibold text-[#F3EDE1] transition hover:border-[#C9A96E]/70 hover:bg-white/10"
+            >
+              <Camera className="h-3 w-3 text-[#D9BC84]" />
+              Contoh Virtual Photobooth
+            </Link>
+          </div>
         </div>
 
         {/* Hero Content */}
@@ -494,12 +536,8 @@ export const CatalogPage: React.FC = () => {
 
             <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
               {(settings?.addons || []).map((addon) => {
-                const demoPortalPath =
-                  addon.id === 'virtual-photobooth'
-                    ? '/photobooth/?id=nadia-rafi'
-                    : addon.id === 'guest-drive'
-                    ? '/galeri-tamu/?id=nadia-rafi'
-                    : '/video-lovestory/?id=nadia-rafi';
+                const exampleRoute = getAddonExampleRoute(addon.id);
+                const explainVideoUrl = getAddonExplanationVideoUrl(addon.id, addon.sampleUrl);
                 const specialWaUrl = buildAddonSpecialWaUrl({
                   addonName: addon.name,
                   addonPrice: addon.price,
@@ -531,28 +569,29 @@ export const CatalogPage: React.FC = () => {
                       {addon.description}
                     </p>
 
+                    {/* Split into 2 buttons: 1. Video Penjelasan | 2. Link Contoh (repo integrated in momenta.biz.id) */}
                     <div className="mt-4 flex flex-col gap-2">
-                      <div className="flex gap-2">
-                        <Link
-                          to={demoPortalPath}
-                          className="font-jakarta inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#C9A96E] bg-[#FAF6EE] px-3 py-2 text-[11px] font-bold text-[#7A5B28] transition hover:bg-[#C9A96E] hover:text-[#1E2421]"
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setVideoModal({
+                              url: explainVideoUrl,
+                              title: `Video Penjelasan — ${addon.name} (+ ${formatRupiah(addon.price)})`,
+                            })
+                          }
+                          className="font-jakarta inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#C9A96E] bg-[#FAF6EE] px-2.5 py-2 text-[11px] font-bold text-[#7A5B28] transition hover:bg-[#C9A96E] hover:text-[#1E2421]"
                         >
-                          <Eye className="h-3.5 w-3.5" />
-                          Demo Link Khusus
+                          <Play className="h-3 w-3 shrink-0 fill-current" />
+                          <span>Video Penjelasan</span>
+                        </button>
+                        <Link
+                          to={exampleRoute}
+                          className="font-jakarta inline-flex items-center justify-center gap-1 rounded-xl border border-[#1E2421] bg-[#1E2421] px-2.5 py-2 text-[11px] font-bold text-[#F6EFE2] transition hover:bg-[#2F3934]"
+                        >
+                          <ExternalLink className="h-3 w-3 shrink-0 text-[#DFC38D]" />
+                          <span>Link Contoh</span>
                         </Link>
-                        {addon.id === 'video-lovestory' && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setVideoModalUrl(addon.sampleUrl || SAMPLE_VIDEO_LOVESTORY_URL)
-                            }
-                            className="font-jakarta inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#D4CCB8] bg-white px-3 py-2 text-[11px] font-semibold text-[#1E2421] transition hover:bg-[#FAF8F4]"
-                            title="Putar cepat contoh video"
-                          >
-                            <Play className="h-3 w-3 fill-current" />
-                            Video
-                          </button>
-                        )}
                       </div>
                       <a
                         href={specialWaUrl}
@@ -619,11 +658,11 @@ export const CatalogPage: React.FC = () => {
         </div>
       </footer>
 
-      {/* Sample Video Love Story Modal */}
-      {videoModalUrl && modalEmbed && (
+      {/* Video Penjelasan Add-on Modal */}
+      {videoModal && modalEmbed && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
-          onClick={() => setVideoModalUrl(null)}
+          onClick={() => setVideoModal(null)}
         >
           <div
             className="w-full max-w-3xl overflow-hidden rounded-2xl border border-[#C9A96E]/50 bg-[#1E2421] shadow-2xl"
@@ -633,12 +672,12 @@ export const CatalogPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Film className="h-4 w-4 text-[#D9BC84]" />
                 <span className="font-cormorant text-xl font-bold">
-                  Contoh Video Love Story (+ Rp 35.000)
+                  {videoModal.title}
                 </span>
               </div>
               <button
                 type="button"
-                onClick={() => setVideoModalUrl(null)}
+                onClick={() => setVideoModal(null)}
                 className="cursor-pointer rounded-full p-1.5 text-white/75 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" />
@@ -650,7 +689,7 @@ export const CatalogPage: React.FC = () => {
               ) : (
                 <iframe
                   src={modalEmbed.src}
-                  title="Contoh Video Love Story"
+                  title={videoModal.title}
                   allow="autoplay; fullscreen"
                   className="h-full w-full border-0"
                 />
@@ -658,7 +697,7 @@ export const CatalogPage: React.FC = () => {
             </div>
             <div className="flex items-center justify-between px-5 py-3 text-xs text-white/75">
               <a
-                href={videoModalUrl}
+                href={videoModal.url}
                 target="_blank"
                 rel="noreferrer"
                 className="underline hover:text-[#D9BC84]"
