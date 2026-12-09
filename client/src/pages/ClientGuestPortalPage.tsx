@@ -17,6 +17,7 @@ import {
 import { api } from '../utils/api';
 import { buildInvitationUrl } from '../utils/assets';
 import {
+  buildClientPortalUrl,
   createFallbackPortalInvitation,
   DEFAULT_TUTORIAL_YOUTUBE_URL,
   extractQueryParam,
@@ -268,24 +269,26 @@ export const ClientGuestPortalPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-white text-[#423F3F]">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F6F1] text-[#1E2421]">
         <MomentaLogo variant="dark" className="h-16 w-auto animate-pulse" />
-        <p className="mt-3 text-sm text-neutral-500">Memuat halaman Kirim Undangan...</p>
+        <p className="font-jakarta mt-3 text-sm text-[#636965]">Memuat halaman Kirim Undangan...</p>
       </div>
     );
   }
 
   if (notFound || !invitation) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center text-[#423F3F]">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F6F1] px-6 text-center text-[#1E2421]">
         <MomentaLogo variant="dark" className="h-16 w-auto" />
-        <h1 className="mt-5 text-2xl font-bold text-[#6D2956]">Undangan Tidak Ditemukan</h1>
-        <p className="mt-2 text-sm text-neutral-500">
+        <h1 className="font-cormorant mt-5 text-3xl font-bold text-[#1E2421]">
+          Undangan Tidak Ditemukan
+        </h1>
+        <p className="font-jakarta mt-2 text-sm text-[#636965]">
           Pastikan parameter <code>?id=nama-undangan</code> pada link Anda sudah benar.
         </p>
         <Link
           to="/"
-          className="mt-5 rounded-lg bg-[#6D2956] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#EE629B]"
+          className="font-jakarta mt-5 rounded-xl bg-[#1E2421] px-6 py-2.5 text-sm font-semibold text-[#F6EFE2] shadow-sm transition hover:bg-[#2F3934]"
         >
           Kembali ke Katalog
         </Link>
@@ -342,93 +345,134 @@ export const ClientGuestPortalPage: React.FC = () => {
   const tutorialYoutubeUrl =
     settings?.guestTutorialVideoUrl || DEFAULT_TUTORIAL_YOUTUBE_URL;
   const tutorialEmbed = toEmbedVideoUrl(tutorialYoutubeUrl);
+  const rsvpPortalHref = buildClientPortalUrl(invitation.slug, 'rsvp', Boolean(aksesToken));
 
   return (
-    <div
-      className="flex min-h-screen flex-col bg-white text-[#423F3F]"
-      style={{ fontFamily: "'Inria Sans', system-ui, sans-serif" }}
-    >
-      {/* Top Header matching einve.net/kirim-undangan */}
-      <header className="mx-auto w-full max-w-[1120px] px-4 pb-6 pt-10 text-center">
-        <div className="mb-3 flex justify-center">
-          <MomentaLogo variant="dark" className="h-12 w-auto sm:h-14" />
+    <div className="font-jakarta flex min-h-screen flex-col bg-[#F8F6F1] text-[#1E2421]">
+      {/* ============================================================
+          MOMENTA FORMAL LUXURY HEADER BANNER
+         ============================================================ */}
+      <header className="relative overflow-hidden border-b-2 border-[#C9A96E]/60 bg-[#1E2421] text-[#F8F6F1]">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            background:
+              'radial-gradient(ellipse at 50% 0%, rgba(201,169,110,0.28) 0%, rgba(30,36,33,0) 68%)',
+          }}
+        />
+
+        {/* Top Bar matching CatalogPage / OrderPage */}
+        <div className="relative z-10 mx-auto flex max-w-6xl items-center justify-between border-b border-white/10 px-4 py-3.5 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5">
+            <MomentaLogo variant="cream" className="h-9 w-auto sm:h-10" />
+            <div className="hidden sm:block">
+              <p className="font-cormorant text-[17px] font-bold leading-none tracking-wide text-[#F3EDE1]">
+                {settings?.shortName || 'Momenta Photobooth'}
+              </p>
+              <p className="font-jakarta mt-0.5 text-[10px] uppercase tracking-[0.2em] text-[#C9A96E]">
+                Portal Kirim Undangan
+              </p>
+            </div>
+          </Link>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={buildInvitationUrl(invitation.slug)}
+              target="_blank"
+              rel="noreferrer"
+              className="font-jakarta inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[#F5ECD9] transition hover:border-[#C9A96E] hover:bg-white/10"
+            >
+              <ExternalLink className="h-3.5 w-3.5 text-[#D9BC84]" />
+              Buka Undangan
+            </a>
+            <a
+              href={rsvpPortalHref}
+              className="font-jakarta inline-flex items-center gap-1.5 rounded-full border border-[#C9A96E]/70 bg-[#C9A96E]/15 px-3.5 py-1.5 text-xs font-semibold text-[#F3E4C6] transition hover:bg-[#C9A96E] hover:text-[#1E2421]"
+            >
+              Cek RSVP
+            </a>
+          </div>
         </div>
-        <h1
-          className="text-[20px] font-bold uppercase tracking-[0.22em] text-[#6D2956] sm:text-[26px]"
-          style={{ fontFamily: "'Inria Serif', Georgia, serif" }}
-        >
-          KIRIM UNDANGAN UNTUK PARA TAMU
-        </h1>
-        <p
-          className="mt-1 text-[44px] leading-tight text-[#C73866] sm:text-[58px]"
-          style={{ fontFamily: "'Great Vibes', cursive" }}
-        >
-          Website Undangan
-        </p>
-        <p className="mt-1 text-sm font-semibold text-[#6D2956]">
-          {invitation.coupleTitle}
-        </p>
 
-        {/* Pink squared decorative divider matching screenshot */}
-        <div className="mx-auto my-5 h-[5px] w-full max-w-[440px] border-y-2 border-dashed border-[#FF98B7]" />
+        {/* Hero Heading */}
+        <div className="relative z-10 mx-auto max-w-3xl px-4 pb-11 pt-8 text-center sm:px-6 sm:pb-12 sm:pt-10">
+          <p className="font-jakarta text-[11px] font-semibold uppercase tracking-[0.26em] text-[#D9BC84]">
+            Portal Khusus Pengantin • Penambahan Nama Tamu
+          </p>
+          <h1 className="font-cormorant mt-1.5 text-[34px] font-bold leading-tight tracking-wide text-[#FAF6EE] sm:text-[46px]">
+            Kirim Undangan Untuk Para Tamu
+          </h1>
+          <p className="font-cormorant mt-1 text-[22px] italic text-[#DFC38D] sm:text-[26px]">
+            {invitation.coupleTitle}
+          </p>
 
-        {/* YouTube Tutorial Quick Bar */}
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setShowTutorialModal(true)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#FFDFDF] px-4 py-2 text-xs font-bold text-[#6D2956] transition hover:bg-[#EE629B] hover:text-white sm:text-sm"
-          >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            Tonton Video Tutorial Pengisian Nama Tamu
-          </button>
-          <a
-            href={tutorialYoutubeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5D5DF] px-3.5 py-2 text-xs font-medium text-[#6D2956] hover:bg-[#FFF5F7]"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Buka di YouTube
-          </a>
+          <div className="my-4 flex items-center justify-center gap-4">
+            <span className="h-[1px] w-16 bg-gradient-to-r from-transparent to-[#C9A96E] sm:w-24" />
+            <span className="text-[11px] text-[#C9A96E]">✦</span>
+            <span className="h-[1px] w-16 bg-gradient-to-l from-transparent to-[#C9A96E] sm:w-24" />
+          </div>
+
+          {/* YouTube Tutorial Quick Bar */}
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setShowTutorialModal(true)}
+              className="font-jakarta inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#C9A96E] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-[#1E2421] shadow-md transition hover:bg-[#DEC087]"
+            >
+              <Play className="h-3.5 w-3.5 fill-current" />
+              Tonton Video Tutorial Pengisian Nama Tamu
+            </button>
+            <a
+              href={tutorialYoutubeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-jakarta inline-flex items-center gap-1.5 rounded-full border border-[#C9A96E]/60 px-4 py-2.5 text-xs font-semibold text-[#F5ECD9] transition hover:bg-white/10"
+            >
+              <ExternalLink className="h-3.5 w-3.5 text-[#D9BC84]" />
+              Buka di YouTube
+            </a>
+          </div>
         </div>
       </header>
 
-      {/* Main 2-Column Container (25% Left Sidebar Accordions + 75% Right Generator) */}
-      <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-12 pt-2">
-        <div className="flex flex-col gap-6 md:flex-row md:items-start">
-          {/* LEFT COLUMN (25%): Heading + 4 Collapsible Accordions */}
-          <aside className="w-full rounded-[10px] bg-white px-2 py-2 md:w-[27%]">
-            <h2
-              className="mb-4 text-[18px] font-bold leading-snug text-[#6D2956]"
-              style={{ fontFamily: "'Inria Serif', Georgia, serif" }}
-            >
+      {/* Main 2-Column Container (Left Sidebar Accordions + Right Generator) */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          {/* LEFT COLUMN: Panduan & 4 Collapsible Accordions */}
+          <aside className="w-full rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-[0_12px_32px_-20px_rgba(30,36,33,0.18)] lg:w-[30%]">
+            <p className="font-jakarta text-[10px] font-bold uppercase tracking-[0.22em] text-[#9A7B48]">
+              Panduan Pengisian
+            </p>
+            <h2 className="font-cormorant mt-1 text-[24px] font-bold leading-snug text-[#1E2421]">
               Kirim Undangan Untuk Para Tamu Spesial.
             </h2>
 
-            <div className="space-y-4">
+            <div className="mt-4 space-y-2.5">
               {SIDEBAR_ACCORDIONS.map((acc, idx) => {
                 const isOpen = openAccordion === idx;
                 return (
-                  <div key={acc.title} className="overflow-hidden rounded-[6px]">
+                  <div
+                    key={acc.title}
+                    className="overflow-hidden rounded-xl border border-[#E7E0D3]"
+                  >
                     <button
                       type="button"
                       onClick={() => setOpenAccordion(isOpen ? null : idx)}
-                      className={`flex w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-3 text-left text-[14px] font-medium leading-[20px] transition ${
+                      className={`font-jakarta flex w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-3 text-left text-[13px] font-semibold transition ${
                         isOpen
-                          ? 'bg-[#F1F1F1] text-[#F82767]'
-                          : 'bg-[#F1F1F1] text-[#292828] hover:text-[#6D2956]'
+                          ? 'bg-[#1E2421] text-[#DFC38D]'
+                          : 'bg-[#FAF8F4] text-[#1E2421] hover:bg-[#F3EDE0]'
                       }`}
                     >
                       <span>{acc.title}</span>
                       {isOpen ? (
                         <ChevronDown className="h-4 w-4 shrink-0" />
                       ) : (
-                        <ChevronRight className="h-4 w-4 shrink-0" />
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[#8E6F3A]" />
                       )}
                     </button>
                     {isOpen && (
-                      <div className="bg-[#E3E3E3] px-3.5 py-3 text-[13px] leading-relaxed text-[#292828]/80">
+                      <div className="border-t border-[#E7E0D3] bg-[#FCFBF9] px-3.5 py-3 text-[12.5px] leading-relaxed text-[#4E5450]">
                         <ul className="list-disc space-y-1.5 pl-4">
                           {acc.points.map((pt, i) => (
                             <li key={i}>{pt}</li>
@@ -442,40 +486,40 @@ export const ClientGuestPortalPage: React.FC = () => {
             </div>
           </aside>
 
-          {/* RIGHT COLUMN (75%): Form Card + Output Table Card */}
-          <div className="w-full space-y-6 md:w-[73%]">
-            <p className="text-center text-[14px] font-semibold leading-relaxed text-[#423F3F] sm:text-[16px]">
-              Buat undangan jadi lebih ekslusif dan personal di setiap undangan yang akan dikirimkan.
-              <br />
-              Silahkan Generate Link nya di bawah ini:
-            </p>
+          {/* RIGHT COLUMN: Form Card + Output Table Card */}
+          <div className="w-full space-y-6 lg:w-[70%]">
+            <div className="rounded-2xl border border-[#DFD7C8] bg-[#FAF6EE] px-5 py-3.5 text-center">
+              <p className="font-jakarta text-xs font-medium leading-relaxed text-[#5A4B31] sm:text-[13px]">
+                Buat undangan jadi lebih eksklusif dan personal untuk setiap tamu yang akan diundang. Silakan generate link personal di bawah ini.
+              </p>
+            </div>
 
             {/* Main Generator Card */}
-            <div className="rounded-[10px] border border-[#DEE2E6] bg-white p-5 shadow-xs sm:p-6">
+            <div className="rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-[0_12px_32px_-20px_rgba(30,36,33,0.18)] sm:p-6">
               {/* Row 1: Guest Name Header + Query Param Dropdown ("Pilih: to / dear / kepada") */}
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <label
                     htmlFor="contact-textarea"
-                    className="block text-[15px] font-semibold text-[#212529]"
+                    className="font-cormorant block text-[24px] font-bold leading-tight text-[#1E2421]"
                   >
                     Silahkan Masukan Nama Tamu
                   </label>
-                  <p className="mt-1 text-[13px] text-[#555]">
+                  <p className="font-jakarta mt-1 text-xs text-[#636965]">
                     * Gunakan baris baru (
-                    <kbd className="rounded bg-[#212529] px-1.5 py-0.5 text-[11px] text-white">
-                      ↵
+                    <kbd className="rounded bg-[#1E2421] px-1.5 py-0.5 text-[10px] font-semibold text-[#DFC38D]">
+                      ↵ Enter
                     </kbd>
                     ) untuk memisahkan nama yang akan Anda undang.
                   </p>
                 </div>
 
-                <div className="w-full sm:w-[115px]">
+                <div className="w-full sm:w-[130px]">
                   <label
                     htmlFor="param-select"
-                    className="mb-1 block text-[13px] font-medium text-[#212529]"
+                    className="font-jakarta mb-1 block text-xs font-semibold text-[#4E5450]"
                   >
-                    Pilih
+                    Pilih Opsi URL
                   </label>
                   <select
                     id="param-select"
@@ -483,7 +527,7 @@ export const ClientGuestPortalPage: React.FC = () => {
                     onChange={(e) =>
                       setParamKey(e.target.value as 'to' | 'dear' | 'kepada')
                     }
-                    className="w-full cursor-pointer rounded-[6px] border border-[#CED4DA] bg-white px-3 py-2 text-[14px] text-[#212529] outline-none focus:border-[#6D2956]"
+                    className="font-jakarta w-full cursor-pointer rounded-xl border border-[#DED6C7] bg-[#FCFBF9] px-3 py-2 text-sm font-semibold text-[#1E2421] outline-none focus:border-[#1E2421]"
                   >
                     <option value="to">to</option>
                     <option value="dear">dear</option>
@@ -497,32 +541,32 @@ export const ClientGuestPortalPage: React.FC = () => {
                 rows={5}
                 value={guestInput}
                 onChange={(e) => setGuestInput(e.target.value)}
-                placeholder="Nama Tamu"
-                className="mt-3 w-full rounded-[6px] border border-[#CED4DA] p-3 text-[14px] text-[#212529] outline-none focus:border-[#6D2956]"
+                placeholder={'Contoh:\nBapak Budi Santoso\nIbu Siti Rahma\nRaka dan Partner'}
+                className="font-jakarta mt-3 w-full rounded-xl border border-[#DED6C7] bg-[#FCFBF9] p-3.5 text-sm text-[#1E2421] outline-none transition focus:border-[#1E2421] focus:bg-white"
               />
 
               {/* Message Template Header */}
-              <div className="mt-5">
+              <div className="mt-6 border-t border-[#EFE9DD] pt-5">
                 <label
                   htmlFor="message-textarea"
-                  className="block text-[15px] font-semibold text-[#212529]"
+                  className="font-cormorant block text-[24px] font-bold leading-tight text-[#1E2421]"
                 >
                   Silahkan Masukan Text Pengantar
                 </label>
-                <p className="mt-1 text-[13px] text-[#555]">
-                  * Isikan text ini <strong>[link-undangan]</strong> pada text pengantar agar otomatis tercantumkan link ke halaman undangan.
+                <p className="font-jakarta mt-1 text-xs text-[#636965]">
+                  * Isikan text <strong className="text-[#1E2421]">[link-undangan]</strong> agar otomatis tercantum link halaman undangan.
                 </p>
-                <p className="mt-0.5 text-[13px] text-[#555]">
-                  * Anda juga bisa menggunakan <strong>[nama]</strong> untuk menyertakan nama yang Anda undang.
+                <p className="font-jakarta mt-0.5 text-xs text-[#636965]">
+                  * Gunakan <strong className="text-[#1E2421]">[nama]</strong> untuk menyertakan nama tamu secara otomatis.
                 </p>
               </div>
 
-              {/* 5 Exact Preset Buttons: Formal | Muslim | Nasrani | Hindu | English */}
+              {/* 5 Preset Buttons: Formal | Muslim | Nasrani | Hindu | English */}
               <div className="mt-4">
-                <p className="mb-2 text-[14px] font-semibold text-[#212529]">
-                  Pilih Ucapan Text Pengantar
+                <p className="font-jakarta mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#8E6F3A]">
+                  Pilih Template Ucapan Pengantar
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {(['Formal', 'Muslim', 'Nasrani', 'Hindu', 'English'] as PresetKey[]).map(
                     (preset) => {
                       const isActive = activePreset === preset;
@@ -531,10 +575,10 @@ export const ClientGuestPortalPage: React.FC = () => {
                           key={preset}
                           type="button"
                           onClick={() => handleSelectPreset(preset)}
-                          className={`cursor-pointer rounded-[6px] px-3 py-2 text-[14px] font-medium transition sm:px-4 sm:text-[15px] ${
+                          className={`font-jakarta cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                             isActive
-                              ? 'bg-[#EE629B] text-white shadow-xs'
-                              : 'bg-[#FFDFDF] text-[#6D2956] hover:bg-[#EE629B] hover:text-white'
+                              ? 'bg-[#1E2421] text-[#DFC38D] shadow-sm'
+                              : 'border border-[#DFD7C8] bg-[#FAF6EE] text-[#1E2421] hover:border-[#C9A96E] hover:bg-[#F3EDE0]'
                           }`}
                         >
                           {preset}
@@ -547,11 +591,11 @@ export const ClientGuestPortalPage: React.FC = () => {
 
               <textarea
                 id="message-textarea"
-                rows={13}
+                rows={12}
                 value={messageTemplate}
                 onChange={(e) => setMessageTemplate(e.target.value)}
                 placeholder="Masukan kata pengantar"
-                className="mt-4 w-full rounded-[6px] border border-[#CED4DA] p-3 text-[14px] leading-relaxed text-[#212529] outline-none focus:border-[#6D2956]"
+                className="font-jakarta mt-4 w-full rounded-xl border border-[#DED6C7] bg-[#FCFBF9] p-3.5 text-sm leading-relaxed text-[#1E2421] outline-none transition focus:border-[#1E2421] focus:bg-white"
               />
 
               {/* Centered Generate Button */}
@@ -559,7 +603,7 @@ export const ClientGuestPortalPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleGenerateList}
-                  className="cursor-pointer rounded-[6px] bg-[#6D2956] px-6 py-2.5 text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#EE629B]"
+                  className="font-jakarta cursor-pointer rounded-xl bg-[#1E2421] px-7 py-3 text-sm font-bold text-[#F6EFE2] shadow-md transition hover:bg-[#2F3934]"
                 >
                   Buat Daftar Nama Tamu
                 </button>
@@ -567,56 +611,63 @@ export const ClientGuestPortalPage: React.FC = () => {
             </div>
 
             {/* Output Card: Daftar Nama Tamu Table */}
-            <div className="rounded-[10px] border border-[#DEE2E6] bg-white p-5 shadow-xs sm:p-6">
-              <h3 className="mb-4 text-[22px] font-bold text-[#212529]">
-                Daftar Nama Tamu
-              </h3>
+            <div className="rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-[0_12px_32px_-20px_rgba(30,36,33,0.18)] sm:p-6">
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <h3 className="font-cormorant text-[26px] font-bold text-[#1E2421]">
+                  Daftar Nama Tamu
+                </h3>
+                {generatedRows.length > 0 && (
+                  <span className="font-jakarta rounded-full bg-[#FAF6EE] px-3 py-1 text-xs font-semibold text-[#8E6F3A] ring-1 ring-[#DFD7C8]">
+                    {generatedRows.length} tamu siap dikirim
+                  </span>
+                )}
+              </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse border border-[#DEE2E6] text-left text-[14px]">
-                  <thead className="bg-[#212529] text-white">
+              <div className="overflow-x-auto rounded-xl border border-[#E5DDD0]">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead className="bg-[#1E2421] text-[#F6EFE2]">
                     <tr>
-                      <th className="w-12 border border-[#32383E] px-3 py-2.5 font-semibold">
+                      <th className="w-12 border-r border-white/10 px-3.5 py-3 text-xs font-semibold uppercase tracking-wider text-[#DFC38D]">
                         No
                       </th>
-                      <th className="border border-[#32383E] px-3 py-2.5 font-semibold">
+                      <th className="border-r border-white/10 px-3.5 py-3 text-xs font-semibold uppercase tracking-wider text-[#DFC38D]">
                         Tamu
                       </th>
-                      <th className="w-[290px] border border-[#32383E] px-3 py-2.5 font-semibold">
+                      <th className="w-[310px] px-3.5 py-3 text-xs font-semibold uppercase tracking-wider text-[#DFC38D]">
                         Opsi
                       </th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-[#EFE9DD]">
                     {generatedRows.length === 0 ? (
                       <tr>
                         <td
                           colSpan={3}
-                          className="px-4 py-6 text-center text-[13px] text-neutral-400"
+                          className="px-4 py-8 text-center text-xs text-[#7A7E7B]"
                         >
                           Belum ada daftar tamu. Masukkan nama tamu di atas lalu klik{' '}
-                          <strong>Buat Daftar Nama Tamu</strong>.
+                          <strong className="text-[#1E2421]">Buat Daftar Nama Tamu</strong>.
                         </td>
                       </tr>
                     ) : (
                       generatedRows.map((row, idx) => (
                         <tr
                           key={row.id}
-                          className="border-b border-[#DEE2E6] odd:bg-white even:bg-[#F8F9FA]"
+                          className="transition odd:bg-white even:bg-[#FAF8F4] hover:bg-[#F5EFE2]/70"
                         >
-                          <td className="border border-[#DEE2E6] px-3 py-2.5 font-medium">
+                          <td className="border-r border-[#EFE9DD] px-3.5 py-3 text-xs font-semibold text-[#7A7E7B]">
                             {idx + 1}
                           </td>
-                          <td className="border border-[#DEE2E6] px-3 py-2.5 font-semibold text-[#212529]">
+                          <td className="border-r border-[#EFE9DD] px-3.5 py-3 font-semibold text-[#1E2421]">
                             {row.name}
                           </td>
-                          <td className="border border-[#DEE2E6] px-2.5 py-2">
-                            <div className="flex flex-wrap items-center gap-1">
+                          <td className="px-3 py-2.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
                               <a
                                 href={row.waHref}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 rounded-[4px] bg-[#198754] px-2 py-1 text-[11px] font-semibold text-white transition hover:opacity-80"
+                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700"
                               >
                                 <MessageCircle className="h-3 w-3" />
                                 Kirim
@@ -625,7 +676,7 @@ export const ClientGuestPortalPage: React.FC = () => {
                                 href={row.fbHref}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 rounded-[4px] bg-[#0d6efd] px-2 py-1 text-[11px] font-semibold text-white transition hover:opacity-80"
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#2E5288] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#24406B]"
                               >
                                 <Facebook className="h-3 w-3" />
                                 Kirim
@@ -633,19 +684,19 @@ export const ClientGuestPortalPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleCopy(`link-${row.id}`, row.url)}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] bg-black px-2 py-1 text-[11px] font-semibold text-white transition hover:opacity-80"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#1E2421] px-2.5 py-1.5 text-[11px] font-semibold text-[#F6EFE2] transition hover:bg-[#2F3934]"
                               >
                                 {copiedId === `link-${row.id}` ? (
-                                  <Check className="h-3 w-3" />
+                                  <Check className="h-3 w-3 text-[#DFC38D]" />
                                 ) : (
-                                  <Copy className="h-3 w-3" />
+                                  <Copy className="h-3 w-3 text-[#DFC38D]" />
                                 )}
                                 {copiedId === `link-${row.id}` ? 'Copied' : 'Link'}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleCopy(`text-${row.id}`, row.fullText)}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] bg-[#ffc107] px-2 py-1 text-[11px] font-semibold text-white transition hover:opacity-80"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#C9A96E] px-2.5 py-1.5 text-[11px] font-bold text-[#1E2421] transition hover:bg-[#DEC087]"
                               >
                                 {copiedId === `text-${row.id}` ? (
                                   <Check className="h-3 w-3" />
@@ -657,7 +708,7 @@ export const ClientGuestPortalPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteRow(row.id)}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] bg-[#dc3545] px-2 py-1 text-[11px] font-semibold text-white transition hover:opacity-80"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-[11px] font-semibold text-red-700 transition hover:bg-red-600 hover:text-white"
                               >
                                 <Trash2 className="h-3 w-3" />
                                 Delete
@@ -672,23 +723,35 @@ export const ClientGuestPortalPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Bottom Pink Divider + Closing Blessing */}
-            <div className="pt-4 text-center">
-              <div className="mx-auto mb-5 h-[5px] w-full max-w-[360px] border-y-2 border-dashed border-[#FF98B7]" />
-              <p className="text-[15px] font-semibold text-[#423F3F]">
-                Terima kasih telah memilih produk kami.
+            {/* Formal Gold Divider + Closing Blessing */}
+            <div className="pt-3 text-center">
+              <div className="mb-4 flex items-center justify-center gap-4">
+                <span className="h-[1px] w-16 bg-gradient-to-r from-transparent to-[#C9A96E] sm:w-28" />
+                <span className="text-xs text-[#9A7B48]">✦</span>
+                <span className="h-[1px] w-16 bg-gradient-to-l from-transparent to-[#C9A96E] sm:w-28" />
+              </div>
+              <p className="font-cormorant text-[22px] font-bold text-[#1E2421]">
+                Terima kasih telah memilih {settings?.shortName || 'Momenta Photobooth'}.
               </p>
-              <p className="mt-1 text-[14px] text-[#423F3F]">
-                Semoga pernikahan Anda Barakah dan menjadi keluarga yang Sakinah, Mawaddah, Warahmah. Aamiin
+              <p className="font-jakarta mt-1 text-xs leading-relaxed text-[#636965] sm:text-[13px]">
+                Semoga pernikahan Anda Barakah dan menjadi keluarga yang Sakinah, Mawaddah, Warahmah. Aamiin.
               </p>
             </div>
           </div>
         </div>
       </main>
 
-      {/* Bottom Plum Footer Bar branded Momenta Photobooth */}
-      <footer className="mt-auto bg-[#6D2956] px-4 py-4 text-center text-[13px] text-white">
-        Copyright {settings?.brandName || 'Momenta Photobooth & Videobooth'} © {new Date().getFullYear()} — All Rights Reserved
+      {/* Formal Luxury Momenta Footer */}
+      <footer className="mt-auto border-t-2 border-[#C9A96E]/50 bg-[#1E2421] px-4 py-8 text-center text-[#F6EFE2]">
+        <div className="mx-auto flex max-w-3xl flex-col items-center">
+          <MomentaLogo variant="cream" className="h-11 w-auto" />
+          <p className="font-cormorant mt-2.5 text-lg font-bold text-[#F3EDE1]">
+            {settings?.brandName || 'Momenta Photobooth & Videobooth'}
+          </p>
+          <p className="font-jakarta mt-1 text-[11px] text-[#C7C2B8]">
+            © {new Date().getFullYear()} {settings?.shortName || 'Momenta Photobooth'} — Portal Pengantin Resmi
+          </p>
+        </div>
       </footer>
 
       {/* YouTube Shorts Tutorial Modal */}
@@ -698,11 +761,11 @@ export const ClientGuestPortalPage: React.FC = () => {
           onClick={() => setShowTutorialModal(false)}
         >
           <div
-            className="w-full max-w-md overflow-hidden rounded-2xl bg-[#1E2421] shadow-2xl"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-[#C9A96E]/50 bg-[#1E2421] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-white">
-              <span className="text-sm font-bold">
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-[#F6EFE2]">
+              <span className="font-jakarta text-sm font-bold text-[#DFC38D]">
                 🎥 Tutorial Pengisian Nama Tamu
               </span>
               <button
@@ -721,19 +784,19 @@ export const ClientGuestPortalPage: React.FC = () => {
                 className="h-full w-full border-0"
               />
             </div>
-            <div className="flex items-center justify-between px-4 py-2.5 text-xs text-white/75">
+            <div className="flex items-center justify-between px-4 py-3 text-xs text-white/75">
               <a
                 href={tutorialYoutubeUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="underline hover:text-white"
+                className="underline hover:text-[#DFC38D]"
               >
                 Buka langsung di YouTube
               </a>
               <button
                 type="button"
                 onClick={() => setShowTutorialModal(false)}
-                className="cursor-pointer rounded-lg bg-[#EE629B] px-3 py-1 font-semibold text-white"
+                className="cursor-pointer rounded-lg bg-[#C9A96E] px-3.5 py-1.5 font-bold text-[#1E2421] hover:bg-[#DEC087]"
               >
                 Tutup
               </button>
