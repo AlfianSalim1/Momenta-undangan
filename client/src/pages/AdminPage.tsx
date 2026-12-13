@@ -1408,7 +1408,7 @@ export const AdminPage: React.FC = () => {
                               target="_blank"
                               rel="noreferrer"
                               className="font-jakarta inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                              title="Kirim pesan khusus Add-on ke WA 0882-0055-81746"
+                              title="Kirim pesan khusus Add-on ke WA +62 857-0856-1320"
                             >
                               <MessageCircle className="h-3.5 w-3.5" />
                               WA Add-on

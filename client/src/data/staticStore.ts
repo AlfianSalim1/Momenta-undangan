@@ -62,7 +62,7 @@ export function createSeedStore(): StaticStoreData {
     shortName: 'Momenta Photobooth',
     catalogHeading: 'PILIHAN TEMA',
     catalogSubtitle: 'Tekan Tombol di bawah untuk melihat katalog undangan kami.',
-    whatsappNumber: '62882005581746',
+    whatsappNumber: '6285708561320',
     instagramHandle: 'momentaphotobooth',
     whatsappOrderTemplate:
       'Halo Momenta Photobooth, saya tertarik memesan undangan digital tema {themeName} ({demoLabel}). Mohon info harga & cara pemesanannya ya!',
@@ -753,8 +753,12 @@ function normalizeStore(parsed: Partial<StaticStoreData>): StaticStoreData {
   if (typeof baseSettings.basePrice !== 'number' || Number.isNaN(baseSettings.basePrice)) {
     baseSettings.basePrice = DEFAULT_BASE_PRICE;
   }
-  if (!baseSettings.whatsappNumber || baseSettings.whatsappNumber === '6281234567890') {
-    baseSettings.whatsappNumber = '62882005581746';
+  if (
+    !baseSettings.whatsappNumber ||
+    baseSettings.whatsappNumber === '6281234567890' ||
+    baseSettings.whatsappNumber === '62882005581746'
+  ) {
+    baseSettings.whatsappNumber = '6285708561320';
   }
   if (!Array.isArray(baseSettings.addons) || baseSettings.addons.length === 0) {
     baseSettings.addons = DEFAULT_ADDONS;

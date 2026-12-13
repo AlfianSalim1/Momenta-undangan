@@ -73,7 +73,7 @@ function createSeedData() {
     shortName: 'Momenta Photobooth',
     catalogHeading: 'PILIHAN TEMA',
     catalogSubtitle: 'Tekan Tombol di bawah untuk melihat katalog undangan kami.',
-    whatsappNumber: '62882005581746',
+    whatsappNumber: '6285708561320',
     instagramHandle: 'momentaphotobooth',
     whatsappOrderTemplate:
       'Halo Momenta Photobooth, saya tertarik memesan undangan digital tema {themeName} ({demoLabel}). Mohon info harga & cara pemesanannya ya!',

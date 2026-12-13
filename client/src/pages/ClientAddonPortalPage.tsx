@@ -411,7 +411,7 @@ export const ClientAddonPortalPage: React.FC<ClientAddonPortalPageProps> = ({ mo
           </section>
         )}
 
-        {/* Special WhatsApp Admin 0882005581746 Action Card */}
+        {/* Special WhatsApp Admin +62 857-0856-1320 Action Card */}
         <section className="mx-auto mt-10 max-w-2xl rounded-2xl border border-[#DFC38D]/35 bg-black/30 p-5 text-center backdrop-blur-xs sm:p-6">
           <div className="flex items-center justify-center gap-2 text-[#DFC38D]">
             {mode === 'photobooth' ? (

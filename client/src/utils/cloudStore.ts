@@ -231,8 +231,12 @@ async function getCloudConfig(): Promise<{
     ...seed.settings,
     ...(rows[0].data.settings || {}),
   };
-  if (!mergedSettings.whatsappNumber || mergedSettings.whatsappNumber === '6281234567890') {
-    mergedSettings.whatsappNumber = '62882005581746';
+  if (
+    !mergedSettings.whatsappNumber ||
+    mergedSettings.whatsappNumber === '6281234567890' ||
+    mergedSettings.whatsappNumber === '62882005581746'
+  ) {
+    mergedSettings.whatsappNumber = '6285708561320';
   }
   if (
     !mergedSettings.guestTutorialVideoUrl ||

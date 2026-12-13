@@ -1,8 +1,8 @@
 import type { InvitationData, OrderRecord } from '../types';
 import { IS_STATIC_MODE } from './assets';
 
-export const DEFAULT_ADMIN_WA = '62882005581746';
-export const DEFAULT_ADMIN_WA_DISPLAY = '0882-0055-81746';
+export const DEFAULT_ADMIN_WA = '6285708561320';
+export const DEFAULT_ADMIN_WA_DISPLAY = '+62 857-0856-1320';
 
 export const VIDEO_EXPLAIN_GALERI_URL =
   'https://drive.google.com/file/d/10SnoXkpNCg2B9bt5mbpiiH5TV9SYf2hR/view?usp=drivesdk';
@@ -40,7 +40,7 @@ export function getAddonExampleRoute(addonId: string): string {
 
 export function resolveAdminWaNumber(raw?: string | null): string {
   const cleaned = String(raw || '').replace(/[^0-9]/g, '');
-  if (!cleaned || cleaned === '6281234567890') {
+  if (!cleaned || cleaned === '6281234567890' || cleaned === '62882005581746') {
     return DEFAULT_ADMIN_WA;
   }
   return cleaned;
@@ -170,7 +170,7 @@ export function buildAddonPortalUrl(
 }
 
 /**
- * Generates the dedicated WhatsApp message to Admin Momenta (0882005581746)
+ * Generates the dedicated WhatsApp message to Admin Momenta (+62 857-0856-1320)
  * specifically for ordering/activating Virtual Photobooth & Add-on Link Khusus Pengantin.
  */
 export function buildAddonSpecialWaUrl(options: {
@@ -181,7 +181,7 @@ export function buildAddonSpecialWaUrl(options: {
   orderCode?: string;
   adminWa?: string | null;
 }): string {
-  // Always route dedicated Virtual Photobooth & Add-on special messages to 0882005581746
+  // Always route dedicated Virtual Photobooth & Add-on special messages to +62 857-0856-1320
   const targetWa = DEFAULT_ADMIN_WA;
   const lines = [
     `Halo Admin Momenta Photobooth 👋😊`,
