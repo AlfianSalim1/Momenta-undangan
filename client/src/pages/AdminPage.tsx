@@ -1,3 +1,4 @@
+import { weddingCopy } from '../data/weddingCopy';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -308,7 +309,7 @@ export const AdminPage: React.FC = () => {
           );
           if (existingInv) {
             setEditingOriginalSlug(existingInv.slug);
-            setDraft(JSON.parse(JSON.stringify(existingInv)));
+            setDraft(weddingCopy(JSON.parse(JSON.stringify(existingInv))));
           } else {
             setEditingOriginalSlug(null);
             setDraft({
@@ -406,7 +407,7 @@ export const AdminPage: React.FC = () => {
 
   const openEditModal = (inv: InvitationData) => {
     setEditingOriginalSlug(inv.slug);
-    setDraft(JSON.parse(JSON.stringify(inv)));
+    setDraft(weddingCopy(JSON.parse(JSON.stringify(inv))));
     setEditorOpen(true);
   };
 
@@ -2221,7 +2222,7 @@ export const AdminPage: React.FC = () => {
                         <button
                           key={t.id}
                           type="button"
-                          onClick={() => setDraft({ ...draft, themeId: t.id })}
+                          onClick={() => setDraft({ ...weddingCopy(draft, t.id), themeId: t.id })}
                           className={`font-jakarta flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                             selected
                               ? 'border-[#1E2421] bg-[#1E2421] font-semibold text-[#F6EFE2]'
@@ -2754,7 +2755,7 @@ export const AdminPage: React.FC = () => {
                       }
                       className="font-jakarta w-full rounded-lg border border-[#DED6C7] bg-white px-3 py-2 text-sm"
                     >
-                      <option value="romantic-piano">Romantic Piano (Wedding)</option>
+                      <option value="romantic-piano">Nadhif Basalamah — Penjaga Hati (Wedding)</option>
                       <option value="soft-serenade">Soft Serenade (Islami/Hangat)</option>
                       <option value="music-box">Music Box (Birthday/Sweet)</option>
                     </select>

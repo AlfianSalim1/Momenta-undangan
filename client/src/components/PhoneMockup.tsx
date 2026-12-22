@@ -17,7 +17,7 @@ interface PhoneMockupProps {
 export const PhoneMockup: React.FC<PhoneMockupProps> = ({ item, onClick }) => {
   const theme = getThemePreset(item.themeId);
   const preview = item.preview;
-  const coverImg = assetUrl(preview?.coverImage || '/images/couple-floral-cover.jpg');
+  const coverImg = assetUrl(theme.illustration || preview?.coverImage || '/images/couple-floral-cover.jpg');
   const title = preview?.coupleTitle || item.subtitle;
   const topLabel = preview?.coverSubtitleTop || 'The Wedding Of';
   const dateText = preview?.eventDateDisplay || 'Sabtu, 19 Juni 2027';
@@ -70,7 +70,15 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({ item, onClick }) => {
           {/* ================================================================
               VARIANT 1: EDITORIAL-FRAME (Vogue / Luxury Double Hairline Frame)
              ================================================================ */}
-          {theme.layoutVariant === 'editorial-frame' ? (
+          {theme.illustration ? (
+            <div className="flex h-full flex-col items-center justify-center gap-[2%] px-[7%] pt-[15%] pb-[13%] text-center text-white" style={{containerType: 'inline-size'}}>
+              <span className="text-[6cqw] uppercase tracking-[0.16em]">{topLabel}</span>
+              <img src={coverImg} alt={theme.name} className="min-h-0 max-h-[55%] aspect-[4/5] w-[82%] rounded-t-full rounded-b-[12%] border border-white/75 object-cover shadow-lg" />
+              <strong className="text-[11cqw] leading-tight" style={{fontFamily: theme.displayFont}}>{title}</strong>
+              <span className="text-[7cqw]">{dateText}</span>
+              <span className="shrink-0 rounded-full px-[9%] py-[3%] text-[6cqw]" style={{background: theme.buttonBg, color: theme.buttonText}}>Buka Undangan</span>
+            </div>
+          ) : theme.layoutVariant === 'editorial-frame' ? (
             <>
               <img
                 src={coverImg}
@@ -535,14 +543,14 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({ item, onClick }) => {
           )}
 
           {/* Distinct Bottom Theme Divider */}
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20">
+          {!theme.illustration && <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20">
             <ThemeDivider
               styleType={theme.dividerStyle}
               color={theme.waveColor}
               accentColor={theme.accentCream}
               compact
             />
-          </div>
+          </div>}
 
           {/* Bottom home indicator bar */}
           <div className="pointer-events-none absolute bottom-1.5 left-1/2 z-30 h-[3px] w-[34%] -translate-x-1/2 rounded-full bg-white/75" />

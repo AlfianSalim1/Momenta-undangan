@@ -1,3 +1,4 @@
+import { weddingCopy } from '../data/weddingCopy';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -54,7 +55,7 @@ function createInitialOrderDraft(themeId: string): Partial<InvitationData> {
     ? 'khitan'
     : 'wedding';
 
-  return {
+  return weddingCopy<Partial<InvitationData>>({
     slug: '',
     themeId,
     eventType,
@@ -161,7 +162,7 @@ function createInitialOrderDraft(themeId: string): Partial<InvitationData> {
     guestDriveUrl: '',
     enableVideoLoveStory: false,
     videoLoveStoryUrl: '',
-  };
+  });
 }
 
 export const OrderPage: React.FC = () => {
@@ -236,7 +237,7 @@ export const OrderPage: React.FC = () => {
   );
 
   const liveMockupItem: CatalogItem = useMemo(() => {
-    const coverImg =
+    const coverImg = activeTheme.illustration ||
       activeCatalogItem?.preview?.coverImage ||
       draft.coverSlides?.[0] ||
       '/images/couple-floral-cover.jpg';
@@ -330,7 +331,12 @@ export const OrderPage: React.FC = () => {
         videoLoveStoryUrl: hasVideoLove
           ? draft.videoLoveStoryUrl || SAMPLE_VIDEO_LOVESTORY_URL
           : '',
-        coverSlides: draft.coverSlides?.length ? draft.coverSlides : [themeCover],
+        coverSlides: activeTheme.illustration ? [activeTheme.illustration] : draft.coverSlides?.length ? draft.coverSlides : [themeCover],
+        ...(activeTheme.illustration && {
+          gallery: [],
+          person1: { ...draft.person1!, photo: activeTheme.illustration },
+          person2: draft.person2 && { ...draft.person2, photo: activeTheme.illustration },
+        }),
       };
 
       const { order, invitation } = await api.createOrder({
@@ -401,7 +407,7 @@ export const OrderPage: React.FC = () => {
         addonSpecialBlock,
         order.notes ? `\n*Catatan:* ${order.notes}` : null,
         ``,
-        `Saya akan segera mengirimkan bukti transfer & foto undangan. Setelah dikonfirmasi Lunas, mohon kirimkan link Generator Nama Tamu, link RSVP${
+        `Saya akan segera mengirimkan bukti transfer${activeTheme.illustration ? '' : ' & foto undangan'}. Setelah dikonfirmasi Lunas, mohon kirimkan link Generator Nama Tamu, link RSVP${
           selectedAddons.length > 0 ? ', serta Link Khusus Pengantin untuk add-on yang dipilih' : ''
         } ya Admin. Terima kasih!`,
         ``,
@@ -810,7 +816,7 @@ export const OrderPage: React.FC = () => {
                             onClick={() => {
                               const matched = catalogItems.find((c) => c.themeId === t.id);
                               setDraft((prev) => ({
-                                ...prev,
+                                ...weddingCopy(prev, t.id),
                                 themeId: t.id,
                                 coverSlides: matched?.preview?.coverImage
                                   ? [matched.preview.coverImage, ...(prev.coverSlides || []).slice(1)]

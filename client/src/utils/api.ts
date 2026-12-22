@@ -1,6 +1,7 @@
+import { weddingCopy } from '../data/weddingCopy';
 import type { BrandSettings, CatalogItem, InvitationData, OrderRecord, RsvpEntry } from '../types';
 import { IS_STATIC_MODE } from './assets';
-import { readStaticStore, slugifyClient, writeStaticStore } from '../data/staticStore';
+import { createSeedStore, readStaticStore, slugifyClient, writeStaticStore } from '../data/staticStore';
 import { cloudApi, compressFileToDataUrl, IS_CLOUD_SYNC_ENABLED } from './cloudStore';
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
@@ -506,8 +507,41 @@ export const STORAGE_MODE: 'server' | 'cloud' | 'local' = !IS_STATIC_MODE
   ? 'cloud'
   : 'local';
 
-export const api = !IS_STATIC_MODE
+const storageApi = !IS_STATIC_MODE
   ? serverApi
   : IS_CLOUD_SYNC_ENABLED
   ? cloudApi
   : staticApi;
+
+
+// Older stores may predate the fourth animated demo. Merge at read time only.
+const defaults = createSeedStore();
+const bugis = defaults.catalog.find(item => item.themeId === 'animasi-bugis')!;
+const demo = defaults.invitations.find(inv => inv.slug === bugis.demoSlug)!;
+
+export const api = {
+  ...storageApi,
+  async getCatalog() {
+    const { settings, items } = await storageApi.getCatalog();
+    if (!items.some(item => item.themeId === bugis.themeId)) {
+      items.push({ ...bugis, preview: {
+        coupleTitle: demo.coupleTitle,
+        coverSubtitleTop: demo.coverSubtitleTop,
+        coverSubtitleTagline: demo.coverSubtitleTagline,
+        eventDateDisplay: demo.eventDateDisplay,
+        coverImage: demo.coverSlides[0],
+        eventType: demo.eventType,
+      } });
+    }
+    return { settings, items: items.sort((a,b) => a.order - b.order) };
+  },
+  async getInvitation(slug: string) {
+    try {
+      const result = await storageApi.getInvitation(slug);
+      return { ...result, invitation: weddingCopy(result.invitation) };
+    } catch (error) {
+      if (slug !== demo.slug || !(error instanceof Error) || !/tidak ditemukan/i.test(error.message)) throw error;
+      return { invitation: demo, settings: await storageApi.getSettings(), rsvps: [] as RsvpEntry[] };
+    }
+  },
+};

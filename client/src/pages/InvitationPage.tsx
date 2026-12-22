@@ -115,6 +115,7 @@ export const InvitationPage: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
 
   const [isOpened, setIsOpened] = useState(false);
+  const [zooming, setZooming] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [slideIdx, setSlideIdx] = useState(0);
   const [carouselOffset, setCarouselOffset] = useState(0);
@@ -142,12 +143,15 @@ export const InvitationPage: React.FC = () => {
     setLoading(true);
     setNotFound(false);
     setIsOpened(false);
+    setZooming(false);
     window.scrollTo(0, 0);
 
     api
       .getInvitation(slug)
       .then((res) => {
-        setInvitation(res.invitation);
+        const art = getThemePreset(res.invitation.themeId).illustration;
+        setSlideIdx(0);
+        setInvitation(art ? { ...res.invitation, coverSlides: [art], gallery: [] } : res.invitation);
         setRsvps(res.rsvps);
         setSettings(res.settings);
         setCountdown(getCountdownParts(res.invitation.eventIsoDate));
@@ -155,7 +159,9 @@ export const InvitationPage: React.FC = () => {
 
         audioRef.current?.destroy();
         audioRef.current = new WeddingAudioController(
-          assetUrl(res.invitation.musicUrl || ''),
+          assetUrl(res.invitation.musicUrl ||
+            (res.invitation.eventType === 'wedding' && res.invitation.musicPreset === 'romantic-piano'
+              ? '/penjaga-hati.mp3' : '')),
           res.invitation.musicPreset || 'romantic-piano'
         );
       })
@@ -202,12 +208,26 @@ export const InvitationPage: React.FC = () => {
     return () => window.clearInterval(id);
   }, [invitation?.gallery]);
 
+  useEffect(() => {
+    if (!zooming) return;
+    // Also release the overlay when animations are disabled by the browser.
+    const timeout = window.setTimeout(() => setZooming(false), 900);
+    return () => window.clearTimeout(timeout);
+  }, [zooming]);
+
   const handleOpenInvitation = () => {
+    if (isOpened) return;
     setIsOpened(true);
     document.body.classList.remove('scroll-locked');
     if (audioRef.current) {
       void audioRef.current.play();
       setIsPlaying(true);
+    }
+    if (theme.illustration) {
+      setZooming(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      coupleSectionRef.current?.focus({ preventScroll: true });
+      return;
     }
     window.setTimeout(() => {
       coupleSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -289,7 +309,7 @@ export const InvitationPage: React.FC = () => {
     );
   }
 
-  const gallery = invitation.gallery?.length
+  const gallery = theme.illustration ? invitation.coverSlides : invitation.gallery?.length
     ? invitation.gallery
     : ['/images/couple-kebaya-1.jpg', '/images/couple-kebaya-2.jpg'];
   const coverSlides = invitation.coverSlides?.length
@@ -554,6 +574,24 @@ export const InvitationPage: React.FC = () => {
     );
   };
 
+  const openButton = (
+    <button
+      type="button"
+      disabled={zooming}
+      onClick={handleOpenInvitation}
+      className={`${theme.illustration ? "max-w-full justify-center" : "mt-7"} inline-flex cursor-pointer items-center gap-2.5 px-8 py-3 text-[14px] font-bold uppercase tracking-[0.12em] shadow-[0_12px_30px_rgba(0,0,0,0.28)] transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] ${
+        isEditorial ? 'motion-sheen rounded-none border border-white/25' : 'rounded-full'
+      }`}
+      style={{
+        backgroundColor: theme.buttonBg,
+        color: theme.buttonText,
+      }}
+    >
+      <Mail className="h-4 w-4" />
+      Buka Undangan
+    </button>
+  );
+
   return (
     <div
       className="relative min-h-screen w-full overflow-x-hidden"
@@ -597,9 +635,21 @@ export const InvitationPage: React.FC = () => {
       {/* ============================================================
           SECTION 1: FULL-BLEED 100vh COVER SCREEN (6 DISTINCT LAYOUTS!)
          ============================================================ */}
-      <section className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-5 py-20 text-center">
+      {(!theme.illustration || !isOpened || zooming) && (
+      <section
+        aria-hidden={zooming || undefined}
+        onAnimationEnd={(event) => {
+          if (event.animationName === 'invitation-cover-zoom') setZooming(false);
+        }}
+        className={`flex w-full flex-col items-center overflow-x-hidden px-5 text-center ${
+          theme.illustration
+            ? 'illustrated-cover overflow-hidden pt-12'
+            : 'relative min-h-screen justify-center overflow-hidden py-20'
+        } ${zooming ? 'illustrated-cover-opening' : 'relative'}`}
+        style={theme.illustration ? { backgroundColor: theme.primaryBg } : undefined}
+      >
         {/* Background Slideshow with Ken Burns / Soft Backdrop per Theme */}
-        {!isPolaroid ? (
+        {!isPolaroid && !theme.illustration ? (
           <>
             {coverSlides.map((src, idx) => (
               <img
@@ -639,7 +689,7 @@ export const InvitationPage: React.FC = () => {
           </div>
         )}
 
-        {theme.layoutVariant === 'classic-arch' && (
+        {theme.layoutVariant === 'classic-arch' && !theme.illustration && (
           <div
             className="pointer-events-none absolute inset-x-5 bottom-16 top-8 z-10 mx-auto max-w-[680px] rounded-t-[340px] rounded-b-[28px] border"
             style={{ borderColor: `${theme.accentCream}55` }}
@@ -672,10 +722,10 @@ export const InvitationPage: React.FC = () => {
 
         {/* Cover Content Container with Per-Theme Entrance Motion */}
         <div
-          className={`relative z-20 mx-auto flex max-w-[780px] flex-col items-center reveal-${theme.motionStyle}`}
+          className={`relative z-20 mx-auto flex max-w-[780px] flex-col items-center ${theme.illustration ? "illustrated-content" : "my-auto shrink-0"} reveal-${theme.motionStyle}`}
         >
           {/* Editorial Monogram Crest */}
-          {isEditorial && (
+          {isEditorial && !theme.illustration && (
             <div
               className="mb-5 flex h-16 w-16 items-center justify-center border text-sm font-semibold tracking-[0.2em] backdrop-blur-xs"
               style={{
@@ -733,7 +783,7 @@ export const InvitationPage: React.FC = () => {
             </p>
           )}
 
-          {invitation.coverSubtitleTagline && !isPolaroid && !isFestive && (
+          {!theme.illustration && invitation.coverSubtitleTagline && !isPolaroid && !isFestive && (
             <p
               className="mt-1.5 text-[15px] font-medium tracking-wide sm:text-[18px]"
               style={{
@@ -743,6 +793,12 @@ export const InvitationPage: React.FC = () => {
             >
               {invitation.coverSubtitleTagline}
             </p>
+          )}
+
+          {theme.illustration && !isHalo && (
+            <img src={assetUrl(theme.illustration)} alt={theme.name}
+              className="my-5 aspect-[4/5] w-[min(58vw,30vh,290px)] border-2 border-white/70 object-cover shadow-xl"
+              style={{borderRadius: isEditorial ? '8px' : '50% 50% 12% 12%'}} />
           )}
 
           {/* ETHEREAL HALO: Rotating Celestial Double-Ring Portrait Medallion */}
@@ -874,32 +930,22 @@ export const InvitationPage: React.FC = () => {
             )}
           </div>
 
-          {/* Open Invitation CTA Button */}
-          <button
-            type="button"
-            onClick={handleOpenInvitation}
-            className={`mt-7 inline-flex cursor-pointer items-center gap-2.5 px-8 py-3 text-[14px] font-bold uppercase tracking-[0.12em] shadow-[0_12px_30px_rgba(0,0,0,0.28)] transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] ${
-              isEditorial ? 'motion-sheen rounded-none border border-white/25' : 'rounded-full'
-            }`}
-            style={{
-              backgroundColor: theme.buttonBg,
-              color: theme.buttonText,
-            }}
-          >
-            <Mail className="h-4 w-4" />
-            Buka Undangan
-          </button>
+          {!theme.illustration && openButton}
         </div>
 
-        {/* Distinct Per-Theme Bottom Divider */}
-        <div className="absolute bottom-0 left-0 right-0 z-20">
-          <ThemeDivider
-            styleType={theme.dividerStyle}
-            color={theme.waveColor}
-            accentColor={theme.accentCream}
-          />
-        </div>
+        {theme.illustration ? (
+          <div className="illustrated-actions">{openButton}</div>
+        ) : (
+          <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 right-0 z-20">
+            <ThemeDivider
+              styleType={theme.dividerStyle}
+              color={theme.waveColor}
+              accentColor={theme.accentCream}
+            />
+          </div>
+        )}
       </section>
+      )}
 
       {/* ============================================================
           SECTION 2: KEDUA MEMPELAI / PROFILE (#couple)
@@ -907,11 +953,16 @@ export const InvitationPage: React.FC = () => {
       <section
         id="couple"
         ref={coupleSectionRef}
-        className="relative z-10 px-5 pb-20 pt-14 text-center sm:px-10 sm:pb-24 sm:pt-16"
+        tabIndex={-1}
+        className={`relative z-10 px-5 pb-20 pt-14 text-center outline-none sm:px-10 sm:pb-24 sm:pt-16 ${theme.illustration && isOpened ? "illustrated-profile" : ""}`}
         style={{ backgroundColor: theme.primaryBg }}
       >
         <div className="mx-auto max-w-[1080px]">
           <MotionReveal motion={theme.motionStyle}>
+            {theme.illustration && (
+              <img src={assetUrl(theme.illustration)} alt={invitation.coupleTitle}
+                className="mx-auto mb-7 aspect-[4/5] w-[min(60vw,32vh,280px)] rounded-t-full rounded-b-2xl border-2 border-white/70 object-cover shadow-xl" />
+            )}
             <h2 className="text-[36px] leading-tight sm:text-[52px]" style={headingStyle}>
               {invitation.introHeading}
             </h2>
@@ -921,7 +972,7 @@ export const InvitationPage: React.FC = () => {
           </MotionReveal>
 
           <div
-            className={`mt-24 grid gap-20 ${
+            className={`grid ${theme.illustration ? "mt-10 gap-6" : "mt-24 gap-20"} ${
               invitation.person2
                 ? 'grid-cols-1 md:grid-cols-2 md:gap-12'
                 : 'mx-auto max-w-[480px] grid-cols-1'
@@ -956,7 +1007,7 @@ export const InvitationPage: React.FC = () => {
                       boxShadow: theme.coupleCardGlow,
                     }}
                   >
-                    {renderPersonPortrait(person.photo, person.name, idx)}
+                    {!theme.illustration && renderPersonPortrait(person.photo, person.name, idx)}
 
                     <div className="flex w-full items-center gap-4">
                       <span className="h-[1px] flex-1 bg-white/65" />
@@ -1002,7 +1053,7 @@ export const InvitationPage: React.FC = () => {
         <div className="absolute inset-0 bg-black/45" />
 
         <div className="relative z-10 mx-auto max-w-[980px]">
-          {/* 3-Up Carousel Matching Theme Geometry */}
+          {!theme.illustration && (
           <MotionReveal motion={theme.motionStyle}>
             <div className="relative mb-8 flex items-center justify-center">
               <button
@@ -1054,6 +1105,7 @@ export const InvitationPage: React.FC = () => {
             </div>
           </MotionReveal>
 
+          )}
           {/* Translucent Frosted Countdown + Events Container */}
           <MotionReveal motion={theme.motionStyle} delayMs={100}>
             <div
@@ -1264,7 +1316,7 @@ export const InvitationPage: React.FC = () => {
             </div>
           )}
 
-          {/* WEDDING / EVENT GALLERY */}
+          {!theme.illustration && <>
           <MotionReveal motion={theme.motionStyle}>
             <div className="relative mb-10 flex flex-col items-center">
               <span
@@ -1288,6 +1340,7 @@ export const InvitationPage: React.FC = () => {
             </div>
           </MotionReveal>
 
+          </>}
           {/* SECTION 5: QUOTE WITH ORNAMENT DIVIDER */}
           <MotionReveal motion={theme.motionStyle} delayMs={80}>
             <div className="mx-auto mt-16 max-w-[820px] px-2">

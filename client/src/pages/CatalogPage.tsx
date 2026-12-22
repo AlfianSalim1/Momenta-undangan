@@ -45,8 +45,8 @@ const CATEGORY_TABS: { key: CategoryTab; label: string; title: string; desc: str
   {
     key: 'animasi',
     label: 'Animasi',
-    title: 'Koleksi Tema Animasi',
-    desc: 'Sentuhan partikel bergerak yang lembut untuk kesan hidup dan berkelas.',
+    title: 'Undangan Animasi',
+    desc: 'Pilih ilustrasi kartun mempelai favoritmu. Tanpa perlu foto pribadi.',
   },
   {
     key: 'non-wedding',
@@ -57,7 +57,7 @@ const CATEGORY_TABS: { key: CategoryTab; label: string; title: string; desc: str
 ];
 
 const INCLUDED_CORE_FEATURES = [
-  'Bebas Pilih Semua 16 Tema (Wedding, Animasi & Non Wedding)',
+  'Bebas Pilih Semua 17 Tema (Wedding, Animasi & Non Wedding)',
   'Unlimited Nama Tamu Personal (?to=Nama+Tamu)',
   'Profil Mempelai + Orang Tua + Link Instagram',
   'Hitung Mundur Live, Jadwal Acara, Google Maps & Google Calendar',
@@ -162,7 +162,7 @@ export const CatalogPage: React.FC = () => {
         </div>
 
         <h3 className="font-cormorant mt-2 text-[24px] font-bold leading-tight text-[#1E2421] sm:text-[28px]">
-          {item.subtitle}
+          {preset.illustration ? preset.name : item.subtitle}
         </h3>
         <p className="font-jakarta mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#7A7E7B]">
           {item.label} • {formatRupiah(basePrice)}
@@ -495,7 +495,7 @@ export const CatalogPage: React.FC = () => {
                   {formatRupiah(basePrice)}
                 </p>
                 <p className="font-jakarta mt-2 text-xs text-[#D0CABE]">
-                  Berlaku untuk seluruh 16 tema (Wedding, Animasi &amp; Non Wedding) tanpa batasan fitur dasar.
+                  Berlaku untuk seluruh 17 tema (Wedding, Animasi &amp; Non Wedding) tanpa batasan fitur dasar.
                 </p>
                 <Link
                   to="/pesan"

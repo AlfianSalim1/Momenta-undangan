@@ -1,3 +1,4 @@
+import { weddingCopy } from './weddingCopy';
 import type { BrandSettings, CatalogItem, InvitationData, OrderRecord, RsvpEntry } from '../types';
 
 export interface StaticStoreData {
@@ -115,9 +116,10 @@ export function createSeedStore(): StaticStoreData {
     { id: 'cat-emerald-royal', label: 'Demo 03', subtitle: 'Emerald Royal', category: 'wedding', subcategory: '', themeId: 'emerald-royal', demoSlug: 'putri-bagas', isNew: false, featured: false, visible: true, order: 7 },
     { id: 'cat-mocha-minimalist', label: 'Demo 02', subtitle: 'Mocha Minimalist', category: 'wedding', subcategory: '', themeId: 'mocha-minimalist', demoSlug: 'dina-reza', isNew: false, featured: false, visible: true, order: 8 },
     { id: 'cat-monochrome-vogue', label: 'Demo 01', subtitle: 'Monochrome Vogue', category: 'wedding', subcategory: '', themeId: 'monochrome-vogue', demoSlug: 'lara-kevin', isNew: false, featured: false, visible: true, order: 9 },
-    { id: 'cat-animasi-1', label: 'Animasi 1', subtitle: 'Blooming Botanical', category: 'animasi', subcategory: '', themeId: 'animasi-botanical', demoSlug: 'hana-fajar', isNew: true, featured: false, visible: true, order: 10 },
-    { id: 'cat-animasi-2', label: 'Animasi 2', subtitle: 'Golden Sparkle', category: 'animasi', subcategory: '', themeId: 'animasi-sparkle', demoSlug: 'rani-ilham', isNew: true, featured: false, visible: true, order: 11 },
-    { id: 'cat-animasi-3', label: 'Animasi 3', subtitle: 'Pastel Clouds', category: 'animasi', subcategory: '', themeId: 'animasi-clouds', demoSlug: 'tiara-yoga', isNew: false, featured: false, visible: true, order: 12 },
+    { id: 'cat-animasi-1', label: 'Animasi 1', subtitle: 'Mempelai Muslim', category: 'animasi', subcategory: '', themeId: 'animasi-botanical', demoSlug: 'hana-fajar', isNew: true, featured: false, visible: true, order: 10 },
+    { id: 'cat-animasi-2', label: 'Animasi 2', subtitle: 'Formal Tanpa Hijab', category: 'animasi', subcategory: '', themeId: 'animasi-sparkle', demoSlug: 'rani-ilham', isNew: true, featured: false, visible: true, order: 11 },
+    { id: 'cat-animasi-3', label: 'Animasi 3', subtitle: 'Adat Jawa', category: 'animasi', subcategory: '', themeId: 'animasi-clouds', demoSlug: 'tiara-yoga', isNew: false, featured: false, visible: true, order: 12 },
+    { id: 'cat-animasi-4', label: 'Animasi 4', subtitle: 'Sulawesi · Bugis–Makassar', category: 'animasi', subcategory: '', themeId: 'animasi-bugis', demoSlug: 'demo-bugis-makassar', isNew: true, featured: false, visible: true, order: 12.5 },
     { id: 'cat-birthday-1', label: 'Birthday 1', subtitle: 'Blush Ribbon', category: 'non-wedding', subcategory: 'Birthday', themeId: 'birthday-blush', demoSlug: 'indah-birthday', isNew: true, featured: false, visible: true, order: 13 },
     { id: 'cat-birthday-2', label: 'Birthday 2', subtitle: 'Sweet Gold Party', category: 'non-wedding', subcategory: 'Birthday', themeId: 'birthday-gold', demoSlug: 'keisha-sweet17', isNew: false, featured: false, visible: true, order: 14 },
     { id: 'cat-khitan-1', label: 'Khitan & Aqiqah 1', subtitle: 'Sky Crescent', category: 'non-wedding', subcategory: 'Khitan & Aqiqah', themeId: 'khitan-sky', demoSlug: 'rayyan-khitan', isNew: true, featured: false, visible: true, order: 15 },
@@ -156,7 +158,7 @@ export function createSeedStore(): StaticStoreData {
     guestDriveUrl?: string;
     enableVideoLoveStory?: boolean;
     videoLoveStoryUrl?: string;
-  }): InvitationData => ({
+  }): InvitationData => weddingCopy<InvitationData>({
     id: cfg.id,
     slug: cfg.slug,
     themeId: cfg.themeId,
@@ -432,9 +434,10 @@ export function createSeedStore(): StaticStoreData {
       venueName: 'BOTANICAL CONSERVATORY',
       venueAddress: 'Jl. Raya Lembang No. 55, Bandung Barat',
       mapsUrl: 'https://maps.google.com/?q=Lembang',
-      coverSlides: gardenCoverSlides,
-      bridePhoto: '/images/couple-pastel-garden.jpg',
-      groomPhoto: '/images/couple-pastel-garden.jpg',
+      coverSlides: ['/images/animasi-muslim.webp'],
+      gallery: [],
+      bridePhoto: '/images/animasi-muslim.webp',
+      groomPhoto: '/images/animasi-muslim.webp',
     }),
     makeWedding({
       id: 'inv-rani-ilham',
@@ -450,9 +453,10 @@ export function createSeedStore(): StaticStoreData {
       venueName: 'STARLIGHT HALL',
       venueAddress: 'Jl. Metro Tanjung Bunga, Makassar',
       mapsUrl: 'https://maps.google.com/?q=Tanjung+Bunga+Makassar',
-      coverSlides: darkCoverSlides,
-      bridePhoto: '/images/couple-dark-luxury.jpg',
-      groomPhoto: '/images/couple-dark-luxury.jpg',
+      coverSlides: ['/images/animasi-formal.webp'],
+      gallery: [],
+      bridePhoto: '/images/animasi-formal.webp',
+      groomPhoto: '/images/animasi-formal.webp',
     }),
     makeWedding({
       id: 'inv-tiara-yoga',
@@ -468,7 +472,31 @@ export function createSeedStore(): StaticStoreData {
       venueName: 'SKY GARDEN TERRACE',
       venueAddress: 'Jl. Raya Ubud No. 12, Gianyar, Bali',
       mapsUrl: 'https://maps.google.com/?q=Ubud+Bali',
-      coverSlides: ['/images/couple-floral-cover.jpg', '/images/couple-pastel-garden.jpg', '/images/couple-rings-detail.jpg'],
+      coverSlides: ['/images/animasi-jawa.webp'],
+      gallery: [],
+      bridePhoto: '/images/animasi-jawa.webp',
+      groomPhoto: '/images/animasi-jawa.webp',
+    }),
+    makeWedding({
+      id: 'inv-demo-bugis-makassar',
+      slug: 'demo-bugis-makassar',
+      themeId: 'animasi-bugis',
+      coupleTitle: 'Dinda & Arman',
+      eventDateDisplay: 'Minggu, 24 Oktober 2027',
+      eventIsoDate: '2027-10-24T09:00:00+08:00',
+      brideName: 'Dinda Amalia',
+      brideParents: 'Bapak Heri Susanto\n&\nIbu Wulandari',
+      groomName: 'Arman Akbar',
+      groomParents: 'Bapak Suharjo\n&\nIbu Sumarni',
+      venueName: 'BALAIRUNG MAKASSAR',
+      venueAddress: 'Jl. Penghibur, Makassar',
+      mapsUrl: 'https://maps.google.com/?q=Makassar',
+      akadTime: 'Pukul 09.00 WITA',
+      resepsiTime: 'Pukul 11.00 WITA',
+      coverSlides: ['/images/animasi-bugis.webp'],
+      gallery: [],
+      bridePhoto: '/images/animasi-bugis.webp',
+      groomPhoto: '/images/animasi-bugis.webp',
     }),
     {
       id: 'inv-indah-birthday',
