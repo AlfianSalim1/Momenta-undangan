@@ -514,17 +514,22 @@ const storageApi = !IS_STATIC_MODE
   : staticApi;
 
 
-// Older stores may predate the fourth animated demo. Merge at read time only.
+// Supply missing template demos without changing existing catalogs or customer data.
 const defaults = createSeedStore();
-const bugis = defaults.catalog.find(item => item.themeId === 'animasi-bugis')!;
-const demo = defaults.invitations.find(inv => inv.slug === bugis.demoSlug)!;
+const extraThemes = defaults.catalog.filter(item => item.category === 'animasi' && item.demoSlug.startsWith('demo-'));
+const demos = new Map(defaults.invitations.filter(inv =>
+  inv.isDemo && extraThemes.some(item => item.demoSlug === inv.slug)
+).map(inv => [inv.slug, inv]));
 
 export const api = {
   ...storageApi,
   async getCatalog() {
     const { settings, items } = await storageApi.getCatalog();
-    if (!items.some(item => item.themeId === bugis.themeId)) {
-      items.push({ ...bugis, preview: {
+    for (const theme of extraThemes) {
+      if (items.some(item => item.themeId === theme.themeId)) continue;
+      const demo = demos.get(theme.demoSlug);
+      if (!demo) continue;
+      items.push({ ...theme, preview: {
         coupleTitle: demo.coupleTitle,
         coverSubtitleTop: demo.coverSubtitleTop,
         coverSubtitleTagline: demo.coverSubtitleTagline,
@@ -540,7 +545,8 @@ export const api = {
       const result = await storageApi.getInvitation(slug);
       return { ...result, invitation: weddingCopy(result.invitation) };
     } catch (error) {
-      if (slug !== demo.slug || !(error instanceof Error) || !/tidak ditemukan/i.test(error.message)) throw error;
+      const demo = demos.get(slug);
+      if (!demo || !(error instanceof Error) || !/tidak ditemukan/i.test(error.message)) throw error;
       return { invitation: demo, settings: await storageApi.getSettings(), rsvps: [] as RsvpEntry[] };
     }
   },

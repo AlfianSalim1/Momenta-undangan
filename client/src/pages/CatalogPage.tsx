@@ -46,7 +46,7 @@ const CATEGORY_TABS: { key: CategoryTab; label: string; title: string; desc: str
     key: 'animasi',
     label: 'Animasi',
     title: 'Undangan Animasi',
-    desc: 'Pilih ilustrasi kartun mempelai favoritmu. Tanpa perlu foto pribadi.',
+    desc: 'Pilih ilustrasi kartun tanpa foto pribadi atau gunakan foto kalian sendiri.',
   },
   {
     key: 'non-wedding',
@@ -57,7 +57,7 @@ const CATEGORY_TABS: { key: CategoryTab; label: string; title: string; desc: str
 ];
 
 const INCLUDED_CORE_FEATURES = [
-  'Bebas Pilih Semua 17 Tema (Wedding, Animasi & Non Wedding)',
+  'Bebas Pilih Semua 20 Tema (Wedding, Animasi & Non Wedding)',
   'Unlimited Nama Tamu Personal (?to=Nama+Tamu)',
   'Profil Mempelai + Orang Tua + Link Instagram',
   'Hitung Mundur Live, Jadwal Acara, Google Maps & Google Calendar',
@@ -442,8 +442,19 @@ export const CatalogPage: React.FC = () => {
               )}
             </div>
           ) : activeTab === 'animasi' ? (
-            <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-7">
-              {visibleItems.map((item) => renderCard(item))}
+            <div className="mt-8 space-y-10">
+              {[true, false].map(illustrated => {
+                const group = visibleItems.filter(item => Boolean(getThemePreset(item.themeId).illustration) === illustrated);
+                if (!group.length) return null;
+                return (
+                  <section key={String(illustrated)}>
+                    {renderFormalDivider(illustrated ? 'ILUSTRASI MEMPELAI' : 'ANIMASI DENGAN FOTO')}
+                    <div className="grid grid-cols-2 gap-4 sm:gap-7">
+                      {group.map(renderCard)}
+                    </div>
+                  </section>
+                );
+              })}
             </div>
           ) : (
             <div className="mt-4 space-y-12">
@@ -495,7 +506,7 @@ export const CatalogPage: React.FC = () => {
                   {formatRupiah(basePrice)}
                 </p>
                 <p className="font-jakarta mt-2 text-xs text-[#D0CABE]">
-                  Berlaku untuk seluruh 17 tema (Wedding, Animasi &amp; Non Wedding) tanpa batasan fitur dasar.
+                  Berlaku untuk seluruh 20 tema (Wedding, Animasi &amp; Non Wedding) tanpa batasan fitur dasar.
                 </p>
                 <Link
                   to="/pesan"
