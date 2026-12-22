@@ -322,6 +322,8 @@ export const InvitationPage: React.FC = () => {
   const showGiftSection = Boolean(invitation.enableGift) && Boolean(invitation.gifts?.length);
 
   const fitCover = !showGallery && !theme.illustration && coverSlides.length === 1 && theme.layoutVariant === 'classic-arch';
+  const pairedCover = fitCover && invitation.coverLayout === 'paired-portraits'
+    && invitation.person1.photo && invitation.person2?.photo;
   const carouselPhotos = showGallery
     ? [0, 1, 2].map((i) => gallery[(carouselOffset + i) % gallery.length])
     : [];
@@ -452,6 +454,7 @@ export const InvitationPage: React.FC = () => {
           src={src}
           alt={name}
           className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-105"
+          style={pairedCover && idx === 1 ? { objectPosition: '50% 32%' } : undefined}
         />
       </div>
     );
@@ -646,7 +649,7 @@ export const InvitationPage: React.FC = () => {
         className={`flex w-full flex-col items-center overflow-x-hidden px-5 text-center ${
           theme.illustration
             ? 'illustrated-cover overflow-hidden pt-12'
-            : 'relative min-h-screen justify-center overflow-hidden py-20'
+            : pairedCover ? 'paired-cover' : 'relative min-h-screen justify-center overflow-hidden py-20'
         } ${zooming ? 'illustrated-cover-opening' : 'relative'}`}
         style={theme.illustration ? { backgroundColor: theme.primaryBg } : undefined}
       >
@@ -657,7 +660,13 @@ export const InvitationPage: React.FC = () => {
               <img src={assetUrl(coverSlides[0])} alt="" aria-hidden="true"
                 className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" />
             )}
-            {coverSlides.map((src, idx) => (
+            {pairedCover && invitation.person2 ? (
+              <div className="paired-portraits">
+                {[invitation.person2, invitation.person1].map((person, index) => (
+                  <img key={index} src={assetUrl(person.photo)} alt={person.name} />
+                ))}
+              </div>
+            ) : coverSlides.map((src, idx) => (
               <img
                 key={`${src}-${idx}`}
                 src={assetUrl(src)}
@@ -695,7 +704,7 @@ export const InvitationPage: React.FC = () => {
           </div>
         )}
 
-        {theme.layoutVariant === 'classic-arch' && !theme.illustration && (
+        {theme.layoutVariant === 'classic-arch' && !theme.illustration && !pairedCover && (
           <div
             className="pointer-events-none absolute inset-x-5 bottom-16 top-8 z-10 mx-auto max-w-[680px] rounded-t-[340px] rounded-b-[28px] border"
             style={{ borderColor: `${theme.accentCream}55` }}
@@ -941,7 +950,7 @@ export const InvitationPage: React.FC = () => {
 
         {theme.illustration ? (
           <div className="illustrated-actions">{openButton}</div>
-        ) : (
+        ) : !pairedCover && (
           <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 right-0 z-20">
             <ThemeDivider
               styleType={theme.dividerStyle}

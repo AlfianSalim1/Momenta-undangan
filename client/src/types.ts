@@ -105,6 +105,7 @@ export interface InvitationData {
   eventIntroText: string;
   events: EventItem[];
   coverSlides: string[];
+  coverLayout?: 'paired-portraits';
   gallery: string[];
   enableLoveStory?: boolean;
   loveStory?: LoveStoryItem[];
