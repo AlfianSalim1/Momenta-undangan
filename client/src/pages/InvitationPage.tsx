@@ -309,9 +309,8 @@ export const InvitationPage: React.FC = () => {
     );
   }
 
-  const gallery = theme.illustration ? invitation.coverSlides : invitation.gallery?.length
-    ? invitation.gallery
-    : ['/images/couple-kebaya-1.jpg', '/images/couple-kebaya-2.jpg'];
+  const gallery = invitation.gallery || [];
+  const showGallery = !theme.illustration && gallery.length > 0;
   const coverSlides = invitation.coverSlides?.length
     ? invitation.coverSlides
     : ['/images/couple-floral-cover.jpg'];
@@ -322,7 +321,10 @@ export const InvitationPage: React.FC = () => {
     Boolean(invitation.enableLoveStory) && Boolean(invitation.loveStory?.length);
   const showGiftSection = Boolean(invitation.enableGift) && Boolean(invitation.gifts?.length);
 
-  const carouselPhotos = [0, 1, 2].map((i) => gallery[(carouselOffset + i) % gallery.length]);
+  const fitCover = !showGallery && !theme.illustration && coverSlides.length === 1 && theme.layoutVariant === 'classic-arch';
+  const carouselPhotos = showGallery
+    ? [0, 1, 2].map((i) => gallery[(carouselOffset + i) % gallery.length])
+    : [];
   const closingParagraphParts = invitation.closingBody.split('{guestName}');
 
   const isLightCoverWatercolor =
@@ -651,13 +653,17 @@ export const InvitationPage: React.FC = () => {
         {/* Background Slideshow with Ken Burns / Soft Backdrop per Theme */}
         {!isPolaroid && !theme.illustration ? (
           <>
+            {fitCover && (
+              <img src={assetUrl(coverSlides[0])} alt="" aria-hidden="true"
+                className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" />
+            )}
             {coverSlides.map((src, idx) => (
               <img
                 key={`${src}-${idx}`}
                 src={assetUrl(src)}
                 alt={invitation.coupleTitle}
-                className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${
-                  theme.motionStyle === 'botanical-bloom' ? 'motion-kenburns' : ''
+                className={`absolute inset-0 h-full w-full object-center transition-opacity duration-1000 ${fitCover ? "object-contain" : "object-cover"} ${
+                  !fitCover && theme.motionStyle === 'botanical-bloom' ? 'motion-kenburns' : ''
                 } ${isHalo ? 'scale-110 opacity-40 blur-[4px]' : ''}`}
                 style={{
                   opacity: idx === slideIdx ? (isHalo ? 0.38 : 1) : 0,
@@ -1053,7 +1059,7 @@ export const InvitationPage: React.FC = () => {
         <div className="absolute inset-0 bg-black/45" />
 
         <div className="relative z-10 mx-auto max-w-[980px]">
-          {!theme.illustration && (
+          {showGallery && (
           <MotionReveal motion={theme.motionStyle}>
             <div className="relative mb-8 flex items-center justify-center">
               <button
@@ -1316,7 +1322,7 @@ export const InvitationPage: React.FC = () => {
             </div>
           )}
 
-          {!theme.illustration && <>
+          {showGallery && <>
           <MotionReveal motion={theme.motionStyle}>
             <div className="relative mb-10 flex flex-col items-center">
               <span
