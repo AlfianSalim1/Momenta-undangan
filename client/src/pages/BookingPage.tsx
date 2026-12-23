@@ -1,3 +1,4 @@
+import { useSchedule, deviceKey, importAdminKey, saveSchedule } from '../utils/bookingCalendar';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -31,7 +32,7 @@ const storeKey = 'momenta.photobooth.draft.v1';
 export function BookingPage() {
   const [form, setForm] = useState(initial);
   const [today, setToday] = useState(todayInLuwu);
-  const [month, setMonth] = useState(() => new Date(today.slice(0, 7) + '-01T12:00:00'));
+  const { schedule, refresh } = useSchedule();
   const [review, setReview] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [saved, setSaved] = useState(false);
@@ -51,11 +52,7 @@ export function BookingPage() {
     }
     return () => window.clearInterval(timer);
   }, []);
-  const dateValid = form.date && form.date >= today;
-  const shift = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1, 12));
-  const weekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-  const offset = (month.getDay() + 6) % 7;
-  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const dateValid = form.date && form.date >= today && schedule && !schedule.dates.includes(form.date);
   function change(field: keyof typeof initial, value: string) {
     setFeedback('');
     setReview(false);
@@ -76,7 +73,6 @@ export function BookingPage() {
       if (action === 'read') {
         const data = JSON.parse(localStorage.getItem(storeKey) || 'null');
         if (!data || !Object.keys(initial).every((k) => typeof data[k] === 'string')) throw Error();
-        if (data.date && data.date >= today) setMonth(new Date(data.date.slice(0, 7) + '-01T12:00:00'));
         setForm({ ...data, date: data.date >= today ? data.date : '' });
         setReview(false);
         setFeedback('Draf dimuat. Periksa kembali tanggal acara.');
@@ -121,54 +117,13 @@ export function BookingPage() {
         Pilih tanggal dan kirim rincian acara lewat WhatsApp. Jadwal terpesan setelah admin mengonfirmasi.
       </header>
       <div className="book">
-        <section>
-          <b>01 / Tanggal acara</b>
-          <div className="months">
-            <button
-              type="button"
-              aria-label="Bulan sebelumnya"
-              disabled={key(month).slice(0, 7) <= today.slice(0, 7)}
-              onClick={() => shift(-1)}
-            >
-              <ChevronLeft />
-            </button>
-            <h2 aria-live="polite">
-              {month.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
-            </h2>
-            <button type="button" aria-label="Bulan berikutnya" onClick={() => shift(1)}>
-              <ChevronRight />
-            </button>
-          </div>
-          <div className="days" key={key(month)}>
-            {weekdays.map((day) => (
-              <span key={day}>{day}</span>
-            ))}
-            {Array.from({ length: offset }, (_, i) => (
-              <span key={'pad' + i} />
-            ))}
-            {Array.from({ length: days }, (_, i) => {
-              const value = key(new Date(month.getFullYear(), month.getMonth(), i + 1, 12));
-              return (
-                <button
-                  type="button"
-                  key={value}
-                  disabled={value < today}
-                  aria-label={formatDay(value)}
-                  aria-current={today === value ? 'date' : undefined}
-                  aria-pressed={form.date === value}
-                  onClick={() => change('date', value)}
-                >
-                  {i + 1}
-                </button>
-              );
-            })}
-          </div>
-          <div className="chosen" aria-live="polite">
-            <CalendarDays size={19} />
-            {dateValid ? formatDay(form.date) : 'Pilih tanggal di kalender'}
-          </div>
-          <small>Kalender ini untuk memilih tanggal permintaan. Ketersediaan dicek oleh admin.</small>
-        </section>
+        <Calendar
+          selected={form.date}
+          today={today}
+          schedule={schedule}
+          refresh={refresh}
+          onSelect={(value) => change('date', value)}
+        />
         <section>
           <b>02 / {review && dateValid ? 'Periksa pesan' : 'Rincian acara'}</b>
           {review && dateValid ? (
@@ -199,9 +154,9 @@ export function BookingPage() {
             </div>
           ) : (
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                if (!form.date || form.date < todayInLuwu()) {
+                if (!dateValid || form.date < todayInLuwu()) {
                   setFeedback('Pilih tanggal acara yang masih berlaku.');
                   return;
                 }
@@ -210,7 +165,8 @@ export function BookingPage() {
                   return;
                 }
                 setFeedback('');
-                setReview(true);
+                const latest = await refresh();
+                if (latest && !latest.dates.includes(form.date)) setReview(true);
               }}
             >
               <label>
@@ -296,5 +252,226 @@ export function BookingPage() {
         Ingin tamu berfoto dari HP? <Link to="/photobooth-contoh">Coba Photobooth Virtual</Link>
       </footer>
     </main>
+  );
+}
+
+function Calendar({
+  schedule,
+  refresh,
+  today,
+  selected,
+  onSelect,
+  admin,
+}: ReturnType<typeof useSchedule> & {
+  today: string;
+  selected: string;
+  onSelect: (value: string) => void;
+  admin?: boolean;
+}) {
+  const [month, setMonth] = useState(() => new Date(today.slice(0, 7) + '-01T12:00:00'));
+  useEffect(() => {
+    if (selected >= today) setMonth(new Date(selected.slice(0, 7) + '-01T12:00:00'));
+  }, [selected, today]);
+  const shift = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1, 12));
+  const weekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  const offset = (month.getDay() + 6) % 7;
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  return (
+    <section>
+      <b>{admin ? 'Kalender Photobooth' : '01 / Tanggal acara'}</b>
+      <div className="months">
+        <button
+          type="button"
+          aria-label="Bulan sebelumnya"
+          disabled={key(month).slice(0, 7) <= today.slice(0, 7)}
+          onClick={() => shift(-1)}
+        >
+          <ChevronLeft />
+        </button>
+        <h2 aria-live="polite">{month.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h2>
+        <button type="button" aria-label="Bulan berikutnya" onClick={() => shift(1)}>
+          <ChevronRight />
+        </button>
+      </div>
+      <div className="days" key={key(month)}>
+        {weekdays.map((day) => (
+          <span key={day}>{day}</span>
+        ))}
+        {Array.from({ length: offset }, (_, i) => (
+          <span key={'pad' + i} />
+        ))}
+        {Array.from({ length: days }, (_, i) => {
+          const value = key(new Date(month.getFullYear(), month.getMonth(), i + 1, 12));
+          const taken = schedule?.dates.includes(value);
+          const state =
+            value < today ? 'Lewat' : !schedule ? 'Belum diketahui' : taken ? 'Terpesan' : 'Tersedia';
+          return (
+            <button
+              type="button"
+              key={value}
+              data-state={state}
+              disabled={!schedule || value < today || (!admin && taken)}
+              aria-label={formatDay(value) + ', ' + state}
+              aria-current={today === value ? 'date' : undefined}
+              aria-pressed={selected === value && !!schedule && (!!admin || !taken)}
+              onClick={() => onSelect(value)}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </div>
+      <div className="legend">
+        <span>Tersedia</span>
+        <span>Terpesan</span>WITA
+      </div>
+      <div className="chosen" aria-live="polite">
+        <CalendarDays size={19} />
+        {schedule === undefined
+          ? 'Memuat jadwal…'
+          : schedule === null
+            ? 'Jadwal belum tersedia'
+            : selected >= today
+              ? formatDay(selected) + (schedule.dates.includes(selected) ? ' · Terpesan' : ' · Tersedia')
+              : 'Pilih tanggal di kalender'}
+      </div>
+      {schedule === null ? (
+        <button className="key-reset" onClick={() => void refresh()}>
+          Coba lagi
+        </button>
+      ) : (
+        <small>
+          {admin
+            ? 'Perubahan berlaku untuk satu hari penuh.'
+            : schedule?.dates.includes(selected)
+              ? 'Tanggal sudah terpesan. Pilih tanggal lain.'
+              : 'Pilih tanggal berwarna hijau. Booking berlaku setelah konfirmasi admin.'}
+        </small>
+      )}
+    </section>
+  );
+}
+
+export function BookingAdmin() {
+  const { schedule, refresh } = useSchedule();
+  const [day, pick] = useState('');
+  const [key, setKey] = useState<CryptoKey>();
+  const [busy, wait] = useState(false);
+  const [notice, tell] = useState('');
+  const today = todayInLuwu();
+  const booked = schedule?.dates.includes(day);
+  const upcoming = schedule?.dates.filter((d) => d >= today);
+  useEffect(() => {
+    void deviceKey('read')
+      .then(setKey)
+      .catch(() => {});
+  }, []);
+  async function selectKey(file: File) {
+    wait(true);
+    try {
+      const valid = await importAdminKey(file);
+      setKey(valid);
+      await deviceKey('save', valid)
+        .then(() => tell('Kunci tersimpan di browser ini.'))
+        .catch(() => tell('Kunci aktif sampai halaman ditutup.'));
+    } catch {
+      tell('Kunci tidak cocok. Pilih file kunci jadwal Momenta.');
+    } finally {
+      wait(false);
+    }
+  }
+  async function save() {
+    if (!schedule || !key || day < todayInLuwu()) return;
+    wait(true);
+    tell('Menyimpan…');
+    try {
+      const ok = await saveSchedule(schedule, day, key);
+      tell(
+        ok
+          ? formatDay(day) + (booked ? ' dibuka kembali.' : ' ditandai terpesan.')
+          : 'Jadwal berubah. Periksa ulang sebelum menyimpan.',
+      );
+    } catch {
+      tell('Belum bisa memastikan perubahan tersimpan. Periksa lagi kalender.');
+    } finally {
+      await refresh();
+      wait(false);
+    }
+  }
+  function select(value: string) {
+    if (!busy) {
+      pick(value);
+      tell('');
+    }
+  }
+  return (
+    <div className="mbk mbk-admin">
+      <div className="book">
+        <Calendar
+          admin
+          selected={day}
+          onSelect={select}
+          schedule={schedule}
+          refresh={refresh}
+          today={today}
+        />
+        <section>
+          <b>Kelola jadwal Photobooth</b>
+          {!key ? (
+            <label>
+              Pilih kunci admin
+              <small>
+                Gunakan kunci-jadwal-momenta.json dari Documents/Momenta-admin. Gunakan perangkat pribadi
+                karena browser akan mengingat kunci ini.
+              </small>
+              <input
+                type="file"
+                accept=".json"
+                disabled={busy}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void selectKey(file);
+                }}
+              />
+            </label>
+          ) : (
+            <button
+              className="key-reset"
+              disabled={busy}
+              onClick={async () => {
+                setKey(undefined);
+                tell('');
+                try {
+                  await deviceKey('forget');
+                } catch {
+                  tell('Tidak dapat menghapus kunci dari penyimpanan browser.');
+                }
+              }}
+            >
+              Lupakan kunci di perangkat ini
+            </button>
+          )}
+          <p>{day ? formatDay(day) : 'Pilih tanggal untuk mengubah status.'}</p>
+          <button className="book-next" disabled={busy || !schedule || !key || day < today} onClick={save}>
+            {booked ? 'Buka kembali tanggal' : 'Tandai terpesan'}
+          </button>
+          <div role="status">{notice}</div>
+          {upcoming && (
+            <div className="booked-list">
+              <b>Terpesan · {upcoming.length} hari</b>
+              {upcoming.length === 0
+                ? 'Belum ada tanggal terpesan.'
+                : upcoming.map((d) => (
+                    <button key={d} onClick={() => select(d)}>
+                      <CalendarDays size={16} />
+                      {formatDay(d)}
+                    </button>
+                  ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }

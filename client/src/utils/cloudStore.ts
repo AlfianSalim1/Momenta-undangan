@@ -91,7 +91,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-async function sbFetch<T>(
+export async function sbFetch<T>(
   path: string,
   options?: RequestInit & { prefer?: string }
 ): Promise<T> {

@@ -1,3 +1,4 @@
+import { BookingAdmin } from './BookingPage';
 import { weddingCopy } from '../data/weddingCopy';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -82,7 +83,7 @@ const DEFAULT_LOVE_STORY: LoveStoryItem[] = [
   },
 ];
 
-type AdminTab = 'orders' | 'invitations' | 'guests' | 'rsvps' | 'brand';
+type AdminTab = 'jadwal' | 'orders' | 'invitations' | 'guests' | 'rsvps' | 'brand';
 
 const ADMIN_PASSCODE = '054163598';
 const AUTH_SESSION_KEY = 'momenta_admin_auth_v1';
@@ -198,7 +199,7 @@ export const AdminPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('orders');
+  const [activeTab, setActiveTab] = useState<AdminTab>(searchParams.get('tab') === 'jadwal' ? 'jadwal' : 'orders');
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [invitations, setInvitations] = useState<InvitationData[]>([]);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
@@ -847,6 +848,7 @@ export const AdminPage: React.FC = () => {
         <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6">
           {[
             { id: 'orders' as const, label: `Pesanan Masuk (${orders.length})`, icon: ShoppingBag },
+            { id: 'jadwal' as const, label: 'Jadwal Photobooth', icon: Camera },
             { id: 'invitations' as const, label: 'Daftar Undangan', icon: Layers },
             { id: 'guests' as const, label: 'Generator Link Tamu WA', icon: Link2 },
             { id: 'rsvps' as const, label: `Rekap RSVP (${rsvps.length})`, icon: MessageSquareHeart },
@@ -956,6 +958,8 @@ export const AdminPage: React.FC = () => {
           <div className="rounded-2xl border border-[#E5DDD0] bg-white p-12 text-center text-sm text-[#7A7E7B]">
             Memuat data studio...
           </div>
+        ) : activeTab === 'jadwal' ? (
+          <BookingAdmin />
         ) : activeTab === 'orders' ? (
           /* ==========================================
              TAB 0: PESANAN MASUK (SINKRON DENGAN FORM PEMESANAN)

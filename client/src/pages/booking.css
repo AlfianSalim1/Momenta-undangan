@@ -295,3 +295,79 @@
     animation: none;
   }
 }
+
+.mbk.mbk-admin {
+  padding: 0;
+  background: none;
+  min-height: 0;
+  color: #253d31;
+}
+.mbk-admin .book {
+  margin: 10px auto;
+  box-shadow: 0 10px 30px #5a403016;
+}
+.mbk-admin section {
+  padding: clamp(14px, 2.3vw, 34px);
+}
+.mbk-admin p,
+.mbk-admin input {
+  margin: 16px 0;
+}
+.mbk-admin input {
+  max-width: 100%;
+  font-size: 13px;
+}
+.mbk .key-reset {
+  text-decoration: underline;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.booked-list {
+  margin-top: 24px;
+  max-height: 250px;
+  overflow: auto;
+  font-size: 14px;
+}
+.booked-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #decfb7;
+  width: 100%;
+}
+.booked-list button:hover {
+  color: #895d23;
+}
+.legend,
+.legend span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.legend {
+  justify-content: space-between;
+  margin: 0 0 20px;
+  font-size: 12px;
+}
+.legend span:before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.legend span:first-child:before,
+.days button[data-state='Tersedia']:not([aria-pressed='true']) {
+  background: #daeadb;
+  color: #254331;
+}
+.legend span + span:before,
+.mbk .days button[data-state='Terpesan']:not([aria-pressed='true']) {
+  background: #f5d8d3;
+  color: #88372b;
+  opacity: 1;
+  text-decoration: line-through;
+}
+.mbk .days button:enabled:hover {
+  outline: 1px solid #73583b;
+}
