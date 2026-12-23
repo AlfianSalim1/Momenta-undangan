@@ -10,8 +10,9 @@ import {
   MailOpen,
   MapPin,
   Menu,
+  CalendarDays,
   MessageCircle,
-  Orbit,
+  Smartphone,
   Plus,
   X,
 } from 'lucide-react';
@@ -23,46 +24,42 @@ import './home.css';
 
 const instagram = 'https://www.instagram.com/momenta.photoboothh/';
 const slides = [
-  ['wedding', 'Pernikahan', 'Pengantin berpose dengan kacamata hitam'],
-  ['booth', 'Videobooth 360°', 'Dua sahabat berpose di atas panggung videobooth'],
-  ['graduation', 'Wisuda', 'Sahabat berfoto bersama saat wisuda'],
+  ['3', 'Pernikahan', 'Pasangan pengantin berbusana emas di photobooth Momenta'],
+  ['20', 'Bersama teman', 'Tamu bergaya dengan kacamata di photobooth'],
+  ['8', 'Resepsi', 'Pengantin dan tamu berpose bersama'],
 ];
 const services = [
   {
     name: 'Photobooth',
     icon: Camera,
-    image: 'graduation',
+    image: '15',
     text: 'Ajak keluarga dan teman berpose bersama. Tanyakan pilihan paket sesuai jumlah tamu dan durasi acara.',
   },
   {
-    name: 'Videobooth 360°',
-    icon: Orbit,
-    image: 'booth',
-    text: 'Naik ke panggung kecil, pilih gaya, lalu biarkan kamera berputar mengelilingi kalian.',
+    name: 'Photobooth Virtual',
+    icon: Smartphone,
+    image: '10',
+    text: 'Tamu bisa selfie atau memilih foto dari HP, menambahkan bingkai acara, lalu mengunduh hasilnya.',
   },
   {
-    name: 'Undangan digital',
+    name: 'Undangan Digital',
     icon: MailOpen,
-    image: 'wedding',
+    image: '',
     text: 'Pilih tema foto atau ilustrasi, kirim tautan undangan, dan pantau konfirmasi kehadiran tamu.',
   },
 ];
-const photo = (name: string) => assetUrl('/images/home-' + name + '.webp');
+const photo = (name: string) => assetUrl('/images/momenta-' + name + '.webp');
 
 export function HomePage() {
   const [slide, setSlide] = useState(0);
   const [menu, setMenu] = useState(false);
   const [number, setNumber] = useState(resolveAdminWaNumber());
   const [price, setPrice] = useState(DEFAULT_BASE_PRICE);
-  const [service, setService] = useState('Belum menentukan');
-  const [date, setDate] = useState('');
-  const [place, setPlace] = useState('');
-  const dialog = useRef<HTMLDialogElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const startX = useRef<number | null>(null);
 
   useEffect(() => {
-    document.title = 'Momenta — Photobooth, Videobooth 360° & Undangan Digital';
+    document.title = 'Momenta — Photobooth, Photobooth Virtual & Undangan Digital';
     window.scrollTo({ top: 0, behavior: 'instant' });
     void api
       .getSettings()
@@ -92,19 +89,6 @@ export function HomePage() {
     setMenu(false);
     document.getElementById(id)?.scrollIntoView({ block: 'start' });
   }
-  function booking(choice = 'Belum menentukan') {
-    setMenu(false);
-    setService(choice);
-    dialog.current?.showModal();
-  }
-  const message = [
-    'Halo Momenta, saya ingin tanya paket dan ketersediaan jadwal.',
-    'Layanan: ' + service,
-    date && 'Tanggal: ' + date.split('-').reverse().join('/'),
-    place.trim() && 'Lokasi: ' + place.trim(),
-  ]
-    .filter(Boolean)
-    .join('\n');
   const wa = 'https://wa.me/' + number;
   const move = (step: number) => setSlide((n) => (n + step + slides.length) % slides.length);
 
@@ -129,33 +113,29 @@ export function HomePage() {
           startX.current = null;
         }}
       >
-        <div className="mh-scenes">
+        <div className="mh-prints">
           {slides.map(([file, , alt], i) => (
-            <img
-              key={file}
-              src={photo(file)}
-              alt={alt}
-              aria-hidden={slide !== i}
-              fetchPriority={i ? 'low' : 'high'}
-              className={slide === i ? 'current' : ''}
-            />
+            <div key={file} className="mh-print" data-place={(i - slide + slides.length) % slides.length}>
+              <img src={photo(file)} alt={alt} />
+            </div>
           ))}
         </div>
         <div className="mh-wrap mh-top">
           <Link to="/" className="mh-brand" aria-label="Momenta beranda">
-            Momenta<span>✦</span>
+            <img className="mh-logo" src={assetUrl('/logo/momenta-instagram.jpg')} alt="Momenta Photobooth" />
           </Link>
           <nav className={menu ? 'expanded' : ''} id="mh-nav" aria-label="Navigasi utama">
             <button onClick={() => jump('layanan')}>Layanan</button>
+            <Link to="/photobooth-contoh">Photobooth Virtual</Link>
             <Link to="/katalog">Undangan Digital</Link>
             <a href={instagram} target="_blank" rel="noreferrer">
               Portofolio <ArrowUpRight size={14} />
             </a>
             <button onClick={() => jump('faq')}>FAQ</button>
           </nav>
-          <button className="mh-contact" onClick={() => booking()}>
-            <MessageCircle size={17} /> Cek Jadwal
-          </button>
+          <Link className="mh-contact" to="/booking-photobooth">
+            <CalendarDays size={17} /> Booking<span> Photobooth</span>
+          </Link>
           <button
             className="mh-burger"
             aria-label={menu ? 'Tutup menu' : 'Buka menu'}
@@ -176,7 +156,7 @@ export function HomePage() {
             <em>Besok rindu.</em>
           </h1>
           <p className="mh-desc">
-            Photobooth, videobooth 360° dan undangan digital untuk pernikahan, wisuda, dan ulang tahunmu.
+            Photobooth, photobooth virtual, dan undangan digital untuk pernikahan, wisuda, dan ulang tahunmu.
           </p>
           <div className="mh-ctas">
             <button className="mh-btn" onClick={() => jump('layanan')}>
@@ -238,9 +218,9 @@ export function HomePage() {
                     Lihat tema · {formatRupiah(price)} <ArrowUpRight size={17} />
                   </Link>
                 ) : (
-                  <button className="mh-line" onClick={() => booking(name)}>
-                    Tanya paket &amp; jadwal <ArrowUpRight size={17} />
-                  </button>
+                  <Link className="mh-line" to={index === 0 ? '/booking-photobooth' : '/photobooth-contoh'}>
+                    {index === 0 ? 'Buka buku booking' : 'Coba photobooth virtual'} <ArrowUpRight size={17} />
+                  </Link>
                 )}
               </article>
             ))}
@@ -259,7 +239,7 @@ export function HomePage() {
             <div className="mh-options">
               <Link to="/photobooth-contoh">
                 <span>
-                  Coba virtual photobooth<small>Selfie dengan bingkai acara dari HP</small>
+                  Coba Photobooth Virtual<small>Selfie dengan bingkai acara dari HP</small>
                 </span>
                 <ArrowUpRight />
               </Link>
@@ -287,7 +267,7 @@ export function HomePage() {
               ],
               [
                 'Bagaimana cara cek harga dan tanggal?',
-                'Pilih Cek Jadwal, isi layanan, tanggal dan lokasi, lalu kirim pesan lewat WhatsApp. Admin akan mengonfirmasi ketersediaan dan harga paket.',
+                'Buka buku booking Photobooth, pilih tanggal, lalu kirim rincian acara lewat WhatsApp. Admin akan mengonfirmasi ketersediaan dan harga paket.',
               ],
               [
                 'Di mana bisa melihat hasil acara?',
@@ -320,7 +300,7 @@ export function HomePage() {
       <footer className="mh-dark">
         <div className="mh-wrap mh-foot">
           <button className="mh-brand" onClick={() => jump('beranda')}>
-            Momenta<span>✦</span>
+            <img className="mh-logo" src={assetUrl('/logo/momenta-instagram.jpg')} alt="Momenta Photobooth" />
           </button>
           <a href={instagram} target="_blank" rel="noreferrer">
             <Instagram size={17} /> @momenta.photoboothh
@@ -331,55 +311,6 @@ export function HomePage() {
           <Link to="/admin">Admin</Link>
         </div>
       </footer>
-      <dialog
-        ref={dialog}
-        aria-labelledby="booking-title"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) dialog.current?.close();
-        }}
-      >
-        <div className="mh-modal">
-          <button className="mh-close" onClick={() => dialog.current?.close()} aria-label="Tutup">
-            <X />
-          </button>
-          <p className="mh-label">WhatsApp Momenta</p>
-          <h2 id="booking-title">
-            Cek <em>jadwal.</em>
-          </h2>
-          <label>
-            Layanan
-            <select value={service} onChange={(e) => setService(e.target.value)}>
-              {['Belum menentukan', ...services.map((s) => s.name), 'Photobooth + Videobooth 360°'].map(
-                (s) => (
-                  <option key={s}>{s}</option>
-                ),
-              )}
-            </select>
-          </label>
-          <label>
-            Tanggal acara (opsional)
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          </label>
-          <label>
-            Lokasi (opsional)
-            <input
-              placeholder="Nama gedung atau kecamatan"
-              value={place}
-              maxLength={140}
-              onChange={(e) => setPlace(e.target.value)}
-            />
-          </label>
-          <a
-            className="mh-btn"
-            href={wa + '?text=' + encodeURIComponent(message)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Lanjut ke WhatsApp <ArrowUpRight size={18} />
-          </a>
-          <small>Admin akan mengonfirmasi jadwal setelah kamu mengirim pesan.</small>
-        </div>
-      </dialog>
     </div>
   );
 }

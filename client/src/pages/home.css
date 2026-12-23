@@ -29,37 +29,6 @@
   color: var(--paper);
   background: #141610;
 }
-.mh-scenes,
-.mh-scenes img,
-.mh-scenes:after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.mh-scenes {
-  z-index: -1;
-  overflow: hidden;
-}
-.mh-scenes img {
-  object-fit: cover;
-  object-position: 61% 24%;
-  opacity: 0;
-  transition:
-    opacity 0.9s,
-    transform 7s ease-out;
-  transform: scale(1.055);
-}
-.mh-scenes .current {
-  opacity: 1;
-  transform: scale(1);
-}
-.mh-scenes:after {
-  content: '';
-  background:
-    linear-gradient(90deg, #0a0e09b0, transparent 70%),
-    linear-gradient(180deg, #090b09a8, transparent 25%, transparent 62%, #080b09ab);
-}
 .mh-top,
 .mh-control,
 .mh-foot,
@@ -106,16 +75,6 @@
 .mh-brand {
   font-size: clamp(33px, 3vw, 48px);
   font-weight: 600;
-}
-.mh-brand span {
-  font: normal 0.46em Georgia;
-  vertical-align: top;
-  color: var(--gold);
-  display: inline-block;
-  transition: transform 0.75s;
-}
-.mh-brand:hover span {
-  transform: rotate(180deg);
 }
 .mh nav {
   gap: clamp(18px, 3vw, 52px);
@@ -296,7 +255,7 @@
   height: 100%;
   width: 100%;
   object-fit: cover;
-  object-position: 99% center;
+  object-position: 50% 47%;
   transition: transform 0.8s cubic-bezier(0.2, 0.72, 0.18, 1);
 }
 .mh article:hover .mh-picture > img {
@@ -374,8 +333,7 @@
   border-bottom: 1px solid #fff4;
   font-size: clamp(18px, 1.7vw, 25px);
 }
-.mh-options small,
-.mh-modal small {
+.mh-options small {
   display: block;
   font-size: 13px;
   opacity: 0.78;
@@ -411,66 +369,6 @@
 }
 .mh-foot a {
   gap: 8px;
-}
-.mh dialog {
-  margin: auto;
-  max-height: 92svh;
-  width: min(92%, 470px);
-  border-radius: 18px;
-  background: var(--paper);
-  color: var(--ink);
-  padding: 0;
-}
-.mh dialog[open] {
-  animation: mh-enter 0.35s ease-out;
-}
-.mh dialog::backdrop {
-  background: #0f150fb8;
-  backdrop-filter: blur(6px);
-}
-body:has(.mh dialog[open]) {
-  overflow: hidden;
-}
-.mh-modal {
-  padding: clamp(24px, 4vw, 40px);
-}
-.mh-close {
-  position: absolute;
-  right: 18px;
-  top: 18px;
-  padding: 6px;
-}
-.mh-modal h2 {
-  font-size: 48px;
-  margin-bottom: 22px;
-}
-.mh-modal label {
-  display: block;
-  margin: 14px 0;
-  font-size: 13px;
-  font-weight: 600;
-}
-.mh-modal select,
-.mh-modal input {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  margin-top: 6px;
-  border-radius: 8px;
-  padding: 11px;
-  border: 1px solid #27352655;
-  font:
-    400 16px 'Plus Jakarta Sans',
-    sans-serif;
-  background: white;
-}
-.mh-modal .mh-btn {
-  margin: 24px 0 12px;
-  background: var(--ink);
-  color: white;
-}
-.mh-modal .mh-btn:hover {
-  background: #394a39;
 }
 @keyframes mh-enter {
   from {
@@ -557,25 +455,6 @@ body:has(.mh dialog[open]) {
     font-size: 12px;
     gap: 7px;
     padding: 8px 13px;
-  }
-  .mh-scenes {
-    height: 62%;
-    top: 0;
-  }
-  .mh-scenes img {
-    object-position: 91% center;
-  }
-  .mh-scenes img:nth-child(2) {
-    top: 10%;
-    height: 90%;
-    object-position: 87% center;
-    mask-image: linear-gradient(transparent, black 11%);
-  }
-  .mh-scenes img:nth-child(3) {
-    object-position: 94% center;
-  }
-  .mh-scenes:after {
-    background: linear-gradient(#0b0e0ad6, transparent 30%, #14161000 50%, #141610 99%);
   }
   .mh-intro {
     margin-top: auto;
@@ -707,7 +586,90 @@ body:has(.mh dialog[open]) {
   .mh-desc {
     max-width: 37vw;
   }
-  .mh-scenes img {
-    object-position: 53% center;
+}
+.mh-hero {
+  background: radial-gradient(ellipse at 76% 41%, #5d6147 0%, #303e31 32%, #17261e 68%, #101b16);
+}
+.mh-prints {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.mh-print {
+  position: absolute;
+  top: 51%;
+  left: 74%;
+  height: min(53svh, 35vw, 520px);
+  aspect-ratio: 0.52;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 18px 44px #080d0a66;
+  transition:
+    transform 0.85s cubic-bezier(0.2, 0.78, 0.22, 1),
+    filter 0.7s;
+  transform-origin: center 85%;
+}
+.mh-print img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 203%;
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -53.2%);
+}
+.mh-print[data-place='0'] {
+  z-index: 2;
+  transform: translate(-50%, -50%) rotate(-3deg) scale(1.07);
+}
+.mh-print[data-place='1'] {
+  z-index: 1;
+  transform: translate(2%, -44%) rotate(15deg);
+  filter: brightness(0.85);
+}
+.mh-print[data-place='2'] {
+  transform: translate(-104%, -45%) rotate(-18deg);
+  filter: brightness(0.85);
+}
+.mh-contact {
+  gap: 6px;
+}
+.mh-contact span {
+  margin-left: -2px;
+}
+
+.mh .mh-picture {
+  background: #c3c0b7;
+}
+
+@media (max-width: 1100px) {
+  .mh-contact span {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .mh-hero {
+    background: radial-gradient(ellipse at 50% 25%, #5a6048, #223528 44%, #101b16 88%);
+  }
+  .mh-print {
+    top: calc(80px + min(16svh, 34vw));
+    left: 50%;
+    height: min(30svh, 62vw);
+  }
+  .mh-intro {
+    padding-top: calc(44px + min(34svh, 70vw));
+  }
+  .mh-contact span {
+    display: inline;
+  }
+  .mh-picture > img {
+    object-position: center 45%;
+  }
+}
+@media (max-width: 360px) {
+  .mh-contact span {
+    display: none;
   }
 }

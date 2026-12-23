@@ -1,0 +1,297 @@
+.mbk {
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 50% 12%, #37463b, #18251f 76%);
+  color: #f8f3e7;
+  font:
+    500 14px/1.6 'Plus Jakarta Sans',
+    sans-serif;
+  padding: 0 5vw 48px;
+}
+.mbk nav,
+.mbk nav a,
+.months,
+.mbk button,
+.chosen,
+.mbk .book-next,
+.draft {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.mbk button {
+  cursor: pointer;
+  justify-content: center;
+}
+.mbk nav,
+.months {
+  justify-content: space-between;
+}
+.mbk nav {
+  max-width: 1120px;
+  margin: auto;
+  border-bottom: 1px solid #fff3;
+  height: 92px;
+  position: relative;
+}
+.mbk nav img,
+.mh .mh-logo {
+  width: 66px;
+  height: 66px;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+  background: white;
+}
+.mbk nav a:nth-child(2) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.mbk header,
+.mbk footer {
+  text-align: center;
+  margin: 36px auto 0;
+  max-width: 620px;
+}
+.mbk header p,
+.book b {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #e6c68f;
+}
+.mbk h1,
+.mbk h2 {
+  font:
+    500 clamp(48px, 6vw, 80px) / 1.05 'Cormorant Garamond',
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 10px 0 16px;
+}
+.mbk em,
+.mbk footer a {
+  color: #f0cf99;
+}
+.mbk footer a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.book {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 990px;
+  margin: 34px auto 0;
+  background: #72513b;
+  border: 5px solid #72513b;
+  border-radius: 20px;
+  box-shadow:
+    0 30px 65px -20px #0009,
+    0 4px #b49d7f;
+  color: #202f25;
+}
+.book section {
+  min-width: 0;
+  padding: clamp(22px, 3.4vw, 46px);
+  background: linear-gradient(to left, #d6cbb9, #f4eddf 3%, #fcf9f0 13%);
+  border-radius: 14px 5px 5px 14px;
+}
+.book section + section {
+  background: linear-gradient(to right, #d6cbb9, #f4eddf 3%, #fcf9f0 13%);
+  border-radius: 5px 14px 14px 5px;
+}
+.book b {
+  color: #835e2c;
+  display: block;
+  margin-bottom: 20px;
+}
+.mbk h2 {
+  font-size: clamp(26px, 3vw, 37px);
+  text-transform: capitalize;
+  margin: 0;
+}
+.months button {
+  border: 1px solid #30452c40;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+}
+.mbk button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 26px 0 18px;
+  text-align: center;
+  animation: book-in 0.38s ease-out;
+}
+.days span {
+  font-size: 12px;
+  color: #816d54;
+  margin-bottom: 6px;
+}
+.days button {
+  border-radius: 50%;
+  aspect-ratio: 1;
+  width: 100%;
+  font-size: 15px;
+}
+.days button[aria-current='date'] {
+  box-shadow: inset 0 0 0 1px #ae9157;
+}
+.days button:enabled:hover,
+.months button:enabled:hover {
+  background: #e3d8c6;
+}
+.days button[aria-pressed='true'],
+.days button[aria-pressed='true']:hover {
+  background: #253d31;
+  color: white;
+}
+.chosen {
+  border-block: 1px solid #b8a48277;
+  padding: 14px 0;
+  font-weight: 700;
+}
+.mbk small,
+.draft,
+.book [role='status'] {
+  font-size: 12px;
+  margin-top: 13px;
+  display: block;
+  color: #5d574b;
+}
+.mbk label {
+  display: block;
+  margin: 10px 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.mbk input,
+.mbk textarea,
+.mbk select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 4px;
+  border: 1px solid #78694755;
+  border-radius: 7px;
+  background: #fff9;
+  padding: 9px 11px;
+  font:
+    400 16px/1.45 'Plus Jakarta Sans',
+    sans-serif;
+}
+.book-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.book-row label {
+  min-width: 0;
+  margin: 0;
+}
+.mbk .book-next {
+  width: 100%;
+  justify-content: center;
+  margin-top: 18px;
+  padding: 14px;
+  color: white;
+  background: #273f32;
+  border-radius: 30px;
+  font-weight: 700;
+}
+.mbk .book-next:hover {
+  background: #425945;
+}
+.mbk .draft,
+.review button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.draft button,
+.review button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.review {
+  animation: book-in 0.45s ease-out;
+}
+.review p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  padding: 16px 0;
+  border-block: 1px solid #78694755;
+  line-height: 1.9;
+}
+.review button {
+  display: inline-flex;
+  margin: 16px 18px 0 0;
+  font-size: 13px;
+  gap: 6px;
+}
+@keyframes book-in {
+  from {
+    opacity: 0.1;
+    transform: perspective(700px) rotateY(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .book {
+    grid-template-columns: 1fr;
+    max-width: 510px;
+  }
+  .book section,
+  .book section + section {
+    border-radius: 12px;
+    background: #fcf9f0;
+  }
+  .book section + section {
+    border-top: 1px dashed #b8a482;
+  }
+  .mbk nav {
+    height: 74px;
+    font-size: 12px;
+  }
+  .mbk nav img,
+  .mh .mh-logo {
+    width: 52px;
+    height: 52px;
+  }
+  .mbk header p {
+    font-size: 10px;
+  }
+  .mbk header {
+    margin-top: 26px;
+  }
+  .days {
+    gap: 1px;
+  }
+  .days button {
+    min-height: 36px;
+  }
+  .mbk nav a {
+    gap: 4px;
+  }
+  .mbk {
+    padding-inline: 4vw;
+  }
+  .book section {
+    padding: 20px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .days,
+  .review {
+    animation: none;
+  }
+}

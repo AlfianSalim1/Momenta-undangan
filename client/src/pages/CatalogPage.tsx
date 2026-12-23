@@ -208,7 +208,7 @@ export const CatalogPage: React.FC = () => {
         {/* Top Bar */}
         <div className="relative z-10 mx-auto flex max-w-5xl items-center justify-between border-b border-white/10 px-4 py-3.5 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <MomentaLogo variant="cream" className="h-9 w-auto sm:h-10" />
+            <MomentaLogo variant="profile" className="h-9 w-auto sm:h-10" />
             <div className="hidden sm:block">
               <p className="font-cormorant text-[17px] font-bold leading-none tracking-wide text-[#F3EDE1]">
                 {settings?.shortName || 'Momenta Photobooth'}
@@ -236,7 +236,7 @@ export const CatalogPage: React.FC = () => {
               to="/photobooth-contoh"
               className="font-jakarta hidden text-xs font-medium text-[#E5DFD2] transition hover:text-[#D9BC84] sm:inline-block"
             >
-              Contoh Photobooth
+              Photobooth Virtual
             </Link>
             <a
               href="#harga" onClick={event => { event.preventDefault(); document.getElementById('harga')?.scrollIntoView(); }}
@@ -284,7 +284,7 @@ export const CatalogPage: React.FC = () => {
               className="font-jakarta inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-[11px] font-semibold text-[#F3EDE1] transition hover:border-[#C9A96E]/70 hover:bg-white/10"
             >
               <Camera className="h-3 w-3 text-[#D9BC84]" />
-              Contoh Virtual Photobooth
+              Photobooth Virtual
             </Link>
           </div>
         </div>
@@ -293,7 +293,7 @@ export const CatalogPage: React.FC = () => {
         <div className="relative z-10 mx-auto max-w-3xl px-4 pb-14 pt-10 text-center sm:px-6 sm:pb-16 sm:pt-12">
           <div className="mb-4 flex justify-center">
             <MomentaLogo
-              variant="cream"
+              variant="profile"
               className="h-[68px] w-auto sm:h-[82px]"
               alt={settings?.shortName || 'Momenta Photobooth'}
             />
@@ -629,12 +629,12 @@ export const CatalogPage: React.FC = () => {
       <footer className="mt-auto border-t-2 border-[#C9A96E]/50 bg-[#1E2421] px-4 py-12 text-center text-[#F6EFE2]">
         <div className="mx-auto flex max-w-3xl flex-col items-center">
           <MomentaLogo
-            variant="cream"
+            variant="profile"
             className="h-[62px] w-auto"
-            alt={settings?.brandName || 'Momenta Photobooth & Videobooth'}
+            alt={settings?.brandName?.replace(' & Videobooth', '') || 'Momenta Photobooth'}
           />
           <p className="font-cormorant mt-3 text-[24px] font-bold tracking-wide text-[#F3EDE1]">
-            {settings?.brandName || 'Momenta Photobooth & Videobooth'}
+            {settings?.brandName?.replace(' & Videobooth', '') || 'Momenta Photobooth'}
           </p>
           <p className="font-jakarta mt-1 text-xs text-[#C7C2B8]">
             Undangan Digital Formal &amp; Elegan • Satu Harga {formatRupiah(basePrice)}

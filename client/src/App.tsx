@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BookingPage } from './pages/BookingPage';
 import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
 import { InvitationPage } from './pages/InvitationPage';
@@ -18,6 +19,7 @@ export const App: React.FC = () => {
     <Router>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/booking-photobooth" element={<BookingPage />} />
         <Route path="/katalog" element={<CatalogPage />} />
         <Route path="/pesan" element={<OrderPage />} />
         <Route path="/pesan/:themeId" element={<OrderPage />} />

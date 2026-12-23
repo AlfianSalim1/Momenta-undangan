@@ -48,8 +48,8 @@ const SHEET_META: Record<
     videoHeading: 'Video Penjelasan — Galeri Drive Foto dari HP Tamu (+ Rp 50.000)',
   },
   'fotobooth-momenta': {
-    pageTitle: 'Contoh Virtual Photobooth — Momenta Photobooth',
-    label: 'Contoh Virtual Photobooth',
+    pageTitle: 'Photobooth Virtual — Momenta Photobooth',
+    label: 'Photobooth Virtual',
     addonName: 'Virtual Photobooth',
     addonPrice: 50000,
     appPath: '/apps/fotobooth-momenta/index.html',
@@ -80,7 +80,7 @@ export const MomentaSheetPage: React.FC<MomentaSheetPageProps> = ({ sheet }) => 
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2">
-              <MomentaLogo variant="cream" className="h-8 w-auto sm:h-9" />
+              <MomentaLogo variant="profile" className="h-8 w-auto sm:h-9" />
               <div className="hidden md:block">
                 <p className="font-cormorant text-[16px] font-bold leading-none tracking-wide text-[#F3EDE1]">
                   Momenta Photobooth
@@ -123,7 +123,7 @@ export const MomentaSheetPage: React.FC<MomentaSheetPageProps> = ({ sheet }) => 
                 }`}
               >
                 <Camera className="h-3 w-3" />
-                <span>Photobooth</span>
+                <span>Virtual</span>
               </Link>
             </nav>
           </div>
