@@ -287,7 +287,7 @@ export const ClientGuestPortalPage: React.FC = () => {
           Pastikan parameter <code>?id=nama-undangan</code> pada link Anda sudah benar.
         </p>
         <Link
-          to="/"
+          to="/katalog"
           className="font-jakarta mt-5 rounded-xl bg-[#1E2421] px-6 py-2.5 text-sm font-semibold text-[#F6EFE2] shadow-sm transition hover:bg-[#2F3934]"
         >
           Kembali ke Katalog
@@ -331,7 +331,7 @@ export const ClientGuestPortalPage: React.FC = () => {
               Konfirmasi ke WA Admin
             </a>
             <Link
-              to="/"
+              to="/katalog"
               className="font-jakarta inline-block text-xs font-medium text-[#7A7E7B] hover:text-[#1E2421]"
             >
               Kembali ke Katalog

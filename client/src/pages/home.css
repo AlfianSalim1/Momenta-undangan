@@ -1,0 +1,713 @@
+.mh {
+  --ink: #20271f;
+  --paper: #f7f4eb;
+  --gold: #efd19b;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    500 15px/1.65 'Plus Jakarta Sans',
+    sans-serif;
+}
+.mh button,
+.mh summary {
+  cursor: pointer;
+}
+.mh :focus-visible {
+  outline: 3px solid #da9943;
+  outline-offset: 5px;
+}
+.mh-wrap {
+  width: min(87%, 1320px);
+  margin: auto;
+}
+.mh-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(680px, 94svh, 980px);
+  color: var(--paper);
+  background: #141610;
+}
+.mh-scenes,
+.mh-scenes img,
+.mh-scenes:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mh-scenes {
+  z-index: -1;
+  overflow: hidden;
+}
+.mh-scenes img {
+  object-fit: cover;
+  object-position: 61% 24%;
+  opacity: 0;
+  transition:
+    opacity 0.9s,
+    transform 7s ease-out;
+  transform: scale(1.055);
+}
+.mh-scenes .current {
+  opacity: 1;
+  transform: scale(1);
+}
+.mh-scenes:after {
+  content: '';
+  background:
+    linear-gradient(90deg, #0a0e09b0, transparent 70%),
+    linear-gradient(180deg, #090b09a8, transparent 25%, transparent 62%, #080b09ab);
+}
+.mh-top,
+.mh-control,
+.mh-foot,
+.mh-ctas,
+.mh-label,
+.mh nav,
+.mh nav a,
+.mh-contact,
+.mh .mh-btn,
+.mh-line,
+.mh-count,
+.mh-arrows,
+.mh-arrows button,
+.mh h3,
+.mh-options a,
+.mh summary,
+.mh-foot a {
+  display: flex;
+  align-items: center;
+}
+.mh-top,
+.mh-control,
+.mh-options a,
+.mh summary {
+  justify-content: space-between;
+}
+.mh-top {
+  position: relative;
+  z-index: 5;
+  min-height: 92px;
+  margin-block: 0;
+  border-bottom: 1px solid #fff3;
+}
+.mh-brand,
+.mh h1,
+.mh h2,
+.mh h3,
+.mh-paper span {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+.mh-brand {
+  font-size: clamp(33px, 3vw, 48px);
+  font-weight: 600;
+}
+.mh-brand span {
+  font: normal 0.46em Georgia;
+  vertical-align: top;
+  color: var(--gold);
+  display: inline-block;
+  transition: transform 0.75s;
+}
+.mh-brand:hover span {
+  transform: rotate(180deg);
+}
+.mh nav {
+  gap: clamp(18px, 3vw, 52px);
+  font-size: 14px;
+}
+.mh nav a {
+  gap: 4px;
+}
+.mh nav > *:hover,
+.mh-foot a:hover {
+  color: var(--gold);
+}
+.mh-contact,
+.mh .mh-btn {
+  border-radius: 60px;
+  gap: 12px;
+  padding: 14px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  justify-content: center;
+  transition:
+    transform 0.3s,
+    background 0.3s,
+    color 0.3s;
+}
+.mh-contact {
+  border: 1px solid #fff9;
+  padding: 11px 21px;
+}
+.mh .mh-btn,
+.mh-contact:hover {
+  color: #20251d;
+  background: var(--gold);
+}
+.mh .mh-btn:hover {
+  transform: translateY(-3px);
+  background: #fff1d6;
+}
+.mh-burger {
+  display: none;
+}
+.mh-intro {
+  padding-block: 68px;
+}
+.mh-intro > * {
+  animation: mh-enter 0.95s cubic-bezier(0.2, 0.72, 0.18, 1) backwards;
+}
+.mh-label,
+.mh-count {
+  font-size: 11px;
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+  font-weight: 700;
+  gap: 9px;
+}
+.mh-label {
+  color: #826336;
+}
+.mh-hero .mh-label,
+.mh-dark .mh-label,
+.mh-hero em {
+  color: var(--gold);
+}
+.mh h1 {
+  font-size: clamp(76px, 8.25vw, 136px);
+  line-height: 0.96;
+  margin: 24px 0;
+  animation-delay: 0.1s;
+}
+.mh em {
+  font-weight: 400;
+}
+.mh-desc {
+  max-width: min(435px, 43vw);
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.75;
+  color: #fffef6e6;
+  animation-delay: 0.22s;
+}
+.mh-ctas {
+  margin-top: 35px;
+  gap: 32px;
+  animation-delay: 0.32s;
+}
+.mh-line {
+  gap: 12px;
+  width: max-content;
+  max-width: 100%;
+  padding-block: 8px;
+  border-bottom: 1px solid currentColor;
+  font-size: 14px;
+  font-weight: 700;
+}
+.mh-line svg,
+.mh-options svg {
+  transition: transform 0.35s;
+}
+.mh-line:hover svg,
+.mh-options a:hover svg {
+  transform: translate(4px, -4px);
+}
+.mh-control {
+  margin-block: 0;
+  padding-bottom: 38px;
+}
+.mh-arrows {
+  gap: 10px;
+}
+.mh-arrows button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid #fffa;
+  justify-content: center;
+  transition: 0.3s;
+}
+.mh-arrows button:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.mh-arrows svg {
+  width: 20px;
+}
+.mh-count span {
+  width: 105px;
+  height: 2px;
+  background: #fff4;
+  margin: 0 7px;
+}
+.mh-count i {
+  display: block;
+  background: var(--gold);
+  height: 100%;
+  width: 33.333%;
+  transition: transform 0.55s;
+}
+.mh-count b {
+  margin-left: 18px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+.mh-services,
+.mh-extras,
+.mh-faq {
+  padding-block: clamp(68px, 8vw, 128px);
+}
+.mh h2 {
+  font-size: clamp(48px, 5.6vw, 87px);
+  margin: 14px 0 0;
+}
+.mh h2 em {
+  color: #846737;
+}
+.mh-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(22px, 3vw, 54px);
+  margin-top: 48px;
+}
+.mh article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.mh-picture {
+  width: 100%;
+  aspect-ratio: 1/1.1;
+  position: relative;
+  overflow: hidden;
+  background: #bfc4af;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+}
+.mh-picture > img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 99% center;
+  transition: transform 0.8s cubic-bezier(0.2, 0.72, 0.18, 1);
+}
+.mh article:hover .mh-picture > img {
+  transform: scale(1.06);
+}
+.mh-index {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: #151b1455;
+  border: 1px solid #fff8;
+  border-radius: 50%;
+  color: white;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+}
+.mh-paper {
+  background: #fffaf0;
+  padding: 4%;
+  width: 57%;
+  box-shadow: 0 18px 40px #1a281b4d;
+  transform: rotate(-8deg);
+  transition: transform 0.7s;
+  text-align: center;
+}
+.mh-paper img {
+  width: 100%;
+  border-radius: 50% 50% 0 0;
+}
+.mh-paper span {
+  display: block;
+  font-size: clamp(19px, 2vw, 34px);
+  margin-block: 8%;
+}
+.mh article:hover .mh-paper {
+  transform: rotate(2deg) scale(1.06);
+}
+.mh h3 {
+  font-size: clamp(30px, 2.7vw, 42px);
+  gap: 12px;
+  margin-top: 26px;
+  font-weight: 600;
+}
+.mh article p,
+.mh details p {
+  color: #52594f;
+  line-height: 1.8;
+  margin: 14px 0 20px;
+}
+.mh article .mh-line {
+  margin-top: auto;
+}
+.mh-dark {
+  background: #1c271f;
+  color: var(--paper);
+}
+.mh-dark em {
+  color: var(--gold);
+}
+.mh-extras,
+.mh-faq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+  align-items: start;
+}
+.mh-options a,
+.mh summary {
+  gap: 12px;
+  padding: 24px 0;
+  border-bottom: 1px solid #fff4;
+  font-size: clamp(18px, 1.7vw, 25px);
+}
+.mh-options small,
+.mh-modal small {
+  display: block;
+  font-size: 13px;
+  opacity: 0.78;
+  margin-top: 5px;
+}
+.mh summary {
+  border-color: #1c271f44;
+  font-size: 16px;
+  list-style: none;
+  font-weight: 600;
+}
+.mh summary::-webkit-details-marker {
+  display: none;
+}
+.mh summary svg {
+  flex: none;
+  transition: 0.3s;
+}
+.mh details[open] svg {
+  transform: rotate(45deg);
+}
+.mh details a {
+  text-decoration: underline;
+}
+.mh-foot {
+  gap: 32px;
+  flex-wrap: wrap;
+  padding-block: 46px;
+  font-size: 14px;
+}
+.mh-foot .mh-brand {
+  margin-right: auto;
+}
+.mh-foot a {
+  gap: 8px;
+}
+.mh dialog {
+  margin: auto;
+  max-height: 92svh;
+  width: min(92%, 470px);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0;
+}
+.mh dialog[open] {
+  animation: mh-enter 0.35s ease-out;
+}
+.mh dialog::backdrop {
+  background: #0f150fb8;
+  backdrop-filter: blur(6px);
+}
+body:has(.mh dialog[open]) {
+  overflow: hidden;
+}
+.mh-modal {
+  padding: clamp(24px, 4vw, 40px);
+}
+.mh-close {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  padding: 6px;
+}
+.mh-modal h2 {
+  font-size: 48px;
+  margin-bottom: 22px;
+}
+.mh-modal label {
+  display: block;
+  margin: 14px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mh-modal select,
+.mh-modal input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  border-radius: 8px;
+  padding: 11px;
+  border: 1px solid #27352655;
+  font:
+    400 16px 'Plus Jakarta Sans',
+    sans-serif;
+  background: white;
+}
+.mh-modal .mh-btn {
+  margin: 24px 0 12px;
+  background: var(--ink);
+  color: white;
+}
+.mh-modal .mh-btn:hover {
+  background: #394a39;
+}
+@keyframes mh-enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mh [data-rise].arrived {
+    animation: mh-enter 0.9s cubic-bezier(0.2, 0.72, 0.18, 1) backwards;
+  }
+  .mh article.arrived:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .mh article.arrived:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+}
+@media (max-width: 940px) {
+  .mh-top {
+    min-height: 76px;
+    gap: 16px;
+  }
+  .mh-burger {
+    display: block;
+    padding: 8px 0 8px 4px;
+  }
+  .mh-contact {
+    margin-left: auto;
+  }
+  .mh nav {
+    display: none;
+  }
+  .mh nav.expanded {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    background: #172119;
+    padding: 22px;
+    border-radius: 0 0 14px 14px;
+    text-align: left;
+    gap: 12px;
+  }
+  .mh nav button {
+    text-align: left;
+  }
+  .mh nav > * {
+    padding: 7px;
+  }
+  .mh-grid {
+    gap: 18px;
+  }
+  .mh h3 {
+    font-size: 28px;
+    gap: 6px;
+  }
+  .mh h3 svg {
+    width: 19px;
+  }
+  .mh-foot {
+    gap: 20px;
+  }
+}
+@media (max-width: 740px) {
+  .mh-wrap {
+    width: 89%;
+  }
+  .mh-hero {
+    min-height: 100svh;
+  }
+  .mh-top {
+    min-height: 68px;
+    gap: 12px;
+  }
+  .mh-brand {
+    font-size: 30px;
+  }
+  .mh-contact {
+    font-size: 12px;
+    gap: 7px;
+    padding: 8px 13px;
+  }
+  .mh-scenes {
+    height: 62%;
+    top: 0;
+  }
+  .mh-scenes img {
+    object-position: 91% center;
+  }
+  .mh-scenes img:nth-child(2) {
+    top: 10%;
+    height: 90%;
+    object-position: 87% center;
+    mask-image: linear-gradient(transparent, black 11%);
+  }
+  .mh-scenes img:nth-child(3) {
+    object-position: 94% center;
+  }
+  .mh-scenes:after {
+    background: linear-gradient(#0b0e0ad6, transparent 30%, #14161000 50%, #141610 99%);
+  }
+  .mh-intro {
+    margin-top: auto;
+    margin-bottom: 0;
+    padding: max(215px, 34svh) 0 30px;
+  }
+  .mh h1 {
+    font-size: clamp(50px, 13.8vw, 82px);
+    margin: 14px 0;
+  }
+  .mh-desc {
+    max-width: 410px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .mh-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+  }
+  .mh-ctas {
+    gap: 20px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+  }
+  .mh-ctas .mh-btn {
+    padding: 13px 17px;
+  }
+  .mh-ctas > * {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .mh-control {
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
+  }
+  .mh-count {
+    font-size: 10px;
+    gap: 4px;
+  }
+  .mh-count b {
+    margin-left: 7px;
+    letter-spacing: 0.07em;
+  }
+  .mh-count span {
+    width: 50px;
+  }
+  .mh-arrows button {
+    width: 40px;
+    height: 40px;
+  }
+  .mh-grid,
+  .mh-extras,
+  .mh-faq {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .mh-grid {
+    margin-top: 30px;
+    gap: 46px;
+  }
+  .mh-picture {
+    aspect-ratio: 1.18;
+  }
+  .mh-paper {
+    width: 44%;
+  }
+  .mh h3 {
+    font-size: 34px;
+    margin-top: 20px;
+    gap: 10px;
+  }
+  .mh article p {
+    margin: 10px 0;
+  }
+  .mh-foot {
+    display: grid;
+    gap: 22px;
+  }
+}
+@media (max-width: 370px) {
+  .mh-ctas {
+    gap: 10px;
+  }
+  .mh-ctas .mh-btn {
+    padding-inline: 12px;
+  }
+  .mh-ctas > * {
+    font-size: 12px;
+  }
+  .mh-brand {
+    font-size: 26px;
+  }
+  .mh-count b {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.mh) {
+    scroll-behavior: auto;
+  }
+  .mh *,
+  .mh *::before,
+  .mh *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (min-width: 741px) and (max-height: 740px) {
+  .mh-hero {
+    min-height: 100svh;
+  }
+  .mh-top {
+    min-height: 76px;
+  }
+  .mh-intro {
+    padding-block: 38px;
+  }
+  .mh h1 {
+    font-size: clamp(68px, 13svh, 96px);
+    margin-block: 18px;
+  }
+  .mh-control {
+    padding-bottom: 24px;
+  }
+  .mh-ctas {
+    margin-top: 25px;
+  }
+}
+@media (min-width: 741px) and (max-width: 1100px) {
+  .mh-desc {
+    max-width: 37vw;
+  }
+  .mh-scenes img {
+    object-position: 53% center;
+  }
+}

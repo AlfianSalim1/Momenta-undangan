@@ -778,7 +778,7 @@ export const AdminPage: React.FC = () => {
 
             <div className="pt-2 text-center">
               <Link
-                to="/"
+                to="/katalog"
                 className="font-jakarta inline-flex items-center gap-1.5 text-xs font-medium text-[#636965] transition hover:text-[#1E2421]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -817,7 +817,7 @@ export const AdminPage: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <Link
-              to="/"
+              to="/katalog"
               className="font-jakarta inline-flex items-center gap-1.5 rounded-xl border border-[#DFD7C8] bg-white px-3 py-2 text-xs font-medium text-[#1E2421] transition hover:bg-[#FAF8F4] sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" />

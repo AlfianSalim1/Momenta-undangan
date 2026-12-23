@@ -189,7 +189,7 @@ export const ClientAddonPortalPage: React.FC<ClientAddonPortalPageProps> = ({ mo
             Hubungi WA {DEFAULT_ADMIN_WA_DISPLAY}
           </a>
           <Link
-            to="/"
+            to="/katalog"
             className="font-jakarta inline-flex items-center gap-2 rounded-full border border-[#D4CCB8] bg-white px-5 py-2.5 text-sm font-semibold text-[#1E2421] hover:bg-[#FAF8F4]"
           >
             <ArrowLeft className="h-4 w-4" />

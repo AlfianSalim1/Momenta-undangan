@@ -97,7 +97,7 @@ export const MomentaSheetPage: React.FC<MomentaSheetPageProps> = ({ sheet }) => 
               className="flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1"
             >
               <Link
-                to="/"
+                to="/katalog"
                 className="font-jakarta inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-[#E5DFD2] transition hover:bg-white/10 hover:text-white sm:px-3"
               >
                 <Layers className="h-3 w-3 text-[#D9BC84]" />

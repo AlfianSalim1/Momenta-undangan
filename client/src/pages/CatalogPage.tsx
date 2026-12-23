@@ -76,6 +76,7 @@ export const CatalogPage: React.FC = () => {
   const [videoModal, setVideoModal] = useState<{ url: string; title: string } | null>(null);
 
   useEffect(() => {
+    window.scrollTo({top: 0, behavior: 'instant'});
     document.title = 'Katalog Undangan Digital — Momenta Photobooth';
     api
       .getCatalog()
@@ -220,7 +221,7 @@ export const CatalogPage: React.FC = () => {
 
           <nav className="flex items-center gap-2 sm:gap-3">
             <a
-              href="#katalog"
+              href="#katalog" onClick={event => { event.preventDefault(); document.getElementById('katalog')?.scrollIntoView(); }}
               className="font-jakarta hidden text-xs font-medium text-[#E5DFD2] transition hover:text-[#D9BC84] md:inline-block"
             >
               Katalog
@@ -238,7 +239,7 @@ export const CatalogPage: React.FC = () => {
               Contoh Photobooth
             </Link>
             <a
-              href="#harga"
+              href="#harga" onClick={event => { event.preventDefault(); document.getElementById('harga')?.scrollIntoView(); }}
               className="font-jakarta hidden text-xs font-medium text-[#E5DFD2] transition hover:text-[#D9BC84] lg:inline-block"
             >
               Harga &amp; Add-ons
@@ -265,7 +266,7 @@ export const CatalogPage: React.FC = () => {
         <div className="relative z-10 border-b border-white/10 bg-black/20 px-4 py-2">
           <div className="mx-auto flex max-w-5xl items-center justify-center gap-1.5 overflow-x-auto">
             <Link
-              to="/"
+              to="/katalog"
               className="font-jakarta inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#C9A96E] px-3.5 py-1 text-[11px] font-bold text-[#1E2421] shadow-xs"
             >
               <Layers className="h-3 w-3" />
@@ -309,7 +310,7 @@ export const CatalogPage: React.FC = () => {
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <a
-              href="#katalog"
+              href="#katalog" onClick={event => { event.preventDefault(); document.getElementById('katalog')?.scrollIntoView(); }}
               className="font-jakarta rounded-full bg-[#C9A96E] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#1E2421] shadow-md transition hover:bg-[#DEC087]"
             >
               Lihat Koleksi Tema
@@ -650,7 +651,7 @@ export const CatalogPage: React.FC = () => {
               WhatsApp Admin
             </a>
             <a
-              href={`https://instagram.com/${(settings?.instagramHandle || 'momentaphotobooth').replace(/^@/, '')}`}
+              href={`https://instagram.com/${(settings?.instagramHandle || 'momenta.photoboothh').replace(/^@/, '').replace(/^momentaphotobooth$/, 'momenta.photoboothh')}`}
               target="_blank"
               rel="noreferrer"
               className="font-jakarta inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-1.5 text-xs text-white/90 transition hover:bg-white hover:text-[#1E2421]"

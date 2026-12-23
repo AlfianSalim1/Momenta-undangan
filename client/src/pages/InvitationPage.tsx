@@ -299,7 +299,7 @@ export const InvitationPage: React.FC = () => {
           Link undangan yang Anda buka belum terdaftar atau sudah dipindahkan.
         </p>
         <Link
-          to="/"
+          to="/katalog"
           className="font-poppins mt-6 inline-flex items-center gap-2 rounded-full bg-[#353535] px-6 py-2.5 text-sm font-medium text-white hover:bg-black"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -612,7 +612,7 @@ export const InvitationPage: React.FC = () => {
       {/* Discreet back-to-catalog pill ONLY on demo invitations */}
       {invitation.isDemo && (
         <Link
-          to="/"
+          to="/katalog"
           className="font-poppins fixed left-3 top-3 z-40 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md transition hover:bg-black/70"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
@@ -1716,7 +1716,7 @@ export const InvitationPage: React.FC = () => {
             <MessageCircle className="h-7 w-7 stroke-[1.75]" />
           </a>
           <a
-            href={`https://instagram.com/${(settings?.instagramHandle || 'momentaphotobooth').replace(/^@/, '')}`}
+            href={`https://instagram.com/${(settings?.instagramHandle || 'momenta.photoboothh').replace(/^@/, '').replace(/^momentaphotobooth$/, 'momenta.photoboothh')}`}
             target="_blank"
             rel="noreferrer"
             aria-label="Instagram Momenta Photobooth"

@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
 import { InvitationPage } from './pages/InvitationPage';
 import { AdminPage } from './pages/AdminPage';
@@ -16,7 +17,7 @@ export const App: React.FC = () => {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<CatalogPage />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/katalog" element={<CatalogPage />} />
         <Route path="/pesan" element={<OrderPage />} />
         <Route path="/pesan/:themeId" element={<OrderPage />} />

@@ -64,7 +64,7 @@ export function createSeedStore(): StaticStoreData {
     catalogHeading: 'PILIHAN TEMA',
     catalogSubtitle: 'Tekan Tombol di bawah untuk melihat katalog undangan kami.',
     whatsappNumber: '6285708561320',
-    instagramHandle: 'momentaphotobooth',
+    instagramHandle: 'momenta.photoboothh',
     whatsappOrderTemplate:
       'Halo Momenta Photobooth, saya tertarik memesan undangan digital tema {themeName} ({demoLabel}). Mohon info harga & cara pemesanannya ya!',
     guestShareTemplate:
