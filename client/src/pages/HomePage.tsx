@@ -59,7 +59,7 @@ export function HomePage() {
   const startX = useRef<number | null>(null);
 
   useEffect(() => {
-    document.title = 'Momenta — Photobooth, Photobooth Virtual & Undangan Digital';
+    document.title = 'Photobooth Luwu Timur & Undangan Digital | Momenta';
     window.scrollTo({ top: 0, behavior: 'instant' });
     void api
       .getSettings()
@@ -116,7 +116,7 @@ export function HomePage() {
         <div className="mh-prints">
           {slides.map(([file, , alt], i) => (
             <div key={file} className="mh-print" data-place={(i - slide + slides.length) % slides.length}>
-              <img src={photo(file)} alt={alt} />
+              <img fetchPriority={i === 0 ? "high" : "auto"} src={photo(file)} alt={alt} />
             </div>
           ))}
         </div>
@@ -156,7 +156,7 @@ export function HomePage() {
             <em>Besok rindu.</em>
           </h1>
           <p className="mh-desc">
-            Photobooth, photobooth virtual, dan undangan digital untuk pernikahan, wisuda, dan ulang tahunmu.
+            Sewa photobooth di Luwu Timur dan Luwu Raya, coba photobooth virtual, atau pilih undangan digital untuk acaramu.
           </p>
           <div className="mh-ctas">
             <button className="mh-btn" onClick={() => jump('layanan')}>
@@ -210,7 +210,10 @@ export function HomePage() {
                 </div>
                 <h3>
                   <Icon strokeWidth={1.3} />
-                  {name}
+                  <a style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '0.18em', textDecorationThickness: '1px' }}
+                    href={['/photobooth-luwu-timur/', '/photobooth-virtual/', '/undangan-digital/'][index]}>
+                    {name}
+                  </a>
                 </h3>
                 <p>{text}</p>
                 {index === 2 ? (

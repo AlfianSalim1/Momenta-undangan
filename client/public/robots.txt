@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://momenta.biz.id/sitemap.xml
